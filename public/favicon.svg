@@ -1,7 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="8" fill="#171b24"/>
-  <path d="M8 18c2-4 5-6 8-6s6 2 8 6" stroke="#4f9cff" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="12" cy="12" r="2" fill="#f0a04b"/>
-  <circle cx="20" cy="12" r="2" fill="#b48cff"/>
-  <circle cx="16" cy="21" r="2.5" fill="#a67c52"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Legacy Canine Dispatch">
+  <rect width="512" height="512" rx="96" fill="#0f1218"/>
+  <!-- Main pad -->
+  <ellipse cx="256" cy="330" rx="118" ry="100" fill="#d8dde6"/>
+  <!-- Mountain hint inside pad -->
+  <path
+    d="M170 360 L210 300 L236 330 L270 280 L310 330 L342 300 L342 360 Z"
+    fill="#0f1218"
+    opacity="0.55"
+  />
+  <!-- Toe pads -->
+  <ellipse cx="146" cy="190" rx="42" ry="52" fill="#d8dde6"/>
+  <ellipse cx="222" cy="150" rx="40" ry="50" fill="#d8dde6"/>
+  <ellipse cx="290" cy="150" rx="40" ry="50" fill="#d8dde6"/>
+  <ellipse cx="366" cy="190" rx="42" ry="52" fill="#d8dde6"/>
 </svg>
