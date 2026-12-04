@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { HistoryPanel } from './components/HistoryPanel'
+import { SecretHeart } from './components/SecretHeart'
 import { VisitCard } from './components/VisitCard'
 import { VoiceBar } from './components/VoiceBar'
 import { WeekNav } from './components/WeekNav'
@@ -556,6 +557,8 @@ export default function App() {
           />
         </>
       )}
+
+      <SecretHeart />
     </div>
   )
 }
