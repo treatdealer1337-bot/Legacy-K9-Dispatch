@@ -1,0 +1,172 @@
+export type DayId = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'
+
+export type TimeWindow = 'morning' | 'afternoon' | 'evening' | 'late'
+
+export type ServiceType =
+  | 'walk'
+  | 'short_visit'
+  | 'extended'
+  | 'pet_sit'
+  | 'meet_and_greet'
+  | 'crew'
+
+export type ClientClass = 'core' | 'flexible' | 'occasional'
+
+export type VisitStatus =
+  | 'requested'
+  | 'confirmed'
+  | 'completed'
+  | 'canceled'
+  | 'pending'
+
+export type Partner = 'Chase' | 'Christina'
+
+export type AppView = 'dispatch' | 'directory' | 'history'
+
+/** Who / what produced a calendar change */
+export type ChangeSource =
+  | 'seed'
+  | 'voice'
+  | 'manual'
+  | 'dispatch'
+
+export interface ChangeLogEntry {
+  id: string
+  at: string
+  source: ChangeSource
+  summary: string
+  visitId?: string
+}
+
+export interface Pet {
+  id: string
+  name: string
+}
+
+export interface Address {
+  line1: string
+  line2?: string
+  city: string
+  state?: string
+  postalCode?: string
+  /** For future directions / maps */
+  lat?: number
+  lng?: number
+  /** Partner who verified — when set, address is locked */
+  verifiedBy?: Partner
+}
+
+export interface Household {
+  id: string
+  /** Display label, e.g. "Molly" or "Drogo & Mia" */
+  name: string
+  pets: Pet[]
+  /** Owner / primary contact */
+  ownerName: string
+  contactName: string
+  phone?: string
+  address: Address
+  /** Freeform directory notes / comments */
+  notes?: string
+  careInstructions?: string
+  classification: ClientClass
+  /** Established custom duration in minutes — never replaced by a default */
+  customDurationMin?: number
+  /** Usual visit price in dollars (schedule numbers are price, not time) */
+  typicalPrice?: number
+  defaultService: ServiceType
+  /** Partners who must NOT be assigned */
+  handlerRestrictions: Partner[]
+  /** Core recurring pattern: separate calendar entries per slot */
+  recurringSlots?: TimeWindow[]
+}
+
+export interface SitCare {
+  feeding?: string
+  medication?: string
+  letOut?: string
+}
+
+export interface CancellationLog {
+  at: string
+  reason?: string
+}
+
+export interface Visit {
+  id: string
+  /** Business week number (e.g. 47) — calendar shows one week at a time */
+  weekNumber: number
+  householdId: string
+  day: DayId
+  timeWindow: TimeWindow
+  hardTime?: string
+  /** Estimated time on site (minutes) — separate from price */
+  durationMin: number
+  /** Visit price in dollars — the number from the schedule list */
+  price: number
+  serviceType: ServiceType
+  status: VisitStatus
+  /** Empty = open; one or both partners can claim the same visit (meet-and-greets, multi-dog crews) */
+  claimedBy: Partner[]
+  notes?: string
+  sitCare?: SitCare
+  cancellation?: CancellationLog
+  /** Links individual sit visits across a multi-day / multi-visit job */
+  seriesId?: string
+}
+
+export interface NewVisitInput {
+  householdId: string
+  timeWindow: TimeWindow
+  hardTime?: string
+  durationMin: number
+  price: number
+  serviceType: ServiceType
+  notes?: string
+  sitCare?: SitCare
+  status?: VisitStatus
+  seriesId?: string
+}
+
+export type VoiceAction =
+  | {
+      kind: 'add'
+      householdId: string
+      day: DayId
+      timeWindow: TimeWindow
+      serviceType: ServiceType
+      hardTime?: string
+    }
+  | {
+      kind: 'cancel'
+      visitId: string
+      householdId: string
+      day: DayId
+    }
+  | {
+      kind: 'move'
+      visitId: string
+      householdId: string
+      fromDay: DayId
+      toDay: DayId
+      toWindow: TimeWindow
+    }
+  | {
+      kind: 'meet'
+      householdId: string
+      day: DayId
+      hardTime?: string
+    }
+
+export interface VoiceProposal {
+  id: string
+  raw: string
+  summary: string
+  action: VoiceAction
+  warnings: string[]
+}
+
+export interface LogisticsFlag {
+  level: 'warn' | 'block'
+  message: string
+}

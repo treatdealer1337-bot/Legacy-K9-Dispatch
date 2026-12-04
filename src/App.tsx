@@ -1,0 +1,561 @@
+import { useEffect, useMemo, useState } from 'react'
+import { AddVisitSheet } from './components/AddVisitSheet'
+import { DirectoryPanel } from './components/DirectoryPanel'
+import { HistoryPanel } from './components/HistoryPanel'
+import { VisitCard } from './components/VisitCard'
+import { VoiceBar } from './components/VoiceBar'
+import { WeekNav } from './components/WeekNav'
+import { CURRENT_WEEK, isTodayInWeek, weekLabel } from './data/weeks'
+import {
+  insertChangeLog,
+  loadBoard,
+  subscribeBoard,
+  upsertVisit,
+} from './lib/db'
+import type {
+  AppView,
+  ChangeLogEntry,
+  ChangeSource,
+  DayId,
+  Household,
+  NewVisitInput,
+  Partner,
+  Visit,
+  VoiceProposal,
+} from './types'
+import {
+  DAYS,
+  checkLogistics,
+  createId,
+  parseVoiceCommand,
+  resolveDuration,
+  sortVisits,
+} from './utils'
+
+export default function App() {
+  const [ready, setReady] = useState(false)
+  const [bootError, setBootError] = useState<string | null>(null)
+  const [syncError, setSyncError] = useState<string | null>(null)
+  const [directory, setDirectory] = useState<Household[]>([])
+  const [visits, setVisits] = useState<Visit[]>([])
+  const [changeLog, setChangeLog] = useState<ChangeLogEntry[]>([])
+  const [unseenIds, setUnseenIds] = useState<Set<string>>(() => new Set())
+  const [activeWeek, setActiveWeek] = useState(CURRENT_WEEK)
+  const [activeDay, setActiveDay] = useState<DayId>('fri')
+  const [view, setView] = useState<AppView>('dispatch')
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [proposal, setProposal] = useState<VoiceProposal | null>(null)
+  const [voiceError, setVoiceError] = useState<string | null>(null)
+  const [claimBlock, setClaimBlock] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    let unsubscribe = () => {}
+
+    ;(async () => {
+      try {
+        const board = await loadBoard()
+        if (cancelled) return
+        setDirectory(board.directory)
+        setVisits(board.visits)
+        setChangeLog(board.changeLog)
+        setReady(true)
+        unsubscribe = subscribeBoard({
+          onHousehold: (h) => {
+            setDirectory((prev) => {
+              const i = prev.findIndex((x) => x.id === h.id)
+              if (i === -1) return [...prev, h]
+              const next = [...prev]
+              next[i] = h
+              return next
+            })
+          },
+          onVisit: (v) => {
+            setVisits((prev) => {
+              const i = prev.findIndex((x) => x.id === v.id)
+              if (i === -1) return [...prev, v]
+              const next = [...prev]
+              next[i] = v
+              return next
+            })
+          },
+          onLog: (e) => {
+            setChangeLog((prev) =>
+              prev.some((x) => x.id === e.id) ? prev : [...prev, e],
+            )
+          },
+        })
+      } catch (err) {
+        if (cancelled) return
+        const message =
+          err instanceof Error ? err.message : 'Failed to load shared board'
+        setBootError(message)
+      }
+    })()
+
+    return () => {
+      cancelled = true
+      unsubscribe()
+    }
+  }, [])
+
+  const dayLabel = DAYS.find((d) => d.id === activeDay)?.label ?? activeDay
+  const byId = useMemo(
+    () => Object.fromEntries(directory.map((h) => [h.id, h])),
+    [directory],
+  )
+
+  const dayVisits = useMemo(
+    () =>
+      sortVisits(
+        visits.filter(
+          (v) => v.weekNumber === activeWeek && v.day === activeDay,
+        ),
+      ),
+    [visits, activeWeek, activeDay],
+  )
+
+  function reportSync(err: unknown) {
+    const message =
+      err instanceof Error ? err.message : 'Could not sync to Supabase'
+    setSyncError(message)
+  }
+
+  function saveVisit(visit: Visit) {
+    void upsertVisit(visit).catch(reportSync)
+  }
+
+  function replaceVisit(id: string, updater: (v: Visit) => Visit) {
+    let nextVisit: Visit | null = null
+    setVisits((prev) =>
+      prev.map((v) => {
+        if (v.id !== id) return v
+        nextVisit = updater(v)
+        return nextVisit
+      }),
+    )
+    if (nextVisit) saveVisit(nextVisit)
+  }
+
+  function goLastWeek() {
+    const prev = activeWeek - 1
+    setActiveWeek(prev)
+    logChange('dispatch', `Opened ${weekLabel(prev)}`)
+  }
+
+  function goCurrentWeek() {
+    setActiveWeek(CURRENT_WEEK)
+    if (activeWeek !== CURRENT_WEEK) {
+      logChange('dispatch', `Jumped to current ${weekLabel(CURRENT_WEEK)}`)
+    }
+  }
+
+  function goNextWeek() {
+    const next = activeWeek + 1
+    setActiveWeek(next)
+    logChange('dispatch', `Opened ${weekLabel(next)}`)
+  }
+
+  function logChange(
+    source: ChangeSource,
+    summary: string,
+    visitId?: string,
+  ) {
+    const entry: ChangeLogEntry = {
+      id: createId('log'),
+      at: new Date().toISOString(),
+      source,
+      summary,
+      visitId,
+    }
+    setChangeLog((prev) => [...prev, entry])
+    void insertChangeLog(entry).catch(reportSync)
+  }
+
+  function markSeen(id: string) {
+    setUnseenIds((prev) => {
+      if (!prev.has(id)) return prev
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
+  }
+
+  function setStatus(id: string, status: Visit['status']) {
+    const visit = visits.find((v) => v.id === id)
+    const name = visit ? byId[visit.householdId]?.name ?? id : id
+    replaceVisit(id, (v) => ({ ...v, status }))
+    if (status === 'confirmed' || status === 'completed') markSeen(id)
+    logChange('dispatch', `Status → ${status} · ${name}`, id)
+  }
+
+  function confirmVisit(id: string) {
+    const visit = visits.find((v) => v.id === id)
+    const name = visit ? byId[visit.householdId]?.name ?? id : id
+    replaceVisit(id, (v) => ({ ...v, status: 'confirmed' }))
+    markSeen(id)
+    logChange('dispatch', `Verified entry · ${name}`, id)
+  }
+
+  function cancelVisit(id: string, source: ChangeSource = 'dispatch') {
+    const visit = visits.find((v) => v.id === id)
+    const name = visit ? byId[visit.householdId]?.name ?? id : id
+    replaceVisit(id, (v) => ({
+      ...v,
+      status: 'canceled',
+      claimedBy: [],
+      cancellation: {
+        at: new Date().toISOString(),
+        reason: 'Canceled from dispatch',
+      },
+    }))
+    markSeen(id)
+    logChange(source, `Canceled visit · ${name}`, id)
+  }
+
+  function claim(id: string, partner: Partner) {
+    const visit = visits.find((v) => v.id === id)
+    if (!visit) return
+
+    const already = visit.claimedBy.includes(partner)
+    if (!already) {
+      const household = byId[visit.householdId]
+      if (household?.handlerRestrictions.includes(partner)) {
+        setClaimBlock(`${partner} is restricted for ${household.name}`)
+        return
+      }
+    }
+    setClaimBlock(null)
+    const name = byId[visit.householdId]?.name ?? id
+    replaceVisit(id, (v) => {
+      const claimedBy = already
+        ? v.claimedBy.filter((p) => p !== partner)
+        : [...v.claimedBy, partner]
+      return { ...v, claimedBy }
+    })
+    logChange(
+      'dispatch',
+      already
+        ? `Unclaimed by ${partner} · ${name}`
+        : `Claimed by ${partner} · ${name}`,
+      id,
+    )
+  }
+
+  function claimBoth(id: string) {
+    const visit = visits.find((v) => v.id === id)
+    if (!visit) return
+    const household = byId[visit.householdId]
+    const allowed: Partner[] = (['Chase', 'Christina'] as Partner[]).filter(
+      (p) => !household?.handlerRestrictions.includes(p),
+    )
+    if (allowed.length === 0) {
+      setClaimBlock(`No handlers available for ${household?.name ?? 'this visit'}`)
+      return
+    }
+    const bothOn =
+      allowed.every((p) => visit.claimedBy.includes(p)) &&
+      visit.claimedBy.length === allowed.length
+    setClaimBlock(null)
+    replaceVisit(id, (v) => ({
+      ...v,
+      claimedBy: bothOn ? [] : allowed,
+    }))
+    logChange(
+      'dispatch',
+      bothOn
+        ? `Cleared dual claim · ${household?.name ?? id}`
+        : `Both handlers claimed · ${household?.name ?? id}`,
+      id,
+    )
+  }
+
+  function addVisit(input: NewVisitInput) {
+    const household = byId[input.householdId]
+    const draft: Visit = {
+      id: createId('visit'),
+      weekNumber: activeWeek,
+      day: activeDay,
+      claimedBy: [],
+      status: 'pending',
+      householdId: input.householdId,
+      timeWindow: input.timeWindow,
+      hardTime: input.hardTime,
+      durationMin:
+        household?.customDurationMin != null
+          ? household.customDurationMin
+          : input.durationMin,
+      price: input.price,
+      serviceType: input.serviceType,
+      notes: input.notes,
+      sitCare: input.sitCare,
+      seriesId: input.seriesId,
+    }
+
+    setVisits((prev) => [...prev, draft])
+    saveVisit(draft)
+    setUnseenIds((prev) => new Set(prev).add(draft.id))
+    logChange(
+      'manual',
+      `Added (needs confirm) · ${household?.name ?? draft.householdId} · W${activeWeek} ${draft.day} ${draft.timeWindow}`,
+      draft.id,
+    )
+  }
+
+  function onParseVoice(raw: string) {
+    const result = parseVoiceCommand(raw, {
+      directory,
+      visits,
+      activeDay,
+    })
+    if ('error' in result) {
+      setProposal(null)
+      setVoiceError(result.error)
+      return
+    }
+    setVoiceError(null)
+    setProposal(result)
+  }
+
+  function applyProposal() {
+    if (!proposal) return
+    const { action } = proposal
+
+    if (action.kind === 'cancel') {
+      cancelVisit(action.visitId, 'voice')
+    } else if (action.kind === 'move') {
+      const visit = visits.find((v) => v.id === action.visitId)
+      const name = visit
+        ? byId[visit.householdId]?.name ?? action.visitId
+        : action.visitId
+      replaceVisit(action.visitId, (v) => ({
+        ...v,
+        day: action.toDay,
+        timeWindow: action.toWindow,
+        status: v.status === 'completed' ? v.status : 'pending',
+      }))
+      setUnseenIds((prev) => new Set(prev).add(action.visitId))
+      logChange(
+        'voice',
+        `Moved ${name} → ${action.toDay} ${action.toWindow}`,
+        action.visitId,
+      )
+      setActiveDay(action.toDay)
+    } else if (action.kind === 'add' || action.kind === 'meet') {
+      const household = byId[action.householdId]
+      if (!household) return
+      const serviceType =
+        action.kind === 'meet' ? 'meet_and_greet' : action.serviceType
+      const timeWindow =
+        action.kind === 'add' ? action.timeWindow : 'afternoon'
+      const day = action.day
+      const draft: Visit = {
+        id: createId('visit'),
+        weekNumber: activeWeek,
+        householdId: action.householdId,
+        day,
+        timeWindow,
+        hardTime: action.hardTime,
+        durationMin: resolveDuration(household, serviceType),
+        price: household.typicalPrice ?? 0,
+        serviceType,
+        status: 'pending',
+        claimedBy: [],
+      }
+      setVisits((prev) => [...prev, draft])
+      saveVisit(draft)
+      setUnseenIds((prev) => new Set(prev).add(draft.id))
+      logChange(
+        'voice',
+        `Voice added (needs confirm) · ${household.name} · W${activeWeek} ${day}${action.hardTime ? ` at ${action.hardTime}` : ` ${timeWindow}`}`,
+        draft.id,
+      )
+      setActiveDay(day)
+    }
+
+    setProposal(null)
+    setVoiceError(null)
+  }
+
+  if (bootError) {
+    return (
+      <div className="app">
+        <p className="banner-block" role="alert">
+          Shared board failed to load: {bootError}
+        </p>
+      </div>
+    )
+  }
+
+  if (!ready) {
+    return (
+      <div className="app">
+        <p className="empty">Loading shared board…</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="app">
+      <header className="app-header">
+        <div>
+          <p className="eyebrow">Shared dispatch</p>
+          <h1>Legacy Canine Handling Dispatch</h1>
+        </div>
+        <div className="week-badge" aria-label={weekLabel(activeWeek)}>
+          <span>Week</span>
+          <strong>{activeWeek}</strong>
+        </div>
+      </header>
+
+      {syncError ? (
+        <p className="banner-block" role="alert">
+          Sync issue: {syncError}
+          <button type="button" onClick={() => setSyncError(null)}>
+            Dismiss
+          </button>
+        </p>
+      ) : null}
+
+      <nav className="view-tabs" aria-label="Views">
+        <button
+          type="button"
+          className={`day-tab${view === 'dispatch' ? ' active' : ''}`}
+          aria-pressed={view === 'dispatch'}
+          onClick={() => setView('dispatch')}
+        >
+          Calendar
+        </button>
+        <button
+          type="button"
+          className={`day-tab${view === 'directory' ? ' active' : ''}`}
+          aria-pressed={view === 'directory'}
+          onClick={() => setView('directory')}
+        >
+          Directory
+        </button>
+        <button
+          type="button"
+          className={`day-tab history-tab${view === 'history' ? ' active' : ''}`}
+          aria-pressed={view === 'history'}
+          onClick={() => setView('history')}
+        >
+          History
+        </button>
+      </nav>
+
+      {view === 'directory' ? (
+        <DirectoryPanel households={directory} />
+      ) : view === 'history' ? (
+        <HistoryPanel entries={changeLog} />
+      ) : (
+        <>
+          <WeekNav
+            activeWeek={activeWeek}
+            onLastWeek={goLastWeek}
+            onCurrentWeek={goCurrentWeek}
+            onNextWeek={goNextWeek}
+          />
+
+          <VoiceBar
+            proposal={proposal}
+            error={voiceError}
+            onParse={onParseVoice}
+            onConfirm={applyProposal}
+            onDismiss={() => {
+              setProposal(null)
+              setVoiceError(null)
+            }}
+          />
+
+          <nav className="day-tabs" aria-label="Days">
+            {DAYS.map((day) => {
+              const isToday = isTodayInWeek(activeWeek, day.id)
+              return (
+                <button
+                  key={day.id}
+                  type="button"
+                  className={`day-tab${activeDay === day.id ? ' active' : ''}${isToday ? ' is-today' : ''}`}
+                  aria-pressed={activeDay === day.id}
+                  aria-current={isToday ? 'date' : undefined}
+                  onClick={() => setActiveDay(day.id)}
+                >
+                  {day.label}
+                  {isToday ? <span className="today-dot">Today</span> : null}
+                </button>
+              )
+            })}
+          </nav>
+
+          {claimBlock ? (
+            <p className="banner-block" role="alert">
+              {claimBlock}
+              <button type="button" onClick={() => setClaimBlock(null)}>
+                Dismiss
+              </button>
+            </p>
+          ) : null}
+
+          <main className="job-list" aria-label={`${dayLabel} visits`}>
+            {dayVisits.length === 0 ? (
+              <p className="empty">
+                No visits for {dayLabel}. Tap + to add one.
+              </p>
+            ) : (
+              dayVisits.map((visit) => {
+                const household = byId[visit.householdId]
+                if (!household) return null
+                const flags = checkLogistics({
+                  visits,
+                  directory,
+                  candidate: visit,
+                  assignTo: visit.claimedBy[0] ?? null,
+                })
+                return (
+                  <VisitCard
+                    key={visit.id}
+                    visit={visit}
+                    household={household}
+                    flags={flags}
+                    isNew={unseenIds.has(visit.id)}
+                    onStatus={setStatus}
+                    onConfirmVisit={confirmVisit}
+                    onClaim={claim}
+                    onClaimBoth={claimBoth}
+                    onCancel={(id) => cancelVisit(id, 'dispatch')}
+                  />
+                )
+              })
+            )}
+          </main>
+
+          <button
+            type="button"
+            className="fab"
+            aria-label="Add booking"
+            onClick={() => setSheetOpen(true)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+
+          <AddVisitSheet
+            open={sheetOpen}
+            day={activeDay}
+            dayLabel={dayLabel}
+            directory={directory}
+            onClose={() => setSheetOpen(false)}
+            onSave={addVisit}
+          />
+        </>
+      )}
+    </div>
+  )
+}

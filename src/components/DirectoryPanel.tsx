@@ -1,0 +1,75 @@
+import type { Household } from '../types'
+import { CLASS_LABELS, isAddressLocked, petNames } from '../utils'
+
+interface DirectoryPanelProps {
+  households: Household[]
+}
+
+function formatAddress(hh: Household): string {
+  const a = hh.address
+  const parts = [a.line1, a.line2, a.city, a.state, a.postalCode].filter(
+    (p) => p && p.trim() && p !== 'TBD',
+  )
+  return parts.length ? parts.join(', ') : 'Address not set'
+}
+
+export function DirectoryPanel({ households }: DirectoryPanelProps) {
+  const sorted = [...households].sort((a, b) => a.name.localeCompare(b.name))
+
+  return (
+    <section className="directory" aria-label="Client directory">
+      <p className="directory-lead">
+        Long-term client directory (not the weekly schedule). Owner, structured
+        address for future directions, and notes. {sorted.length} households on
+        file from Week 47 + archive names.
+      </p>
+      <ul className="directory-list">
+        {sorted.map((hh) => (
+          <li key={hh.id} className="directory-card">
+            <div className="directory-top">
+              <h3>{hh.name}</h3>
+              <span className={`class-pill class-${hh.classification}`}>
+                {CLASS_LABELS[hh.classification]}
+              </span>
+            </div>
+            <p className="pet-list">{petNames(hh)}</p>
+            <p className="dir-meta">
+              <span className="dir-label">Owner</span>{' '}
+              {hh.ownerName?.trim() || '—'}
+            </p>
+            <p className="dir-meta">
+              <span className="dir-label">Contact</span>{' '}
+              {hh.contactName?.trim() || '—'}
+              {hh.phone ? ` · ${hh.phone}` : ''}
+            </p>
+            <p className="dir-address">
+              <span className="dir-label">Address</span> {formatAddress(hh)}
+              {isAddressLocked(hh) ? (
+                <span className="lock-badge" title="Verified — locked">
+                  {' '}
+                  Locked · {hh.address.verifiedBy}
+                </span>
+              ) : (
+                <span className="unlock-badge"> Unverified</span>
+              )}
+            </p>
+            <p className="dir-meta">
+              <span className="dir-label">Notes</span>{' '}
+              {hh.notes?.trim() || hh.careInstructions?.trim() || '—'}
+            </p>
+            {hh.recurringSlots?.length ? (
+              <p className="dir-meta">
+                Recurring slots: {hh.recurringSlots.join(', ')}
+              </p>
+            ) : null}
+            {hh.handlerRestrictions.length > 0 ? (
+              <p className="dir-warn">
+                Restricted: {hh.handlerRestrictions.join(', ')}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
