@@ -46,7 +46,7 @@ export function ClientPhotoLibrary({
   const photos = useMemo(
     () =>
       (library?.photos ?? []).filter(
-        (p) =>
+        (p: PetPhoto) =>
           (!activePet?.id || p.pet_id === activePet.id) &&
           p.status === 'active',
       ),
@@ -172,7 +172,7 @@ export function ClientPhotoLibrary({
       ) : null}
 
       <div className="library-grid">
-        {photos.map((photo) => (
+        {photos.map((photo: PetPhoto) => (
           <figure
             key={photo.id}
             className={`library-tile${photo.is_best_pick ? ' best' : ''}`}
