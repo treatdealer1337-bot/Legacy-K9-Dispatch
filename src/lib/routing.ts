@@ -6,6 +6,25 @@ export interface LatLng {
   lng: number
 }
 
+/** Shared duo home — start of day + return destination. */
+export const HOME = {
+  id: '__home__',
+  name: 'Home',
+  line1: '12314 Granada Way',
+  city: 'Lake Ridge',
+  state: 'Virginia',
+  postalCode: '22192',
+  /** Parcel approx (Lake Ridge / Woodbridge 22192). */
+  lat: 38.686745,
+  lng: -77.32973,
+} as const
+
+export const HOME_ADDRESS = `${HOME.line1}, ${HOME.city}, ${HOME.state} ${HOME.postalCode}`
+
+export function homeCoords(): LatLng {
+  return { lat: HOME.lat, lng: HOME.lng }
+}
+
 const WINDOW_ORDER: Record<TimeWindow, number> = {
   morning: 0,
   afternoon: 1,
@@ -69,20 +88,40 @@ export function hasUsableAddress(household: Household | undefined): boolean {
   return Boolean(line && line !== 'TBD')
 }
 
-/** Google Maps directions — phone GPS as origin → destination. */
-export function googleMapsDirectionsUrl(destination: Household): string | null {
-  const coords = householdCoords(destination)
-  const dest = coords
-    ? `${coords.lat},${coords.lng}`
-    : formatHouseholdAddress(destination)
-  if (!dest) return null
+function mapsDirUrl(origin: string, destination: string): string {
   const params = new URLSearchParams({
     api: '1',
-    origin: 'Current Location',
-    destination: dest,
+    origin,
+    destination,
     travelmode: 'driving',
   })
   return `https://www.google.com/maps/dir/?${params.toString()}`
+}
+
+function householdDest(destination: Household): string | null {
+  const coords = householdCoords(destination)
+  if (coords) return `${coords.lat},${coords.lng}`
+  const addr = formatHouseholdAddress(destination)
+  return addr || null
+}
+
+/** Google Maps directions — phone GPS as origin → destination. */
+export function googleMapsDirectionsUrl(destination: Household): string | null {
+  const dest = householdDest(destination)
+  if (!dest) return null
+  return mapsDirUrl('Current Location', dest)
+}
+
+/** Home → stop (first-leg / from-home routing). */
+export function googleMapsFromHomeUrl(destination: Household): string | null {
+  const dest = householdDest(destination)
+  if (!dest) return null
+  return mapsDirUrl(HOME_ADDRESS, dest)
+}
+
+/** Current location → Home (return leg). */
+export function googleMapsToHomeUrl(): string {
+  return mapsDirUrl('Current Location', HOME_ADDRESS)
 }
 
 export function formatEtaLabel(miles: number, minutes: number): string {
@@ -100,44 +139,97 @@ export interface DriveLeg {
   label: string
 }
 
+function legBetween(
+  fromVisitId: string,
+  toVisitId: string,
+  fromName: string,
+  toName: string,
+  from: LatLng | null,
+  to: LatLng | null,
+  at: Date,
+): DriveLeg {
+  let miles: number | null = null
+  let minutes: number | null = null
+  let label = 'Address needed'
+  if (from && to) {
+    miles = haversineMiles(from, to)
+    minutes = approxDriveMinutes(miles, at)
+    label = formatEtaLabel(miles, minutes)
+  }
+  return {
+    fromVisitId,
+    toVisitId,
+    fromName,
+    toName,
+    miles,
+    minutes,
+    label,
+  }
+}
+
+/** Drive legs including Home → first stop and last stop → Home. */
 export function buildDriveSnapshot(
   ordered: Visit[],
   directory: Household[],
   at: Date = new Date(),
 ): DriveLeg[] {
+  if (ordered.length === 0) return []
   const byId = Object.fromEntries(directory.map((h) => [h.id, h]))
+  const home = homeCoords()
   const legs: DriveLeg[] = []
+
+  const first = ordered[0]!
+  const firstHh = byId[first.householdId]
+  legs.push(
+    legBetween(
+      HOME.id,
+      first.id,
+      HOME.name,
+      firstHh?.name ?? first.householdId,
+      home,
+      householdCoords(firstHh),
+      at,
+    ),
+  )
+
   for (let i = 0; i < ordered.length - 1; i++) {
     const from = ordered[i]!
     const to = ordered[i + 1]!
     const a = byId[from.householdId]
     const b = byId[to.householdId]
-    const ca = householdCoords(a)
-    const cb = householdCoords(b)
-    let miles: number | null = null
-    let minutes: number | null = null
-    let label = 'Address needed'
-    if (ca && cb) {
-      miles = haversineMiles(ca, cb)
-      minutes = approxDriveMinutes(miles, at)
-      label = formatEtaLabel(miles, minutes)
-    }
-    legs.push({
-      fromVisitId: from.id,
-      toVisitId: to.id,
-      fromName: a?.name ?? from.householdId,
-      toName: b?.name ?? to.householdId,
-      miles,
-      minutes,
-      label,
-    })
+    legs.push(
+      legBetween(
+        from.id,
+        to.id,
+        a?.name ?? from.householdId,
+        b?.name ?? to.householdId,
+        householdCoords(a),
+        householdCoords(b),
+        at,
+      ),
+    )
   }
+
+  const last = ordered[ordered.length - 1]!
+  const lastHh = byId[last.householdId]
+  legs.push(
+    legBetween(
+      last.id,
+      HOME.id,
+      lastHh?.name ?? last.householdId,
+      HOME.name,
+      householdCoords(lastHh),
+      home,
+      at,
+    ),
+  )
   return legs
 }
 
 /**
  * Duo defaults:
  * - Optimize **within** morning/afternoon/evening/late bands (not whole-day free shuffle).
+ * - First band starts from **Home**; later bands continue from the previous stop.
  * - Visits with hardTime stay relative-stable (sorted by hardTime inside band).
  * - Amy-style day stays / overnight house sits are **pinned** (fixed index in band).
  * - Missing coords: keep relative window order (nearest-neighbor only among geocoded).
@@ -161,14 +253,27 @@ export function optimizeHandlerRoute(
     ['morning', 'afternoon', 'evening', 'late'] as TimeWindow[]
   ).filter((w) => byWindow.has(w))
 
+  const byId = Object.fromEntries(directory.map((h) => [h.id, h]))
   const ordered: Visit[] = []
+  let startFrom: LatLng | undefined = homeCoords()
+
   for (const w of windows) {
-    ordered.push(...optimizeBand(byWindow.get(w) ?? [], directory))
+    const band = optimizeBand(byWindow.get(w) ?? [], directory, startFrom)
+    ordered.push(...band)
+    const last = band[band.length - 1]
+    if (last) {
+      const c = householdCoords(byId[last.householdId])
+      startFrom = c ?? startFrom
+    }
   }
   return ordered
 }
 
-function optimizeBand(band: Visit[], directory: Household[]): Visit[] {
+function optimizeBand(
+  band: Visit[],
+  directory: Household[],
+  startFrom?: LatLng,
+): Visit[] {
   if (band.length <= 1) return band
 
   const pinned = band.filter((v) => isDayStay(v) || Boolean(v.hardTime?.trim()))
@@ -186,28 +291,45 @@ function optimizeBand(band: Visit[], directory: Household[]): Visit[] {
   const geocoded = free.filter((v) => householdCoords(byId[v.householdId]))
   const ungeocoded = free.filter((v) => !householdCoords(byId[v.householdId]))
 
-  const nn = nearestNeighbor(geocoded, byId)
-  // Insert ungeocoded at end of free block (stable by id)
-  ungeocoded.sort((a, b) => a.id.localeCompare(b.id))
-
-  // Merge: hard/pinned first in band (morning hard stops), then optimized free, then day stays at end of band
   const hardOnly = hardSorted.filter((v) => !isDayStay(v))
   const stays = hardSorted.filter((v) => isDayStay(v))
+  // Free walks: start from last hard stop if any, else Home / prior band stop
+  let nnStart = startFrom
+  if (hardOnly.length > 0) {
+    const lastHard = hardOnly[hardOnly.length - 1]!
+    nnStart = householdCoords(byId[lastHard.householdId]) ?? startFrom
+  }
+  const nn = nearestNeighbor(geocoded, byId, nnStart)
+  ungeocoded.sort((a, b) => a.id.localeCompare(b.id))
   return [...hardOnly, ...nn, ...ungeocoded, ...stays]
 }
 
 function nearestNeighbor(
   visits: Visit[],
   byId: Record<string, Household>,
+  startFrom?: LatLng,
 ): Visit[] {
-  if (visits.length <= 1) return visits
+  if (visits.length === 0) return visits
+  if (visits.length === 1) return visits
   const remaining = [...visits]
-  // Start with westernmost / first by id among leftmost lng for stability
-  remaining.sort((a, b) => {
-    const ca = householdCoords(byId[a.householdId])!
-    const cb = householdCoords(byId[b.householdId])!
-    return ca.lng - cb.lng || a.id.localeCompare(b.id)
-  })
+
+  if (startFrom) {
+    remaining.sort((a, b) => {
+      const ca = householdCoords(byId[a.householdId])!
+      const cb = householdCoords(byId[b.householdId])!
+      const da = haversineMiles(startFrom, ca)
+      const db = haversineMiles(startFrom, cb)
+      return da - db || a.id.localeCompare(b.id)
+    })
+  } else {
+    // Fallback: westernmost for stability
+    remaining.sort((a, b) => {
+      const ca = householdCoords(byId[a.householdId])!
+      const cb = householdCoords(byId[b.householdId])!
+      return ca.lng - cb.lng || a.id.localeCompare(b.id)
+    })
+  }
+
   const route: Visit[] = [remaining.shift()!]
   while (remaining.length) {
     const last = route[route.length - 1]!

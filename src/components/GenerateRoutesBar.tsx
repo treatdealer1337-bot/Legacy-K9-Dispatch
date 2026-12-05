@@ -26,8 +26,9 @@ export function GenerateRoutesBar({
         <p className="generate-routes-title">Generate routes</p>
         <p className="generate-routes-lead">
           Accept today’s grabs for {dayLabel}: reorder each handler’s stops
-          within morning / afternoon / evening to cut extra driving. Amy-style
-          all-day stays stay pinned.
+          within morning / afternoon / evening to cut extra driving. Routes
+          start from Home and end with a return-home leg. Amy-style all-day
+          stays stay pinned.
           {!coverage.fullySplit && coverage.total > 0
             ? ' You can generate with some walks still open.'
             : null}
