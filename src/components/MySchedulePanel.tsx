@@ -41,11 +41,18 @@ import {
 } from '../lib/schedulePrefs'
 import { supabase } from '../lib/supabase'
 import {
+  backupVisitPhotos,
   displayUrl,
+  formatBackupCadenceLabel,
   isSecurePhotoContext,
   listVisitPhotos,
+  loadVisitPhotoBackupPrefs,
+  maybeRunVisitPhotoBackup,
   photoPermissionHint,
   saveVisitPhoto,
+  saveVisitPhotoBackupCadence,
+  type VisitPhotoBackupCadence,
+  type VisitPhotoBackupPrefs,
   type VisitPhotoRecord,
 } from '../lib/visitPhotos'
 import type {
@@ -187,6 +194,11 @@ export function MySchedulePanel({
     null,
   )
   const [snapLoading, setSnapLoading] = useState(false)
+  const [photoBackupPrefs, setPhotoBackupPrefs] =
+    useState<VisitPhotoBackupPrefs>(() => loadVisitPhotoBackupPrefs())
+  const [photoBackupOpen, setPhotoBackupOpen] = useState(false)
+  const [photoBackupFlash, setPhotoBackupFlash] = useState<string | null>(null)
+  const [photoBackupBusy, setPhotoBackupBusy] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -259,6 +271,62 @@ export function MySchedulePanel({
   useEffect(() => {
     setExported(false)
   }, [activeDay, activeWeek, viewer])
+
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const result = await maybeRunVisitPhotoBackup(supabase)
+      if (cancelled || !result.ran) return
+      setPhotoBackupPrefs(loadVisitPhotoBackupPrefs())
+      if (result.uploaded > 0) {
+        setPhotoBackupFlash(
+          `Arami backup uploaded ${result.uploaded} photo${result.uploaded === 1 ? '' : 's'} (${formatBackupCadenceLabel(photoBackupPrefs.cadence).toLowerCase()} cadence).`,
+        )
+      } else if (result.attempted === 0) {
+        setPhotoBackupFlash(
+          `Arami backup checked — nothing pending (${formatBackupCadenceLabel(photoBackupPrefs.cadence).toLowerCase()}).`,
+        )
+      } else if (result.failed > 0) {
+        setPhotoBackupFlash(
+          `Arami backup attempted ${result.attempted}; ${result.failed} still local (visit-photos storage may need the anon migration).`,
+        )
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [photoBackupPrefs.cadence])
+
+  async function runPhotoBackupNow() {
+    setPhotoBackupBusy(true)
+    setPhotoBackupFlash(null)
+    try {
+      const result = await backupVisitPhotos(supabase, { force: true })
+      setPhotoBackupPrefs(loadVisitPhotoBackupPrefs())
+      if (result.uploaded > 0) {
+        setPhotoBackupFlash(
+          `Backed up ${result.uploaded} photo${result.uploaded === 1 ? '' : 's'} to Arami (visit-photos).`,
+        )
+      } else if (result.attempted === 0) {
+        setPhotoBackupFlash('All visit photos already backed up (or none saved yet).')
+      } else {
+        setPhotoBackupFlash(
+          `Backup ran; ${result.failed} photo${result.failed === 1 ? '' : 's'} stayed local — visit-photos cloud may be closed.`,
+        )
+      }
+    } catch (err) {
+      setPhotoBackupFlash(
+        err instanceof Error ? err.message : 'Arami backup failed',
+      )
+    } finally {
+      setPhotoBackupBusy(false)
+    }
+  }
+
+  function onPhotoBackupCadence(cadence: VisitPhotoBackupCadence) {
+    saveVisitPhotoBackupCadence(cadence)
+    setPhotoBackupPrefs(loadVisitPhotoBackupPrefs())
+  }
 
   if (exported && viewer) {
     return (
@@ -385,15 +453,83 @@ export function MySchedulePanel({
                 </>
               ) : null}
             </p>
-            <button
-              type="button"
-              className="btn-primary export-day-btn"
-              disabled={mine.length === 0}
-              onClick={() => setExported(true)}
-            >
-              Export day
-            </button>
+            <div className="my-schedule-toolbar-actions">
+              <button
+                type="button"
+                className="btn-ghost solid"
+                aria-expanded={photoBackupOpen}
+                onClick={() => setPhotoBackupOpen((o) => !o)}
+              >
+                {photoBackupOpen ? 'Hide photo backup' : 'Photo backup'}
+              </button>
+              <button
+                type="button"
+                className="btn-primary export-day-btn"
+                disabled={mine.length === 0}
+                onClick={() => setExported(true)}
+              >
+                Export day
+              </button>
+            </div>
           </div>
+
+          {photoBackupOpen ? (
+            <div
+              className="visit-photo-backup-prefs"
+              aria-label="Visit photo Arami backup"
+            >
+              <p className="free-time-pref-hint">
+                Take photo and Choose from gallery stay on this phone
+                (IndexedDB) only. Arami sync uploads to the{' '}
+                <code>visit-photos</code> directory on the cadence below — not
+                the portal <code>pet-photos</code> library, and not on each
+                capture.
+              </p>
+              <label className="free-time-pref">
+                <span>Arami backup cadence</span>
+                <select
+                  value={photoBackupPrefs.cadence}
+                  onChange={(e) =>
+                    onPhotoBackupCadence(
+                      e.target.value as VisitPhotoBackupCadence,
+                    )
+                  }
+                >
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+              </label>
+              <p className="free-time-pref-hint">
+                Stored on this device (
+                <code>lk9-visit-photo-backup-cadence</code>
+                ). Last run:{' '}
+                {photoBackupPrefs.lastBackupAt
+                  ? new Date(photoBackupPrefs.lastBackupAt).toLocaleString(
+                      undefined,
+                      { timeZone: 'America/New_York' },
+                    ) + ' ET'
+                  : 'never'}
+                .
+              </p>
+              <button
+                type="button"
+                className="btn-primary"
+                disabled={photoBackupBusy}
+                onClick={() => void runPhotoBackupNow()}
+              >
+                {photoBackupBusy ? 'Backing up…' : 'Backup now'}
+              </button>
+              {photoBackupFlash ? (
+                <p className="personal-flash" role="status">
+                  {photoBackupFlash}
+                </p>
+              ) : null}
+            </div>
+          ) : photoBackupFlash ? (
+            <p className="personal-flash" role="status">
+              {photoBackupFlash}
+            </p>
+          ) : null}
 
           {mine.length === 0 ? (
             <p className="empty">
@@ -822,9 +958,10 @@ function ExportedScheduleView({
             {viewer} · {dayLabel}
           </h2>
           <p>
-            Field pack on this Legacy K9 app (HTTPS). Take photos, save them,
-            and open each stop’s gallery. Addresses stay here — not on the
-            client portal.
+            Field pack on this Legacy K9 app (HTTPS). Take photo or Choose
+            from gallery — both stay on this device until Arami backup.
+            Open each stop’s gallery here. Addresses stay on dispatch — not
+            the client portal.
           </p>
         </div>
         <button type="button" className="btn-ghost solid" onClick={onClose}>
@@ -981,9 +1118,7 @@ function PersonalVisitCard({
       setGallery(nextGallery)
       setGalleryOpen(true)
       setFlash(
-        saved.remoteUrl
-          ? 'Photo saved to this visit gallery.'
-          : 'Photo saved on this device gallery (cloud sync when visit-photos storage is open).',
+        'Photo saved on this device gallery. Arami / visit-photos backup runs on your cadence (Photo backup prefs) — not on capture.',
       )
     } catch (err) {
       setError(photoPermissionHint(err))
@@ -1092,21 +1227,41 @@ function PersonalVisitCard({
           />
         </label>
         <div className="personal-update-actions">
-          <label className="btn-ghost solid personal-photo-btn">
-            {busy ? 'Working…' : 'Take photo'}
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              hidden
-              disabled={busy}
-              onChange={(e) => {
-                const file = e.target.files?.[0] ?? null
-                e.target.value = ''
-                void onPhoto(file)
-              }}
-            />
-          </label>
+          <div
+            className="personal-photo-actions"
+            role="group"
+            aria-label="Add visit photo"
+          >
+            <label className="btn-ghost solid personal-photo-btn">
+              {busy ? 'Working…' : 'Take photo'}
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                hidden
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null
+                  e.target.value = ''
+                  void onPhoto(file)
+                }}
+              />
+            </label>
+            <label className="btn-ghost solid personal-photo-btn personal-gallery-btn">
+              {busy ? 'Working…' : 'Choose from gallery'}
+              <input
+                type="file"
+                accept="image/*"
+                hidden
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0] ?? null
+                  e.target.value = ''
+                  void onPhoto(file)
+                }}
+              />
+            </label>
+          </div>
           <button type="submit" className="btn-primary" disabled={busy}>
             Save comment
           </button>

@@ -2048,6 +2048,14 @@ body.is-press-hold-dragging * {
 .personal-update-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.personal-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 
@@ -2056,6 +2064,38 @@ body.is-press-hold-dragging * {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+.my-schedule-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.visit-photo-backup-prefs {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 12px;
+  background: var(--surface-2, rgba(0, 0, 0, 0.18));
+}
+
+.visit-photo-backup-prefs .free-time-pref {
+  display: grid;
+  gap: 4px;
+  max-width: 16rem;
+}
+
+.visit-photo-backup-prefs select {
+  font: inherit;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.16));
+  background: var(--surface, #12161f);
+  color: inherit;
 }
 
 .personal-flash {
