@@ -3,6 +3,7 @@ import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { HistoryPanel } from './components/HistoryPanel'
+import { LibraryPanel } from './components/LibraryPanel'
 import { SecretHeart } from './components/SecretHeart'
 import { VisitCard } from './components/VisitCard'
 import { VoiceBar } from './components/VoiceBar'
@@ -505,6 +506,14 @@ export default function App() {
             ) : null}
           </span>
         </button>
+        <button
+          type="button"
+          className={`day-tab library-tab${view === 'library' ? ' active' : ''}`}
+          aria-pressed={view === 'library'}
+          onClick={() => setView('library')}
+        >
+          Library
+        </button>
       </nav>
 
       {view === 'directory' ? (
@@ -519,6 +528,8 @@ export default function App() {
           onOpenItem={openActionableItem}
           onApprove={confirmVisit}
         />
+      ) : view === 'library' ? (
+        <LibraryPanel />
       ) : (
         <>
           <WeekNav

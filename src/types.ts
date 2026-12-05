@@ -21,7 +21,15 @@ export type VisitStatus =
 
 export type Partner = 'Chase' | 'Christina'
 
-export type AppView = 'dispatch' | 'directory' | 'history' | 'actionable'
+export type AppView =
+  | 'dispatch'
+  | 'directory'
+  | 'history'
+  | 'actionable'
+  | 'library'
+
+/* @future Training sessions / reminders / progress models live under `src/future/`.
+ * Unused on purpose — do not mount gamified training UX yet. */
 
 /** Who / what produced a calendar change */
 export type ChangeSource =

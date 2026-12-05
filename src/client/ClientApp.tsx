@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthScreen } from './AuthScreen'
 import { HomeScreen } from './HomeScreen'
+import { LibraryScreen } from './LibraryScreen'
 import { OnboardScreen } from './OnboardScreen'
 import { fetchPortalHome, type PortalHome } from './portalApi'
 import { SittingIntakeScreen } from './SittingIntakeScreen'
@@ -15,6 +16,7 @@ type Gate =
   | 'onboard'
   | 'waiver'
   | 'home'
+  | 'library'
   | 'walk-intake'
   | 'sit-intake'
   | 'error'
@@ -204,9 +206,14 @@ export function ClientApp() {
           onSignOut={() => void signOut()}
           onNeedWaiver={() => setGate('waiver')}
           onEditProfile={() => setGate('onboard')}
+          onOpenLibrary={() => setGate('library')}
           onWalkIntake={() => setGate('walk-intake')}
           onSittingIntake={() => setGate('sit-intake')}
         />
+      ) : null}
+
+      {gate === 'library' ? (
+        <LibraryScreen onBack={() => setGate('home')} />
       ) : null}
 
       {gate === 'walk-intake' ? (
