@@ -2536,9 +2536,123 @@ body.is-press-hold-dragging * {
   gap: 8px;
 }
 
-.earnings-panel {
+.earnings-workspace {
+  display: grid;
+  gap: 14px;
+}
+
+.earnings-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.earnings-panel,
+.tax-export-panel {
   display: grid;
   gap: 16px;
+}
+
+.tax-export-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.tax-export-head h2 {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+}
+
+.tax-export-head p {
+  margin: 0;
+  max-width: 42rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.tax-export-week {
+  display: grid;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.tax-export-week input {
+  width: 5.5rem;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+}
+
+.tax-export-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.tax-export-meta p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.tax-export-meta strong {
+  color: var(--text);
+}
+
+.tax-export-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.tax-export-actions button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tax-export-gated-hint,
+.tax-export-flash {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.tax-export-headers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tax-export-headers li {
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-size: 0.75rem;
+}
+
+.tax-export-headers code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.72rem;
+}
+
+.tax-export-pending {
+  color: var(--text-dim) !important;
+  font-weight: 600 !important;
 }
 
 .earnings-period-tabs {
