@@ -1,0 +1,189 @@
+{
+  "fixture": "Week 47 (app current week; Fri Dec 4 2026 calendar anchor)",
+  "provider": "osrm",
+  "latePenaltyMin": 45,
+  "approaches": [
+    {
+      "id": "seed-order",
+      "name": "Seed / board order",
+      "totals": {
+        "driveMin": 713,
+        "idleMin": 3397,
+        "late": 4,
+        "onTime": 47,
+        "stops": 51,
+        "accuracy": 0.9215686274509803,
+        "composite": 4290,
+        "drivePlusIdle": 4110
+      }
+    },
+    {
+      "id": "legacy-haversine-nn",
+      "name": "Legacy haversine NN",
+      "totals": {
+        "driveMin": 708,
+        "idleMin": 3408,
+        "late": 4,
+        "onTime": 47,
+        "stops": 51,
+        "accuracy": 0.9215686274509803,
+        "composite": 4296,
+        "drivePlusIdle": 4116
+      }
+    },
+    {
+      "id": "current-matrix-nn",
+      "name": "Current matrix NN",
+      "totals": {
+        "driveMin": 656,
+        "idleMin": 3444,
+        "late": 4,
+        "onTime": 47,
+        "stops": 51,
+        "accuracy": 0.9215686274509803,
+        "composite": 4280,
+        "drivePlusIdle": 4100
+      }
+    },
+    {
+      "id": "matrix-nn-2opt",
+      "name": "Matrix NN + 2-opt",
+      "totals": {
+        "driveMin": 656,
+        "idleMin": 3444,
+        "late": 4,
+        "onTime": 47,
+        "stops": 51,
+        "accuracy": 0.9215686274509803,
+        "composite": 4280,
+        "drivePlusIdle": 4100
+      }
+    },
+    {
+      "id": "matrix-exact-drive",
+      "name": "Exact min-drive TSP",
+      "totals": {
+        "driveMin": 663,
+        "idleMin": 3437,
+        "late": 4,
+        "onTime": 47,
+        "stops": 51,
+        "accuracy": 0.9215686274509803,
+        "composite": 4280,
+        "drivePlusIdle": 4100
+      }
+    },
+    {
+      "id": "matrix-exact-score",
+      "name": "Exact time-aware score",
+      "totals": {
+        "driveMin": 686,
+        "idleMin": 3405,
+        "late": 4,
+        "onTime": 47,
+        "stops": 51,
+        "accuracy": 0.9215686274509803,
+        "composite": 4271,
+        "drivePlusIdle": 4091
+      }
+    }
+  ],
+  "ranked": [
+    "matrix-exact-score",
+    "current-matrix-nn",
+    "matrix-nn-2opt",
+    "matrix-exact-drive",
+    "seed-order",
+    "legacy-haversine-nn"
+  ],
+  "reportLeader": "matrix-exact-score",
+  "current": {
+    "driveMin": 656,
+    "idleMin": 3444,
+    "late": 4,
+    "onTime": 47,
+    "stops": 51,
+    "accuracy": 0.9215686274509803,
+    "composite": 4280,
+    "drivePlusIdle": 4100
+  },
+  "decision": {
+    "implement": null,
+    "keep": "current-matrix-nn",
+    "reason": "Exact time-aware score leads on equal-weighted composite or idle, but does not Pareto-beat current (would raise drive or idle). Keeping Home-anchored matrix NN.",
+    "improveNext": [
+      "Geocode TBD households (Frank, Nico, Amy, Milo/Marley) so weekend sits enter the matrix",
+      "Traffic-aware / time-of-day Google Distance Matrix when GOOGLE_MAPS_API_KEY is set",
+      "Duo split: optimize Chase vs Christina assignment before stop order",
+      "Optional: time-aware exact search as an opt-in when idle reduction is preferred over min drive"
+    ]
+  },
+  "sampleTueOrders": {
+    "seed-order": [
+      "hh-molly@morning",
+      "hh-alfie@morning",
+      "hh-rocco@morning",
+      "hh-winnie-willow@afternoon",
+      "hh-molly@afternoon",
+      "hh-alfie@afternoon",
+      "hh-drogo-mia@evening",
+      "hh-molly@evening",
+      "hh-neville@evening"
+    ],
+    "legacy-haversine-nn": [
+      "hh-rocco@morning",
+      "hh-alfie@morning",
+      "hh-molly@morning",
+      "hh-alfie@afternoon",
+      "hh-molly@afternoon",
+      "hh-winnie-willow@afternoon",
+      "hh-molly@evening",
+      "hh-neville@evening",
+      "hh-drogo-mia@evening"
+    ],
+    "current-matrix-nn": [
+      "hh-alfie@morning",
+      "hh-molly@morning",
+      "hh-rocco@morning",
+      "hh-alfie@afternoon",
+      "hh-molly@afternoon",
+      "hh-winnie-willow@afternoon",
+      "hh-neville@evening",
+      "hh-molly@evening",
+      "hh-drogo-mia@evening"
+    ],
+    "matrix-nn-2opt": [
+      "hh-alfie@morning",
+      "hh-molly@morning",
+      "hh-rocco@morning",
+      "hh-alfie@afternoon",
+      "hh-molly@afternoon",
+      "hh-winnie-willow@afternoon",
+      "hh-neville@evening",
+      "hh-molly@evening",
+      "hh-drogo-mia@evening"
+    ],
+    "matrix-exact-drive": [
+      "hh-alfie@morning",
+      "hh-molly@morning",
+      "hh-rocco@morning",
+      "hh-alfie@afternoon",
+      "hh-molly@afternoon",
+      "hh-winnie-willow@afternoon",
+      "hh-neville@evening",
+      "hh-molly@evening",
+      "hh-drogo-mia@evening"
+    ],
+    "matrix-exact-score": [
+      "hh-rocco@morning",
+      "hh-alfie@morning",
+      "hh-molly@morning",
+      "hh-winnie-willow@afternoon",
+      "hh-molly@afternoon",
+      "hh-alfie@afternoon",
+      "hh-drogo-mia@evening",
+      "hh-molly@evening",
+      "hh-neville@evening"
+    ]
+  }
+}
