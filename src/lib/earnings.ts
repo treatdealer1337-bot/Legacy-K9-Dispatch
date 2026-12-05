@@ -73,9 +73,14 @@ export function isBookingPriceSet(
 }
 
 export function isClientRateSet(
-  household: Pick<Household, 'typicalPriceStatus'>,
+  household: Pick<Household, 'typicalPriceStatus'> &
+    Partial<Pick<Household, 'visitRates'>>,
 ): boolean {
-  return household.typicalPriceStatus === 'set'
+  // Prefer modular rate card (LH-14); fall back to legacy typical flag.
+  if (household.typicalPriceStatus === 'set') return true
+  const rates = household.visitRates
+  if (!rates) return false
+  return Object.values(rates).some((line) => line?.status === 'set')
 }
 
 /** Format a confirmed handler-entered charge (0 = complimentary). */

@@ -2428,6 +2428,96 @@ body.is-press-hold-dragging * {
   margin-top: 8px;
 }
 
+.rate-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rate-card-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 160, 75, 0.35);
+  background: rgba(240, 160, 75, 0.08);
+  color: var(--text);
+  text-align: left;
+}
+
+.rate-card-toggle-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.rate-card-toggle strong {
+  flex: 1;
+  font-size: 0.92rem;
+}
+
+.rate-card-chevron {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.rate-card-body {
+  padding: 4px 2px 2px;
+}
+
+.rate-card-lead {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.rate-card-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rate-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.rate-card-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.rate-card-row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+
+.rate-card-service {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.rate-card-id {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 .personal-price {
   margin: 6px 0 0;
   font-size: 0.9rem;

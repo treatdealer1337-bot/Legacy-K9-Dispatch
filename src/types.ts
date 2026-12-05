@@ -101,10 +101,26 @@ export interface Household {
   /**
    * Custom per-client rate (handler-entered). UI shows `Custom · TBD` until
    * `typicalPriceStatus === 'set'`. Weekly tax export (LH-13) waits on Chase.
+   * Prefer modular `visitRates` (LH-14); this remains a legacy / default-service
+   * mirror so older overrides still resolve.
    */
   typicalPrice?: number
   /** `tbd` (default) until a handler saves an override. */
   typicalPriceStatus?: 'tbd' | 'set'
+  /**
+   * LH-14 modular rate card — per portal service id. Empty / TBD until Chase
+   * provides the monetary spreadsheet. Never invent standard public rates.
+   */
+  visitRates?: Partial<
+    Record<
+      string,
+      {
+        serviceId: string
+        amount?: number | null
+        status: 'tbd' | 'set'
+      }
+    >
+  >
   defaultService: ServiceType
   /** Partners who must NOT be assigned */
   handlerRestrictions: Partner[]

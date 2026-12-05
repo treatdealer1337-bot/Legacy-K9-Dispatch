@@ -36,6 +36,13 @@ import {
   upsertHousehold,
   upsertVisit,
 } from './lib/db'
+import type { PortalServiceId } from './client/services'
+import {
+  inheritVisitPrice,
+  rateCardLabel,
+  serviceIdForDispatch,
+  withClientServiceRate,
+} from './lib/clientRates'
 import { driveMinutesByVisitId } from './lib/earnings'
 import {
   HOME,
@@ -426,20 +433,30 @@ export default function App() {
   function setClientTypicalRate(householdId: string, price: number) {
     const household = byId[householdId]
     if (!household) return
-    const next: Household = {
-      ...household,
-      typicalPrice: price,
-      typicalPriceStatus: 'set',
-    }
+    // Booking “also set as typical” writes the default-service rate-card line.
+    const defaultId =
+      serviceIdForDispatch(household.defaultService) ?? ('walk' as const)
+    setClientRateLine(householdId, defaultId, price)
+  }
+
+  function setClientRateLine(
+    householdId: string,
+    serviceId: PortalServiceId,
+    amount: number,
+  ) {
+    const household = byId[householdId]
+    if (!household) return
+    const next = withClientServiceRate(household, serviceId, amount)
     setDirectory((prev) =>
       prev.map((h) => (h.id === householdId ? next : h)),
     )
     void upsertHousehold(next).catch(reportSync)
+    const label = rateCardLabel(serviceId)
     logChange(
       'dispatch',
-      price === 0
-        ? `Client rate · complimentary · ${household.name}`
-        : `Client rate · $${price} · ${household.name}`,
+      amount === 0
+        ? `Client rate · ${label} · complimentary · ${household.name}`
+        : `Client rate · ${label} · $${amount} · ${household.name}`,
     )
   }
 
@@ -786,7 +803,9 @@ export default function App() {
 
   function addVisit(input: NewVisitInput) {
     const household = byId[input.householdId]
-    const clientRateSet = household?.typicalPriceStatus === 'set'
+    const inherited = household
+      ? inheritVisitPrice(household, input.serviceType)
+      : { price: input.price, priceStatus: 'tbd' as const, serviceId: input.serviceType }
     const draft: Visit = {
       id: createId('visit'),
       weekNumber: activeWeek,
@@ -800,11 +819,10 @@ export default function App() {
         household?.customDurationMin != null
           ? household.customDurationMin
           : input.durationMin,
-      price: clientRateSet
-        ? (household?.typicalPrice ?? input.price)
-        : input.price,
-      priceStatus: clientRateSet ? 'set' : 'tbd',
-      serviceId: input.serviceType,
+      price:
+        inherited.priceStatus === 'set' ? inherited.price : input.price,
+      priceStatus: inherited.priceStatus,
+      serviceId: inherited.serviceId,
       serviceType: input.serviceType,
       notes: input.notes,
       sitCare: input.sitCare,
@@ -868,7 +886,7 @@ export default function App() {
       const timeWindow =
         action.kind === 'add' ? action.timeWindow : 'afternoon'
       const day = action.day
-      const clientRateSet = household.typicalPriceStatus === 'set'
+      const inherited = inheritVisitPrice(household, serviceType)
       const draft: Visit = {
         id: createId('visit'),
         weekNumber: activeWeek,
@@ -877,9 +895,9 @@ export default function App() {
         timeWindow,
         hardTime: action.hardTime,
         durationMin: resolveDuration(household, serviceType),
-        price: clientRateSet ? (household.typicalPrice ?? 0) : 0,
-        priceStatus: clientRateSet ? 'set' : 'tbd',
-        serviceId: serviceType,
+        price: inherited.price,
+        priceStatus: inherited.priceStatus,
+        serviceId: inherited.serviceId,
         serviceType,
         status: 'pending',
         claimedBy: [],
@@ -1020,7 +1038,7 @@ export default function App() {
       {view === 'directory' ? (
         <DirectoryPanel
           households={directory}
-          onClientRateChange={setClientTypicalRate}
+          onClientRateLineChange={setClientRateLine}
         />
       ) : view === 'earnings' ? (
         <EarningsWorkspace

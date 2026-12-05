@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { directoryRateCardStats } from '../lib/clientRates'
 import {
   EARNINGS_PERIODS,
   RATE_PLACEHOLDER,
@@ -56,11 +57,12 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
     [visits, expenses, period],
   )
 
-  const missingRates = useMemo(
-    () =>
-      directory.filter((h) => h.typicalPriceStatus !== 'set').length,
+  const rateCardStats = useMemo(
+    () => directoryRateCardStats(directory),
     [directory],
   )
+  const missingRates = rateCardStats.clientsMissingDefault
+  const incompleteCards = rateCardStats.clientsIncompleteCard
   const tbdBookings = useMemo(
     () =>
       visits.filter(
@@ -78,9 +80,10 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
       <p className="directory-lead">
         Handler earnings use the same service IDs as the portal pricing guide
         (`short_visit`, `walk`, `extended`, `pet_sit`, `house_sit`, add-ons).
-        Rates stay custom — bookings show {RATE_PLACEHOLDER} until you override.
-        Gross only counts handler-set amounts; net subtracts overhead. Weekly tax
-        CSV lives on the Tax export tab — gated until Chase’s rate spreadsheet.
+        Rates stay custom — Directory holds a modular per-client rate card
+        (empty / {RATE_PLACEHOLDER} until Chase’s spreadsheet). Bookings inherit
+        set lines only; gross ignores TBD. Weekly tax CSV lives on the Tax
+        export tab — gated until the full card is filled.
       </p>
 
       <div
@@ -261,21 +264,24 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
         )}
       </div>
 
-      {missingRates > 0 || tbdBookings > 0 ? (
+      {missingRates > 0 || incompleteCards > 0 || tbdBookings > 0 ? (
         <p className="earnings-flag" role="status">
           {tbdBookings > 0
             ? `${tbdBookings} booking${tbdBookings === 1 ? '' : 's'} still ${RATE_PLACEHOLDER}. `
             : ''}
           {missingRates > 0
-            ? `${missingRates} client${missingRates === 1 ? '' : 's'} still need a typical rate in Directory. `
+            ? `${missingRates} client${missingRates === 1 ? '' : 's'} still need a default-service rate. `
             : ''}
-          Open Tax export for the weekly CSV shell (still gated on Chase’s full
-          custom rate spreadsheet).
+          {incompleteCards > 0
+            ? `${incompleteCards} rate card${incompleteCards === 1 ? '' : 's'} still have TBD service lines. `
+            : ''}
+          Open Tax export for the weekly CSV shell — still gated until Chase’s
+          spreadsheet fills the modular cards (no hardcoded rates).
         </p>
       ) : (
         <p className="earnings-flag is-ok" role="status">
-          Handler overrides are set on directory clients — Tax export CSV still
-          waits on Chase’s spreadsheet before dollars fill in.
+          Directory rate cards are complete — Tax export CSV still waits on
+          Chase confirming spreadsheet amounts before dollars fill in.
         </p>
       )}
     </section>
