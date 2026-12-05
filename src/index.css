@@ -746,6 +746,27 @@ button {
   border-color: #ff9a2e;
 }
 
+.actionable-count-badge.has-items.is-glowing {
+  animation: pending-badge-glow 1.6s ease-in-out infinite;
+  box-shadow:
+    0 0 0 1px rgba(255, 180, 84, 0.55),
+    0 0 14px rgba(255, 154, 46, 0.55);
+}
+
+@keyframes pending-badge-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(255, 180, 84, 0.4),
+      0 0 10px rgba(255, 154, 46, 0.35);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(255, 210, 140, 0.85),
+      0 0 20px rgba(255, 180, 84, 0.75);
+  }
+}
+
 .actionable-urgency-pill {
   display: inline-flex;
   align-items: center;
@@ -801,6 +822,24 @@ button {
   background: var(--bg-elevated);
 }
 
+.actionable-count-chip.has-items {
+  color: # Immediate018;
+  background: #ffb454;
+  border-color: #ff9a2e;
+  animation: pending-badge-glow 1.6s ease-in-out infinite;
+}
+
+.actionable-empty-note {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
 .actionable-placeholder-note {
   margin: 0;
   padding: 12px;
@@ -827,18 +866,27 @@ button {
 }
 
 .actionable-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  align-items: center;
 }
 
-.actionable-row.is-placeholder {
-  grid-template-columns: 1fr;
+.actionable-row.is-open .actionable-card {
+  border-color: rgba(255, 180, 84, 0.55);
+  box-shadow:
+    0 0 0 1px rgba(255, 180, 84, 0.25),
+    0 0 16px rgba(255, 154, 46, 0.18);
 }
 
-.actionable-approve {
-  align-self: center;
+.actionable-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 2px 2px;
+}
+
+.actionable-approve,
+.actionable-reject {
   white-space: nowrap;
 }
 
@@ -3149,6 +3197,12 @@ body.is-press-hold-dragging * {
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.03);
   color: inherit;
+}
+
+.more-row.has-pending,
+.day-tab.has-pending {
+  border-color: rgba(255, 180, 84, 0.45);
+  box-shadow: 0 0 18px rgba(255, 154, 46, 0.18);
 }
 
 .more-row-text {

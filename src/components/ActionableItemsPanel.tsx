@@ -1,97 +1,127 @@
+import { useState } from 'react'
 import type { ActionableItem, ActionableUrgency } from '../lib/actionableItems'
 import { urgencyLabel } from '../lib/actionableItems'
 
 interface ActionableItemsPanelProps {
   items: ActionableItem[]
-  usingPlaceholders: boolean
   pendingCount: number
   onOpenItem: (item: ActionableItem) => void
-  onApprove: (visitId: string) => void
+  onConfirm: (item: ActionableItem) => void
+  onReject: (item: ActionableItem) => void
+  busyId?: string | null
 }
 
 export function ActionableItemsPanel({
   items,
-  usingPlaceholders,
   pendingCount,
   onOpenItem,
-  onApprove,
+  onConfirm,
+  onReject,
+  busyId = null,
 }: ActionableItemsPanelProps) {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  function handleOpen(item: ActionableItem) {
+    setSelectedId((prev) => (prev === item.id ? null : item.id))
+    onOpenItem(item)
+  }
+
   return (
-    <section className="actionable-panel" aria-label="Actionable items">
+    <section className="actionable-panel" aria-label="Pending K9 items">
       <p className="directory-lead">
-        Pending unapproved K9 dispatch work — visits that still need Confirm,
-        plus future portal requests once wired.
+        Visits waiting for Confirm and client portal booking requests. Tap a
+        row to Confirm or Reject.
       </p>
 
       <div className="actionable-summary" aria-live="polite">
-        <span className="actionable-count-chip">
-          {usingPlaceholders ? 0 : pendingCount} pending
+        <span
+          className={`actionable-count-chip${pendingCount > 0 ? ' has-items' : ''}`}
+        >
+          {pendingCount} pending
         </span>
-        {!usingPlaceholders && items.some((i) => i.urgency === 'urgent') ? (
+        {pendingCount > 0 && items.some((i) => i.urgency === 'urgent') ? (
           <span className="actionable-urgency-pill is-urgent">
             Time-sensitive
           </span>
-        ) : !usingPlaceholders && items.some((i) => i.urgency === 'soon') ? (
+        ) : pendingCount > 0 && items.some((i) => i.urgency === 'soon') ? (
           <span className="actionable-urgency-pill is-soon">Soon</span>
         ) : null}
       </div>
 
-      {usingPlaceholders ? (
-        <p className="actionable-placeholder-note" role="note">
-          No pending unapproved visits on the shared board right now. Showing
-          placeholder rows so the Actionable Items shape is clear. Real feed
-          today: dispatch <code>visits</code> with status{' '}
-          <code>pending</code> / <code>requested</code>. Still needed: portal
-          bookings (<code>portal_bookings.status = requested</code>) and
-          completed walk/sitting intakes awaiting staff approval.
+      {pendingCount === 0 ? (
+        <p className="actionable-empty-note" role="status">
+          No pending K9 work right now. New dispatch visits that need Confirm
+          and portal booking requests will show up here with a count badge.
         </p>
-      ) : null}
-
-      <ul className="actionable-list">
-        {items.map((item) => (
-          <li
-            key={item.id}
-            className={`actionable-row${item.placeholder ? ' is-placeholder' : ''}`}
-          >
-            <button
-              type="button"
-              className={`actionable-card${item.placeholder ? ' is-placeholder' : ''}`}
-              onClick={() => onOpenItem(item)}
-              disabled={item.placeholder}
-            >
-              <div className="actionable-card-top">
-                <h3>{item.title}</h3>
-                <UrgencyPill urgency={item.urgency} />
-              </div>
-              <p className="actionable-subtitle">{item.subtitle}</p>
-              <div className="actionable-meta">
-                <span className="status-pill status-pending">
-                  {item.statusLabel}
-                </span>
-                {item.placeholder ? (
-                  <span className="actionable-placeholder-tag">
-                    Placeholder
-                  </span>
-                ) : (
-                  <span className="actionable-open-hint">Open on calendar</span>
-                )}
-              </div>
-              {item.sourceNote ? (
-                <p className="actionable-source">{item.sourceNote}</p>
-              ) : null}
-            </button>
-            {!item.placeholder && item.visitId ? (
-              <button
-                type="button"
-                className="mini-btn confirm-emphasis actionable-approve"
-                onClick={() => onApprove(item.visitId!)}
+      ) : (
+        <ul className="actionable-list">
+          {items.map((item) => {
+            const open = selectedId === item.id
+            const busy = busyId === item.id
+            return (
+              <li
+                key={item.id}
+                className={`actionable-row${open ? ' is-open' : ''}`}
               >
-                Approve
-              </button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+                <button
+                  type="button"
+                  className={`actionable-card${open ? ' is-open' : ''}`}
+                  onClick={() => handleOpen(item)}
+                  aria-expanded={open}
+                >
+                  <div className="actionable-card-top">
+                    <h3>{item.title}</h3>
+                    <UrgencyPill urgency={item.urgency} />
+                  </div>
+                  <p className="actionable-subtitle">{item.subtitle}</p>
+                  <div className="actionable-meta">
+                    <span className="status-pill status-pending">
+                      {item.statusLabel}
+                    </span>
+                    <span className="actionable-open-hint">
+                      {item.kind === 'visit'
+                        ? open
+                          ? 'On schedule'
+                          : 'Tap to act'
+                        : open
+                          ? 'Portal request'
+                          : 'Tap to act'}
+                    </span>
+                  </div>
+                  {item.notes ? (
+                    <p className="actionable-source">{item.notes}</p>
+                  ) : null}
+                </button>
+
+                {open ? (
+                  <div className="actionable-actions" role="group" aria-label="Pending actions">
+                    <button
+                      type="button"
+                      className="mini-btn confirm-emphasis actionable-approve"
+                      disabled={busy}
+                      onClick={() => onConfirm(item)}
+                    >
+                      {busy
+                        ? 'Working…'
+                        : item.kind === 'visit'
+                          ? 'Confirm visit'
+                          : 'Confirm booking'}
+                    </button>
+                    <button
+                      type="button"
+                      className="mini-btn danger actionable-reject"
+                      disabled={busy}
+                      onClick={() => onReject(item)}
+                    >
+                      {item.kind === 'visit' ? 'Reject visit' : 'Reject booking'}
+                    </button>
+                  </div>
+                ) : null}
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }

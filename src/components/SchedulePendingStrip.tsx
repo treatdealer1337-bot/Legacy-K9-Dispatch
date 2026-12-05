@@ -17,15 +17,16 @@ export function SchedulePendingStrip({
   return (
     <button
       type="button"
-      className="schedule-pending-strip"
+      className="schedule-pending-strip has-pending"
       onClick={onOpenPending}
     >
       <span>
-        <strong>
-          {pendingCount} pending
-        </strong>
+        <span className="actionable-count-badge has-items is-glowing">
+          {pendingCount}
+        </span>{' '}
+        <strong>pending</strong>
         {' · '}
-        Confirm on the board or open the queue
+        Confirm or reject in Pending
       </span>
       <span className="schedule-pending-meta">
         {urgency ? (
