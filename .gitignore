@@ -35,3 +35,4 @@ public/help/*.mp4
 .walkthrough-video*/
 
 .env.local
+demo/probe-photo.png

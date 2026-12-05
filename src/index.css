@@ -1847,6 +1847,97 @@ button {
   margin-top: 10px;
 }
 
+.my-schedule-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.my-schedule-toolbar .my-schedule-lead {
+  margin: 0;
+  flex: 1 1 12rem;
+}
+
+.export-day-btn {
+  flex: 0 0 auto;
+}
+
+.exported-schedule {
+  display: grid;
+  gap: 14px;
+}
+
+.exported-schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.exported-schedule-head h2 {
+  margin: 4px 0 6px;
+}
+
+.exported-schedule-head p {
+  margin: 0;
+  color: var(--text-muted);
+  max-width: 40rem;
+}
+
+.exported-list {
+  margin: 0;
+}
+
+.exported-card {
+  border-width: 2px;
+}
+
+.visit-photo-gallery {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.visit-photo-gallery-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.visit-photo-gallery-head .drive-snapshot-title {
+  margin: 0;
+}
+
+.visit-photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.visit-photo-grid li {
+  margin: 0;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-2, #1a1f2a);
+}
+
+.visit-photo-grid img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .personal-update {
   margin-top: 10px;
   display: grid;

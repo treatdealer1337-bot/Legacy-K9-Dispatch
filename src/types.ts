@@ -111,11 +111,14 @@ export interface CancellationLog {
   reason?: string
 }
 
-/** Care update from personal schedule (not the planning board). */
+/** Care update from personal schedule / exported day (not the planning board). */
 export interface HandlerVisitUpdate {
   comment?: string
+  /** Latest / primary care photo URL (remote or data URL) */
   photoUrl?: string
   photoIds?: string[]
+  /** Gallery of displayable URLs (remote preferred; may include data URLs) */
+  photoUrls?: string[]
   at: string
   by: Partner
 }
