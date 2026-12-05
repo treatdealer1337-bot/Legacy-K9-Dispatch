@@ -32,6 +32,7 @@ interface HomeScreenProps {
   onSignOut: () => void
   onNeedWaiver: () => void
   onEditProfile: () => void
+  onOpenLibrary: () => void
   onWalkIntake: () => void
   onSittingIntake: () => void
 }
@@ -54,6 +55,7 @@ export function HomeScreen({
   onSignOut,
   onNeedWaiver,
   onEditProfile,
+  onOpenLibrary,
   onWalkIntake,
   onSittingIntake,
 }: HomeScreenProps) {
@@ -390,6 +392,9 @@ export function HomeScreen({
       ) : null}
 
       <div className="portal-actions-row">
+        <button type="button" className="btn-ghost solid" onClick={onOpenLibrary}>
+          Library
+        </button>
         <a className="btn-ghost solid pricing-link" href="/pricing.html">
           Services & pricing
         </a>

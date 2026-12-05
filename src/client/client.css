@@ -1190,6 +1190,57 @@ a.pricing-link {
   padding: 0 16px;
 }
 
+.library-intro {
+  margin-bottom: 0;
+}
+
+.library-placeholder-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.library-category-card .card-head {
+  align-items: center;
+}
+
+.library-item-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.library-item {
+  display: grid;
+  gap: 4px;
+  padding: 12px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.library-item strong {
+  font-family: var(--display);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.library-item span {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
 .muted-center.soft {
   margin: 8px 0 0;
   font-size: 0.85rem;
