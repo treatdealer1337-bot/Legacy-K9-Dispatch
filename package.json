@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "bakeoff:routing": "node scripts/routing-bakeoff.mjs",
+    "bakeoff:routing:assert": "node scripts/routing-bakeoff.mjs --assert-keep-current"
   },
   "devDependencies": {
     "@types/react": "19.3.3",

@@ -1,5 +1,4 @@
 import type { Household, Partner, TimeWindow, Visit } from '../types'
-import { isDayStay } from '../utils'
 import {
   getTravelMatrix,
   metersToMiles,
@@ -7,6 +6,15 @@ import {
   type LatLng,
   type TravelProvider,
 } from './travelMatrix'
+import {
+  formatRouteConflicts,
+  orderBandWindowSafe,
+  softWindowBounds,
+  type RouteConflict,
+} from './windowFeasibility'
+
+export type { RouteConflict }
+export { formatRouteConflicts }
 
 export type { LatLng, TravelProvider }
 
@@ -287,16 +295,20 @@ export async function buildDriveSnapshot(
 }
 
 export interface OptimizeResult {
+  /** Feasible stop order only — empty when conflicts block locking. */
   ordered: Visit[]
   provider: TravelProvider
+  /** Present when no window-safe sequence exists for this handler. */
+  conflicts: RouteConflict[]
+  feasible: boolean
 }
 
 /**
- * Duo defaults + road matrix:
+ * Duo defaults + road matrix + window feasibility (LH-24):
  * - Optimize **within** morning/afternoon/evening/late bands.
  * - First band starts from **Home**; later bands continue from prior stop.
- * - hardTime / day stays pinned.
- * - Durations from Google Distance Matrix (when keyed) or OSRM roads.
+ * - Sequences must fit soft window bounds / hardTime with road travel.
+ * - If no valid order exists, returns conflicts and does not suggest one.
  */
 export async function optimizeHandlerRoute(
   visits: Visit[],
@@ -318,6 +330,10 @@ export async function optimizeHandlerRoute(
   ).filter((w) => byWindow.has(w))
 
   const byId = Object.fromEntries(directory.map((h) => [h.id, h]))
+  const householdLabel = (v: Visit) =>
+    byId[v.householdId]?.name ?? v.householdId
+  const pairWithHouseholdId = (householdId: string) =>
+    byId[householdId]?.routePairWithHouseholdId
 
   // Collect all points we need for a shared matrix (Home + every geocoded stop)
   const points: LatLng[] = [homeCoords()]
@@ -335,102 +351,64 @@ export async function optimizeHandlerRoute(
     visitPointIndex.set(v.id, idx)
   }
 
-  const matrix = await getTravelMatrix(points)
+  const matrix =
+    points.length > 0
+      ? await getTravelMatrix(points)
+      : {
+          durations: [] as number[][],
+          distances: [] as number[][],
+          provider: 'osrm' as TravelProvider,
+        }
   const homeIdx = 0
 
   const ordered: Visit[] = []
+  const conflicts: RouteConflict[] = []
   let startIdx = homeIdx
+  let clockMin =
+    windows.length > 0 ? softWindowBounds(windows[0]!).startMin : 0
+  let feasible = true
 
   for (const w of windows) {
-    const band = optimizeBand(
-      byWindow.get(w) ?? [],
+    const bandStart = softWindowBounds(w).startMin
+    // Leave prior stop no earlier than this band's soft open (wait if early).
+    const bandClock = Math.max(clockMin, bandStart)
+    const result = orderBandWindowSafe({
+      band: byWindow.get(w) ?? [],
       visitPointIndex,
-      matrix.durations,
-      startIdx,
-    )
-    ordered.push(...band)
-    const last = band[band.length - 1]
-    if (last) {
-      const idx = visitPointIndex.get(last.id)
-      if (idx != null) startIdx = idx
-    }
-  }
+      durations: matrix.durations,
+      startPointIdx: startIdx,
+      clockMin: bandClock,
+      householdLabel,
+      pairWithHouseholdId,
+    })
 
-  return { ordered, provider: matrix.provider }
-}
-
-function optimizeBand(
-  band: Visit[],
-  visitPointIndex: Map<string, number>,
-  durations: number[][],
-  startIdx: number,
-): Visit[] {
-  if (band.length <= 1) return band
-
-  const pinned = band.filter((v) => isDayStay(v) || Boolean(v.hardTime?.trim()))
-  const free = band.filter((v) => !isDayStay(v) && !v.hardTime?.trim())
-
-  const hardSorted = [...pinned].sort((a, b) => {
-    if (isDayStay(a) !== isDayStay(b)) return isDayStay(a) ? 1 : -1
-    return (
-      (a.hardTime ?? '').localeCompare(b.hardTime ?? '') ||
-      a.id.localeCompare(b.id)
-    )
-  })
-
-  if (free.length === 0) return hardSorted
-
-  const geocoded = free.filter((v) => visitPointIndex.has(v.id))
-  const ungeocoded = free.filter((v) => !visitPointIndex.has(v.id))
-
-  const hardOnly = hardSorted.filter((v) => !isDayStay(v))
-  const stays = hardSorted.filter((v) => isDayStay(v))
-
-  let nnStart = startIdx
-  if (hardOnly.length > 0) {
-    const lastHard = hardOnly[hardOnly.length - 1]!
-    nnStart = visitPointIndex.get(lastHard.id) ?? startIdx
-  }
-
-  const nn = nearestNeighborMatrix(geocoded, visitPointIndex, durations, nnStart)
-  ungeocoded.sort((a, b) => a.id.localeCompare(b.id))
-  return [...hardOnly, ...nn, ...ungeocoded, ...stays]
-}
-
-function nearestNeighborMatrix(
-  visits: Visit[],
-  visitPointIndex: Map<string, number>,
-  durations: number[][],
-  startIdx: number,
-): Visit[] {
-  if (visits.length <= 1) return visits
-  const remaining = [...visits]
-
-  remaining.sort((a, b) => {
-    const ia = visitPointIndex.get(a.id)!
-    const ib = visitPointIndex.get(b.id)!
-    const da = durations[startIdx]?.[ia] ?? Infinity
-    const db = durations[startIdx]?.[ib] ?? Infinity
-    return da - db || a.id.localeCompare(b.id)
-  })
-
-  const route: Visit[] = [remaining.shift()!]
-  while (remaining.length) {
-    const last = route[route.length - 1]!
-    const lastI = visitPointIndex.get(last.id)!
-    let bestI = 0
-    let bestD = Infinity
-    for (let i = 0; i < remaining.length; i++) {
-      const idx = visitPointIndex.get(remaining[i]!.id)!
-      const d = durations[lastI]?.[idx] ?? Infinity
-      if (d < bestD) {
-        bestD = d
-        bestI = i
+    if (!result.feasible) {
+      feasible = false
+      for (const c of result.conflicts) {
+        conflicts.push({ ...c, partner })
       }
     }
-    route.push(remaining.splice(bestI, 1)[0]!)
+
+    ordered.push(...result.ordered)
+    clockMin = result.endClockMin
+    startIdx = result.endPointIdx
   }
-  return route
+
+  if (!feasible) {
+    return {
+      ordered: [],
+      provider: matrix.provider,
+      conflicts,
+      feasible: false,
+    }
+  }
+
+  return {
+    ordered,
+    provider: matrix.provider,
+    conflicts: [],
+    feasible: true,
+  }
 }
 
 /** Apply 0-based routeOrder for partner onto visit copies. */

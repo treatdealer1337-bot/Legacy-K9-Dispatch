@@ -29,14 +29,22 @@ export function GenerateRoutesBar({
         <p className="generate-routes-lead">
           Accept today’s grabs for {dayLabel}: reorder each handler’s stops
           within morning / afternoon / evening using real road drive times
-          (Google Maps when keyed, otherwise the road network). Starts from
-          Home on Granada Way. Amy-style all-day stays stay pinned.
+          and each walk’s time window. Starts from Home on Granada Way.
+          Unworkable sequences are flagged — not locked.
           {!coverage.fullySplit && coverage.total > 0
             ? ' You can generate with some walks still open.'
             : null}
         </p>
         {lastMessage ? (
-          <p className="generate-routes-flash" role="status">
+          <p
+            className={
+              lastMessage.startsWith('Route conflict') ||
+              lastMessage.includes('Route conflict')
+                ? 'generate-routes-flash generate-routes-flash-conflict'
+                : 'generate-routes-flash'
+            }
+            role="status"
+          >
             {lastMessage}
           </p>
         ) : null}

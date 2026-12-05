@@ -1,4 +1,9 @@
 import type { Household } from '../types'
+import {
+  COCO_OCCASIONAL_ID,
+  MOLLY_HOUSEHOLD_ID,
+  MOLLY_WALK_WINDOWS,
+} from '../lib/walkWindows'
 import { archiveHouseholds } from './archiveHouseholds'
 import { mapsPlaceholderHouseholds } from './mapsPlaceholders'
 
@@ -25,7 +30,35 @@ const week47Households: Household[] = [
     defaultService: 'short_visit',
     handlerRestrictions: [],
     recurringSlots: ['morning', 'afternoon', 'evening'],
-    notes: '',
+    walkWindows: MOLLY_WALK_WINDOWS,
+    notes:
+      'Three hard daily walk windows: Morning 8:00–9:00 AM, Afternoon 2:00–4:00 PM, Evening 8:00–9:00 PM.',
+  },
+  {
+    /**
+     * Occasional walk client — distinct from Mali / Coconut (`hh-coco`).
+     * Maps “Coco” pin was Mali’s Eagle Feather address; do not reuse that id.
+     */
+    id: COCO_OCCASIONAL_ID,
+    name: 'Coco',
+    pets: [{ id: 'pet-coco-walk', name: 'Coco' }],
+    ownerName: '',
+    contactName: 'Coco',
+    address: {
+      line1: 'TBD',
+      city: 'Woodbridge',
+      state: 'VA',
+    },
+    classification: 'occasional',
+    customDurationMin: 30,
+    typicalPrice: 20,
+    defaultService: 'walk',
+    handlerRestrictions: [],
+    recurringSlots: ['morning', 'afternoon', 'evening'],
+    walkWindows: MOLLY_WALK_WINDOWS,
+    routePairWithHouseholdId: MOLLY_HOUSEHOLD_ID,
+    notes:
+      'Occasional — three walks/day when booked, paired with Molly (same hard windows). Not Mali/Coconut (hh-coco). Address TBD.',
   },
   {
     id: 'hh-milo-marley',

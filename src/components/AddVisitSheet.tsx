@@ -8,6 +8,10 @@ import type {
   TimeWindow,
 } from '../types'
 import {
+  expandsToPairedDaySlots,
+  hardTimeForSlot,
+} from '../lib/walkWindows'
+import {
   SERVICE_TYPES,
   TIME_WINDOWS,
   resolveDuration,
@@ -72,8 +76,17 @@ export function AddVisitSheet({
     if (household.sitStyle === 'day_stay') {
       setHardTime((prev) => prev || '12–8')
       setTimeWindow('afternoon')
+      return
     }
+    const fromWindow = hardTimeForSlot(household, timeWindow)
+    if (fromWindow) setHardTime(fromWindow)
   }, [householdId]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!household || household.sitStyle === 'day_stay') return
+    const fromWindow = hardTimeForSlot(household, timeWindow)
+    if (fromWindow) setHardTime(fromWindow)
+  }, [timeWindow, householdId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return
@@ -143,11 +156,44 @@ export function AddVisitSheet({
           seriesId,
         })
       }
+    } else if (expandsToPairedDaySlots(household)) {
+      // Occasional Coco: booking a day → three walks paired with Molly’s bands
+      const slots = household.recurringSlots ?? [
+        'morning',
+        'afternoon',
+        'evening',
+      ]
+      const seriesId = `pair-${household.id}-${Date.now()}`
+      for (const slot of slots) {
+        onSave({
+          householdId: household.id,
+          timeWindow: slot,
+          hardTime:
+            hardTimeForSlot(household, slot) ||
+            hardTime.trim() ||
+            undefined,
+          durationMin,
+          price: resolvedPrice,
+          serviceType,
+          notes:
+            notes.trim() ||
+            `Paired with Molly · ${slot}${
+              hardTimeForSlot(household, slot)
+                ? ` · ${hardTimeForSlot(household, slot)}`
+                : ''
+            }`,
+          status: 'requested',
+          seriesId,
+        })
+      }
     } else {
       onSave({
         householdId: household.id,
         timeWindow,
-        hardTime: hardTime.trim() || undefined,
+        hardTime:
+          hardTime.trim() ||
+          hardTimeForSlot(household, timeWindow) ||
+          undefined,
         durationMin,
         price: resolvedPrice,
         serviceType,

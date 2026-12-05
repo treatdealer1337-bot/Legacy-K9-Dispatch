@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DayCoverageBar } from './components/DayCoverageBar'
@@ -13,21 +13,38 @@ import { SecretHeart } from './components/SecretHeart'
 import { VoiceBar } from './components/VoiceBar'
 import { WeekNav } from './components/WeekNav'
 import type { ManualRescheduleResult } from './lib/manualReschedule'
-import { CURRENT_WEEK, isTodayInWeek, weekLabel } from './data/weeks'
+import {
+  CURRENT_WEEK,
+  getEasternDateKey,
+  getTodayDay,
+  isTodayInWeek,
+  msUntilNextEasternMidnight,
+  weekLabel,
+} from './data/weeks'
 import {
   type ActionableItem,
   resolveActionableList,
 } from './lib/actionableItems'
 import { computeDayCoverage } from './lib/dayCoverage'
+import { directory as seedDirectory } from './data/directory'
 import {
   deleteVisit as deleteVisitRemote,
   insertChangeLog,
   loadBoard,
   subscribeBoard,
+  upsertHousehold,
   upsertVisit,
 } from './lib/db'
-import { optimizeHandlerRoute, withRouteOrder } from './lib/routing'
-import type { TravelProvider } from './lib/routing'
+import {
+  formatRouteConflicts,
+  optimizeHandlerRoute,
+  withRouteOrder,
+} from './lib/routing'
+import type { RouteConflict, TravelProvider } from './lib/routing'
+import {
+  missingRecurringWeekVisits,
+  NEXT_WEEK,
+} from './lib/walkWindows'
 import type {
   AppView,
   ChangeLogEntry,
@@ -62,6 +79,46 @@ function loadViewer(): Partner | null {
   return null
 }
 
+/** Copy hard walkWindows / route pairs from seed onto live household payloads. */
+function mergeSeedWalkWindows(dir: Household[]): Household[] {
+  const seedById = Object.fromEntries(seedDirectory.map((h) => [h.id, h]))
+  const merged = dir.map((h) => {
+    const seed = seedById[h.id]
+    if (!seed) return h
+    if (!seed.walkWindows && !seed.routePairWithHouseholdId) return h
+    return {
+      ...h,
+      walkWindows: seed.walkWindows ?? h.walkWindows,
+      routePairWithHouseholdId:
+        seed.routePairWithHouseholdId ?? h.routePairWithHouseholdId,
+      recurringSlots: seed.recurringSlots ?? h.recurringSlots,
+      notes:
+        h.notes?.includes('hard daily walk') ||
+        h.notes?.includes('Hard window') ||
+        h.notes?.includes('Occasional — three walks')
+          ? h.notes
+          : seed.notes || h.notes,
+    }
+  })
+  // Ensure seed-only households (occasional Coco) exist on the live board
+  for (const seed of seedDirectory) {
+    if (merged.some((h) => h.id === seed.id)) continue
+    if (!seed.walkWindows && !seed.routePairWithHouseholdId) continue
+    merged.push(seed)
+  }
+  return merged
+}
+
+function ensureWeekVisits(
+  dir: Household[],
+  current: Visit[],
+  weekNumber: number,
+): { visits: Visit[]; added: Visit[] } {
+  const added = missingRecurringWeekVisits(dir, current, weekNumber)
+  if (added.length === 0) return { visits: current, added }
+  return { visits: [...current, ...added], added }
+}
+
 export default function App() {
   const [ready, setReady] = useState(false)
   const [bootError, setBootError] = useState<string | null>(null)
@@ -71,7 +128,9 @@ export default function App() {
   const [changeLog, setChangeLog] = useState<ChangeLogEntry[]>([])
   const [unseenIds, setUnseenIds] = useState<Set<string>>(() => new Set())
   const [activeWeek, setActiveWeek] = useState(CURRENT_WEEK)
-  const [activeDay, setActiveDay] = useState<DayId>('fri')
+  const [activeDay, setActiveDay] = useState<DayId>(() => getTodayDay())
+  const [todayDay, setTodayDay] = useState<DayId>(() => getTodayDay())
+  const todayDateKeyRef = useRef(getEasternDateKey())
   const [view, setView] = useState<AppView>('dispatch')
   const [scheduleViewer, setScheduleViewer] = useState<Partner | null>(
     loadViewer,
@@ -121,6 +180,49 @@ export default function App() {
     )
   }
 
+  /** Keep "Today" and default day in sync with America/New_York calendar date. */
+  useEffect(() => {
+    let midnightTimer = 0
+
+    const applyEasternToday = () => {
+      const key = getEasternDateKey()
+      const day = getTodayDay()
+      setTodayDay(day)
+      if (todayDateKeyRef.current !== key) {
+        todayDateKeyRef.current = key
+        setActiveDay(day)
+        setActiveWeek(CURRENT_WEEK)
+        setRoutesFlash(null)
+      }
+    }
+
+    const scheduleMidnight = () => {
+      window.clearTimeout(midnightTimer)
+      const wait = msUntilNextEasternMidnight() + 250
+      midnightTimer = window.setTimeout(() => {
+        applyEasternToday()
+        scheduleMidnight()
+      }, Math.min(wait, 2_147_483_647))
+    }
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') applyEasternToday()
+    }
+
+    applyEasternToday()
+    scheduleMidnight()
+    window.addEventListener('focus', applyEasternToday)
+    document.addEventListener('visibilitychange', onVisible)
+    const poll = window.setInterval(applyEasternToday, 60_000)
+
+    return () => {
+      window.clearTimeout(midnightTimer)
+      window.clearInterval(poll)
+      window.removeEventListener('focus', applyEasternToday)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
+
   useEffect(() => {
     let cancelled = false
     let unsubscribe = () => {}
@@ -129,9 +231,36 @@ export default function App() {
       try {
         const board = await loadBoard()
         if (cancelled) return
-        setDirectory(board.directory)
-        setVisits(board.visits)
-        setChangeLog(board.changeLog)
+        const patchedDir = mergeSeedWalkWindows(board.directory)
+        setDirectory(patchedDir)
+        for (const h of patchedDir) {
+          const before = board.directory.find((x) => x.id === h.id)
+          if (
+            before &&
+            JSON.stringify(before.walkWindows) !==
+              JSON.stringify(h.walkWindows)
+          ) {
+            void upsertHousehold(h).catch(reportSync)
+          }
+        }
+        const withNext = ensureWeekVisits(patchedDir, board.visits, NEXT_WEEK)
+        setVisits(withNext.visits)
+        for (const v of withNext.added) {
+          void upsertVisit(v).catch(reportSync)
+        }
+        if (withNext.added.length > 0) {
+          // Log after state is ready via change_log only
+          const entry: ChangeLogEntry = {
+            id: createId('log'),
+            at: new Date().toISOString(),
+            source: 'seed',
+            summary: `Populated ${withNext.added.length} Molly hard walk-window visits · W${NEXT_WEEK}`,
+          }
+          setChangeLog([...board.changeLog, entry])
+          void insertChangeLog(entry).catch(reportSync)
+        } else {
+          setChangeLog(board.changeLog)
+        }
         setReady(true)
         unsubscribe = subscribeBoard({
           onHousehold: (h) => {
@@ -289,7 +418,17 @@ export default function App() {
   function goNextWeek() {
     const next = activeWeek + 1
     setActiveWeek(next)
-    logChange('dispatch', `Opened ${weekLabel(next)}`)
+    const withWeek = ensureWeekVisits(directory, visits, next)
+    if (withWeek.added.length > 0) {
+      setVisits(withWeek.visits)
+      for (const v of withWeek.added) saveVisit(v)
+      logChange(
+        'seed',
+        `Populated ${withWeek.added.length} hard walk-window visits · W${next}`,
+      )
+    } else {
+      logChange('dispatch', `Opened ${weekLabel(next)}`)
+    }
   }
 
   function logChange(
@@ -389,6 +528,8 @@ export default function App() {
 
     let touched = 0
     let provider: TravelProvider = 'osrm'
+    const allConflicts: RouteConflict[] = []
+    const lockedPartners: Partner[] = []
     try {
       for (const partner of partners) {
         const result = await optimizeHandlerRoute(
@@ -397,6 +538,10 @@ export default function App() {
           partner,
         )
         provider = result.provider
+        if (!result.feasible) {
+          allConflicts.push(...result.conflicts)
+          continue
+        }
         if (result.ordered.length === 0) continue
         const stamped = withRouteOrder(result.ordered, partner)
         for (const next of stamped) {
@@ -407,12 +552,23 @@ export default function App() {
           })
           touched += 1
         }
+        lockedPartners.push(partner)
       }
     } catch (err) {
       setRoutesFlash(
         err instanceof Error
           ? `Could not build routes: ${err.message}`
           : 'Could not build routes from maps.',
+      )
+      setRoutesBusy(false)
+      return
+    }
+
+    if (allConflicts.length > 0 && touched === 0) {
+      setRoutesFlash(formatRouteConflicts(allConflicts))
+      logChange(
+        'dispatch',
+        `Route conflict · ${dayLabel} · ${allConflicts[0]?.detail ?? 'unworkable'}`,
       )
       setRoutesBusy(false)
       return
@@ -438,10 +594,20 @@ export default function App() {
         : provider === 'osrm'
           ? 'road network'
           : 'approx roads'
-    setRoutesFlash(
-      `Routes locked for ${dayLabel}: stop order from ${source} drive times within each time window.`,
-    )
-    logChange('dispatch', `Generated routes · ${dayLabel} · ${source}`)
+    if (allConflicts.length > 0) {
+      setRoutesFlash(
+        `Locked for ${lockedPartners.join(' + ')} via ${source}. ${formatRouteConflicts(allConflicts, { partialLock: true })}`,
+      )
+      logChange(
+        'dispatch',
+        `Generated routes (partial) · ${dayLabel} · ${source}`,
+      )
+    } else {
+      setRoutesFlash(
+        `Routes locked for ${dayLabel}: window-safe stop order from ${source} drive times.`,
+      )
+      logChange('dispatch', `Generated routes · ${dayLabel} · ${source}`)
+    }
     setRoutesBusy(false)
   }
 
@@ -814,7 +980,7 @@ export default function App() {
 
           <nav className="day-tabs" aria-label="Days">
             {DAYS.map((day) => {
-              const isToday = isTodayInWeek(activeWeek, day.id)
+              const isToday = isTodayInWeek(activeWeek, day.id, todayDay)
               return (
                 <button
                   key={day.id}
