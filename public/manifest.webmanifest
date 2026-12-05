@@ -1,7 +1,7 @@
 {
-  "name": "Legacy Canine Dispatch",
-  "short_name": "Legacy Dispatch",
-  "description": "Shared dog walking and pet sitting dispatch for Chase and Christina",
+  "name": "Legacy K9 Dispatch",
+  "short_name": "Legacy K9",
+  "description": "Shared K9 walking and pet sitting dispatch for Chase and Christina",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
