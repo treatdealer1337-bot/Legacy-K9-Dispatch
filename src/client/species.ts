@@ -1,41 +1,103 @@
-/** Portal pet species: dog, cat, or open-ended other. */
+/** Portal pet kinds: dog, cat, common pets, or write-your-own. */
 
-export type PetSpecies = 'dog' | 'cat' | 'other'
+export type CommonPetValue =
+  | 'dog'
+  | 'cat'
+  | 'bird'
+  | 'rabbit'
+  | 'guinea_pig'
+  | 'hamster'
+  | 'ferret'
+  | 'fish'
+  | 'turtle'
+  | 'reptile'
 
-export const PET_SPECIES_ORDER: PetSpecies[] = ['dog', 'cat', 'other']
+/** Sentinel for the dropdown’s free-text option (not stored as species). */
+export const WRITE_YOUR_OWN_VALUE = '__write_your_own__' as const
 
-export const PET_SPECIES_LABEL: Record<PetSpecies, string> = {
-  dog: 'Dog',
-  cat: 'Cat',
-  other: 'Other',
+export type PetPickerValue = CommonPetValue | typeof WRITE_YOUR_OWN_VALUE
+
+export interface CommonPetOption {
+  value: CommonPetValue
+  label: string
 }
 
-export function normalizeSpecies(value: string | null | undefined): PetSpecies {
-  const raw = (value ?? '').trim().toLowerCase()
-  if (raw === 'cat') return 'cat'
-  if (raw === 'other') return 'other'
-  if (raw === 'dog' || raw === '' || raw === 'canine') return 'dog'
-  // Legacy free-text rows that are not dog/cat map to other
-  return 'other'
+export const COMMON_PET_OPTIONS: CommonPetOption[] = [
+  { value: 'dog', label: 'Dog' },
+  { value: 'cat', label: 'Cat' },
+  { value: 'bird', label: 'Bird' },
+  { value: 'rabbit', label: 'Rabbit' },
+  { value: 'guinea_pig', label: 'Guinea pig' },
+  { value: 'hamster', label: 'Hamster' },
+  { value: 'ferret', label: 'Ferret' },
+  { value: 'fish', label: 'Fish' },
+  { value: 'turtle', label: 'Turtle / tortoise' },
+  { value: 'reptile', label: 'Reptile' },
+]
+
+const COMMON_BY_VALUE = new Map(
+  COMMON_PET_OPTIONS.map((o) => [o.value, o] as const),
+)
+
+const COMMON_BY_LABEL = new Map(
+  COMMON_PET_OPTIONS.map((o) => [o.label.toLowerCase(), o] as const),
+)
+
+/** @deprecated Prefer CommonPetValue / stored species string; kept for drafts. */
+export type PetSpecies = string
+
+export function isCommonPetValue(value: string): value is CommonPetValue {
+  return COMMON_BY_VALUE.has(value as CommonPetValue)
+}
+
+export function normalizeSpecies(value: string | null | undefined): string {
+  const raw = (value ?? '').trim()
+  if (!raw) return 'dog'
+  const lower = raw.toLowerCase().replace(/\s+/g, '_')
+  if (lower === 'canine') return 'dog'
+  if (isCommonPetValue(lower)) return lower
+  const byLabel = COMMON_BY_LABEL.get(raw.toLowerCase())
+  if (byLabel) return byLabel.value
+  // Free-text / open-ended other pets (birds written as “parrot”, etc.)
+  return raw
 }
 
 export function speciesLabel(value: string | null | undefined): string {
   const kind = normalizeSpecies(value)
-  if (kind !== 'other') return PET_SPECIES_LABEL[kind]
-  const raw = (value ?? '').trim()
-  if (!raw || raw.toLowerCase() === 'other') return 'Other'
-  return raw
+  const known = COMMON_BY_VALUE.get(kind as CommonPetValue)
+  if (known) return known.label
+  if (!kind || kind.toLowerCase() === 'other') return 'Other'
+  return kind
+}
+
+export function pickerValueFromSpecies(species: string): PetPickerValue {
+  const kind = normalizeSpecies(species)
+  if (isCommonPetValue(kind)) return kind
+  return WRITE_YOUR_OWN_VALUE
+}
+
+export function speciesFromPicker(
+  picker: PetPickerValue,
+  customText: string,
+): string {
+  if (picker !== WRITE_YOUR_OWN_VALUE) return picker
+  const custom = customText.trim()
+  return custom || 'other'
 }
 
 /** Breed field label: breed for dog/cat, type for other animals. */
-export function breedFieldLabel(species: PetSpecies): string {
-  return species === 'other' ? 'Type (optional)' : 'Breed (optional)'
+export function breedFieldLabel(species: string): string {
+  const kind = normalizeSpecies(species)
+  return kind === 'dog' || kind === 'cat' ? 'Breed (optional)' : 'Type (optional)'
 }
 
-export function breedFieldPlaceholder(species: PetSpecies): string {
-  if (species === 'cat') return 'Domestic shorthair, Siamese…'
-  if (species === 'other') return 'Bird, rabbit, guinea pig…'
-  return 'Mix, Labrador…'
+export function breedFieldPlaceholder(species: string): string {
+  const kind = normalizeSpecies(species)
+  if (kind === 'cat') return 'Domestic shorthair, Siamese…'
+  if (kind === 'dog') return 'Mix, Labrador…'
+  if (kind === 'bird') return 'Parrot, cockatiel…'
+  if (kind === 'rabbit') return 'Holland lop…'
+  return 'Any details that help the handler'
 }
 
 export function petSectionTitle(pets: { species?: string | null }[]): string {

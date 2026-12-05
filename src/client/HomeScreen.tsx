@@ -10,15 +10,17 @@ import {
   WALK_SERVICE,
 } from './services'
 import {
-  PET_SPECIES_LABEL,
-  PET_SPECIES_ORDER,
+  COMMON_PET_OPTIONS,
+  WRITE_YOUR_OWN_VALUE,
   breedFieldLabel,
   breedFieldPlaceholder,
   emptyPetsLead,
   normalizeSpecies,
   petSectionTitle,
+  pickerValueFromSpecies,
+  speciesFromPicker,
   speciesLabel,
-  type PetSpecies,
+  type PetPickerValue,
 } from './species'
 import { HelpTroubleControl } from './HelpTroubleControl'
 import { clientSupabase } from './supabase'
@@ -57,15 +59,26 @@ export function HomeScreen({
 }: HomeScreenProps) {
   const draft = loadDraft<{
     petName: string
-    species: PetSpecies
+    species: string
+    petKind?: PetPickerValue
+    customKind?: string
     breed: string
     notes: string
     photoUrl: string
   }>('home-v1')
 
+  const initialSpecies = draft?.species
+    ? normalizeSpecies(draft.species)
+    : 'dog'
   const [petName, setPetName] = useState(draft?.petName ?? '')
-  const [species, setSpecies] = useState<PetSpecies>(
-    draft?.species ? normalizeSpecies(draft.species) : 'dog',
+  const [petKind, setPetKind] = useState<PetPickerValue>(
+    draft?.petKind ?? pickerValueFromSpecies(initialSpecies),
+  )
+  const [customKind, setCustomKind] = useState(
+    draft?.customKind ??
+      (pickerValueFromSpecies(initialSpecies) === WRITE_YOUR_OWN_VALUE
+        ? initialSpecies
+        : ''),
   )
   const [breed, setBreed] = useState(draft?.breed ?? '')
   const [notes, setNotes] = useState(draft?.notes ?? '')
@@ -75,12 +88,26 @@ export function HomeScreen({
   const [flash, setFlash] = useState<string | null>(null)
   const [showPetForm, setShowPetForm] = useState(home.pets.length === 0)
 
+  const species = speciesFromPicker(petKind, customKind)
+
   useEffect(() => {
-    saveDraft('home-v1', { petName, species, breed, notes, photoUrl })
-  }, [petName, species, breed, notes, photoUrl])
+    saveDraft('home-v1', {
+      petName,
+      species,
+      petKind,
+      customKind,
+      breed,
+      notes,
+      photoUrl,
+    })
+  }, [petName, species, petKind, customKind, breed, notes, photoUrl])
 
   async function addPet(e: FormEvent) {
     e.preventDefault()
+    if (petKind === WRITE_YOUR_OWN_VALUE && !customKind.trim()) {
+      setError('Write in what kind of pet, or pick one from the list.')
+      return
+    }
     setBusy(true)
     setError(null)
     setFlash(null)
@@ -97,7 +124,8 @@ export function HomeScreen({
       if (rpcErr) throw rpcErr
       clearDraft('home-v1')
       setPetName('')
-      setSpecies('dog')
+      setPetKind('dog')
+      setCustomKind('')
       setBreed('')
       setNotes('')
       setPhotoUrl('')
@@ -208,36 +236,37 @@ export function HomeScreen({
                 required
               />
             </label>
-            <fieldset className="species-picks">
-              <legend>Species</legend>
-              <div
-                className="species-row"
-                role="radiogroup"
-                aria-label="Pet species"
+            <label className="field">
+              <span>What kind of pet?</span>
+              <select
+                className="pet-kind-select"
+                value={petKind}
+                aria-label="What kind of pet"
+                onChange={(e) => {
+                  const next = e.target.value as PetPickerValue
+                  setPetKind(next)
+                  if (next !== WRITE_YOUR_OWN_VALUE) setCustomKind('')
+                }}
               >
-                {PET_SPECIES_ORDER.map((id) => {
-                  const on = species === id
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      role="radio"
-                      aria-checked={on}
-                      className={`species-chip${on ? ' on' : ''}`}
-                      onClick={() => setSpecies(id)}
-                    >
-                      {PET_SPECIES_LABEL[id]}
-                    </button>
-                  )
-                })}
-              </div>
-              {species === 'other' ? (
-                <p className="species-hint">
-                  Birds, rabbits, and other non-dog, non-cat pets — describe the
-                  type below.
-                </p>
-              ) : null}
-            </fieldset>
+                {COMMON_PET_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+                <option value={WRITE_YOUR_OWN_VALUE}>Write your own…</option>
+              </select>
+            </label>
+            {petKind === WRITE_YOUR_OWN_VALUE ? (
+              <label className="field">
+                <span>Write your own</span>
+                <input
+                  value={customKind}
+                  onChange={(e) => setCustomKind(e.target.value)}
+                  placeholder="e.g. parrot, sugar glider, goat…"
+                  required
+                />
+              </label>
+            ) : null}
             <label className="field">
               <span>{breedFieldLabel(species)}</span>
               <input

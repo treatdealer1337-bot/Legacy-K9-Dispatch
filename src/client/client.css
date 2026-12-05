@@ -964,49 +964,14 @@ textarea {
   text-align: center;
 }
 
-.species-picks {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border: 1px solid var(--border);
+.pet-kind-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: 12px;
-}
-
-.species-picks legend {
-  padding: 0 4px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-}
-
-.species-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.species-chip {
-  appearance: none;
   border: 1px solid var(--border);
   background: rgba(18, 15, 12, 0.55);
-  color: var(--text-muted);
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 0.86rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.species-chip.on {
-  border-color: rgba(212, 165, 116, 0.55);
-  background: rgba(212, 165, 116, 0.18);
-  color: var(--accent-strong);
-}
-
-.species-hint {
-  margin: 8px 0 0;
-  font-size: 0.8rem;
-  color: var(--text-dim);
-  line-height: 1.4;
+  color: var(--text);
 }
 
 .pet-avatar.photo {

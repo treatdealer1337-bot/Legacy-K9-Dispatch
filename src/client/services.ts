@@ -14,7 +14,7 @@ export const WALK_SERVICE = {
     'A single neighborhood walk with your dog. Starts with a meet and greet so the handler can come see the dog first.',
 }
 
-/** Shared sitting product — dog and cat sitting use the same intake + day tracker. */
+/** Shared sitting product — dogs, cats, and other pets use the same intake + day tracker. */
 export const SITTING_SERVICE = {
   id: 'pet_sit' as const,
   title: 'Pet sitting',
