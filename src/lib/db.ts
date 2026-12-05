@@ -8,6 +8,23 @@ import type { ChangeLogEntry, ChangeSource, Household, Visit } from '../types'
 import { createId } from '../utils'
 import { supabase } from './supabase'
 
+/** PostgREST / Supabase errors are plain objects, not `Error` instances. */
+function throwDb(error: {
+  message?: string
+  code?: string
+  hint?: string
+  details?: string
+} | null) {
+  if (!error) return
+  const parts = [
+    error.message || 'Database request failed',
+    error.code ? `[${error.code}]` : null,
+    error.hint,
+    error.details,
+  ].filter(Boolean)
+  throw new Error(parts.join(' — '))
+}
+
 type HouseholdRow = { id: string; payload: Household }
 type VisitRow = {
   id: string
@@ -53,9 +70,9 @@ export async function loadBoard(): Promise<{
       .order('at', { ascending: true }),
   ])
 
-  if (hhRes.error) throw hhRes.error
-  if (visitRes.error) throw visitRes.error
-  if (logRes.error) throw logRes.error
+  throwDb(hhRes.error)
+  throwDb(visitRes.error)
+  throwDb(logRes.error)
 
   let households = (hhRes.data as HouseholdRow[] | null) ?? []
   let visitRows = (visitRes.data as VisitRow[] | null) ?? []
@@ -135,7 +152,7 @@ async function seedHouseholds() {
     const { error } = await supabase
       .from('households')
       .upsert(hhRows.slice(i, i + chunk))
-    if (error) throw error
+    throwDb(error)
   }
 }
 
@@ -147,7 +164,7 @@ async function seedVisitsRemote() {
     payload: v,
   }))
   const { error } = await supabase.from('visits').upsert(visitRows)
-  if (error) throw error
+  throwDb(error)
 }
 
 async function seedChangeLog(logs: ChangeLogEntry[]) {
@@ -160,7 +177,7 @@ async function seedChangeLog(logs: ChangeLogEntry[]) {
     payload: e,
   }))
   const { error } = await supabase.from('change_log').upsert(logRows)
-  if (error) throw error
+  throwDb(error)
 }
 
 export async function upsertVisit(visit: Visit) {
@@ -173,13 +190,13 @@ export async function upsertVisit(visit: Visit) {
     payload: visit,
     updated_at: new Date().toISOString(),
   })
-  if (error) throw error
+  throwDb(error)
 }
 
 export async function deleteVisit(id: string) {
   if (isK9TestSeedVisitId(id)) return
   const { error } = await supabase.from('visits').delete().eq('id', id)
-  if (error) throw error
+  throwDb(error)
 }
 
 export async function upsertHousehold(household: Household) {
@@ -188,7 +205,7 @@ export async function upsertHousehold(household: Household) {
     payload: household,
     updated_at: new Date().toISOString(),
   })
-  if (error) throw error
+  throwDb(error)
 }
 
 export async function insertChangeLog(entry: ChangeLogEntry) {
@@ -201,7 +218,7 @@ export async function insertChangeLog(entry: ChangeLogEntry) {
     visit_id: entry.visitId ?? null,
     payload: entry,
   })
-  if (error) throw error
+  throwDb(error)
 }
 
 export function subscribeBoard(handlers: {
