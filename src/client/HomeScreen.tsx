@@ -1,15 +1,21 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { clearDraft, loadDraft, saveDraft } from './drafts'
 import type { PortalHome, PortalPet } from './portalApi'
+import { RATE_PLACEHOLDER } from './pricing'
 import { ProfilePhotoAlbum } from './ProfilePhotoAlbum'
 import {
+  PORTAL_SERVICES,
   SERVICES_SELECTABLE,
   SITTING_FREQUENCY,
-  CAT_SITTING_SERVICE,
-  DOG_SITTING_SERVICE,
-  WALK_SERVICE,
+  getPortalService,
   sittingVisitLabels,
+  type PortalServiceId,
 } from './services'
+import {
+  absorbServicesFromQuery,
+  saveSelectedServices,
+  toggleSelectedService,
+} from './serviceSelection'
 import {
   COMMON_PET_OPTIONS,
   WRITE_YOUR_OWN_VALUE,
@@ -161,6 +167,99 @@ export function HomeScreen({
   const firstName = home.client?.full_name?.split(/\s+/)[0] || 'there'
   const walkDone = Boolean(home.walkIntake?.completed_at)
   const sitFreq = home.sittingIntake?.visits_per_day
+  const [selectedServices, setSelectedServices] = useState<PortalServiceId[]>(
+    () => absorbServicesFromQuery(),
+  )
+  const [requestBusy, setRequestBusy] = useState(false)
+  const [requestMsg, setRequestMsg] = useState<string | null>(null)
+  const selectedSet = useMemo(
+    () => new Set(selectedServices),
+    [selectedServices],
+  )
+  const selectable =
+    home.servicesSelectable !== false && SERVICES_SELECTABLE
+
+  useEffect(() => {
+    const merged = absorbServicesFromQuery()
+    setSelectedServices(merged)
+  }, [])
+
+  function toggleService(id: PortalServiceId) {
+    if (!selectable) return
+    setSelectedServices((prev) => {
+      const next = toggleSelectedService(prev, id)
+      saveSelectedServices(next)
+      return next
+    })
+  }
+
+  function primaryActionFor(id: PortalServiceId) {
+    const service = getPortalService(id)
+    if (!service) return
+    if (service.kind === 'walk') {
+      onWalkIntake()
+      return
+    }
+    if (service.kind === 'sit') {
+      onSittingIntake()
+      return
+    }
+    void requestBooking(id)
+  }
+
+  async function requestBooking(id: PortalServiceId) {
+    if (!home.canBook) {
+      setRequestMsg('Finish profile and care agreement before requesting.')
+      return
+    }
+    setRequestBusy(true)
+    setRequestMsg(null)
+    try {
+      const { error } = await clientSupabase.rpc('create_portal_booking', {
+        request: {
+          serviceType: id,
+          notes: `Selected from services guide (${RATE_PLACEHOLDER})`,
+          petIds: home.pets.map((p) => p.id),
+        },
+      })
+      if (error) throw error
+      setRequestMsg(`Request sent for ${getPortalService(id)?.title ?? id}.`)
+      await onRefresh()
+    } catch (err) {
+      setRequestMsg(
+        err instanceof Error ? err.message : 'Could not send request',
+      )
+    } finally {
+      setRequestBusy(false)
+    }
+  }
+
+  async function requestSelected() {
+    if (selectedServices.length === 0) {
+      setRequestMsg('Select at least one service first.')
+      return
+    }
+    const walks = selectedServices.filter(
+      (id) => getPortalService(id)?.kind === 'walk',
+    )
+    const sits = selectedServices.filter(
+      (id) => getPortalService(id)?.kind === 'sit',
+    )
+    const addons = selectedServices.filter(
+      (id) => getPortalService(id)?.kind === 'addon',
+    )
+    if (walks.length > 0) {
+      onWalkIntake()
+      return
+    }
+    if (sits.length > 0) {
+      onSittingIntake()
+      return
+    }
+    for (const id of addons) {
+      await requestBooking(id)
+    }
+  }
   const sitDays = home.sittingDays ?? []
   const petsTitle = petSectionTitle(home.pets)
 
@@ -324,67 +423,110 @@ export function HomeScreen({
       <div className="portal-card">
         <h2>Services</h2>
         <p className="card-lead">
-          Walks for dogs, plus dog sitting and cat sitting. Booking is not open
-          yet — you can review each one and fill the matching intake. Dogs,
-          cats, and other pets use the sitting path too.
+          Select what you want from the guide. Rates stay {RATE_PLACEHOLDER}{' '}
+          until a handler sets your household amount. Walks open walk intake;
+          sitting opens pet-sitting intake; add-ons send a portal request.
         </p>
-        {!SERVICES_SELECTABLE ? (
+        {!selectable ? (
           <p className="select-lock">Not selectable yet</p>
+        ) : (
+          <p className="select-lock live">Selectable</p>
+        )}
+
+        <ul className="home-service-guide" role="list">
+          {PORTAL_SERVICES.map((service) => {
+            const checked = selectedSet.has(service.id)
+            const rowId = `home-svc-${service.id}`
+            const actionLabel =
+              service.kind === 'walk'
+                ? walkDone
+                  ? 'Update walk intake'
+                  : 'Walk intake'
+                : service.kind === 'sit'
+                  ? sitFreq
+                    ? `Sitting intake · ${SITTING_FREQUENCY[sitFreq].label}`
+                    : 'Pet-sitting intake'
+                  : 'Request add-on'
+            return (
+              <li key={service.id}>
+                <div
+                  className={`home-guide-row${checked ? ' is-selected' : ''}${
+                    service.kind === 'sit' ? ' is-sit' : ''
+                  }`}
+                >
+                  <label className="home-guide-main" htmlFor={rowId}>
+                    <span className="guide-check">
+                      <input
+                        id={rowId}
+                        type="checkbox"
+                        checked={checked}
+                        disabled={!selectable}
+                        onChange={() => toggleService(service.id)}
+                      />
+                    </span>
+                    <span className="guide-body">
+                      <span className="service-kicker">{service.kicker}</span>
+                      <span className="guide-title-row">
+                        <strong>{service.title}</strong>
+                        <span className="guide-price">{RATE_PLACEHOLDER}</span>
+                      </span>
+                      <span className="guide-desc">{service.summary}</span>
+                      <span className="service-meta">{service.duration}</span>
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    className={
+                      service.kind === 'sit' ? 'btn-sit' : 'btn-primary'
+                    }
+                    disabled={requestBusy}
+                    onClick={() => primaryActionFor(service.id)}
+                  >
+                    {actionLabel}
+                  </button>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+
+        {selectedServices.length > 0 ? (
+          <div className="actions service-selection-actions">
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={requestBusy}
+              onClick={() => void requestSelected()}
+            >
+              Continue with {selectedServices.length} selected
+            </button>
+          </div>
         ) : null}
-
-        <article className="service-card walk-card">
-          <p className="service-kicker">Walks</p>
-          <h3>{WALK_SERVICE.title}</h3>
-          <p>{WALK_SERVICE.summary}</p>
-          <p className="service-meta">{WALK_SERVICE.duration}</p>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={onWalkIntake}
-          >
-            {walkDone ? 'Update walk intake' : 'Walk intake'}
-          </button>
-        </article>
-
-        <article className="service-card sit-card">
-          <p className="service-kicker sit">{DOG_SITTING_SERVICE.kicker}</p>
-          <h3>{DOG_SITTING_SERVICE.title}</h3>
-          <p>{DOG_SITTING_SERVICE.summary}</p>
-          <p className="service-meta">{DOG_SITTING_SERVICE.duration}</p>
-          <ul className="freq-preview">
-            {([2, 3, 4] as const).map((n) => (
-              <li key={n}>
-                <strong>{SITTING_FREQUENCY[n].label}</strong>
-                <span>{SITTING_FREQUENCY[n].cadence}</span>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="btn-sit" onClick={onSittingIntake}>
-            {sitFreq
-              ? `Sitting intake · ${SITTING_FREQUENCY[sitFreq].label}`
-              : 'Pet-sitting intake'}
-          </button>
-        </article>
-
-        <article className="service-card sit-card cat-sit-card">
-          <p className="service-kicker sit">{CAT_SITTING_SERVICE.kicker}</p>
-          <h3>{CAT_SITTING_SERVICE.title}</h3>
-          <p>{CAT_SITTING_SERVICE.summary}</p>
-          <p className="service-meta">{CAT_SITTING_SERVICE.duration}</p>
-          <ul className="freq-preview">
-            {([2, 3, 4] as const).map((n) => (
-              <li key={n}>
-                <strong>{SITTING_FREQUENCY[n].label}</strong>
-                <span>{SITTING_FREQUENCY[n].cadence}</span>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="btn-sit" onClick={onSittingIntake}>
-            {sitFreq
-              ? `Sitting intake · ${SITTING_FREQUENCY[sitFreq].label}`
-              : 'Pet-sitting intake'}
-          </button>
-        </article>
+        {requestMsg ? (
+          <p className="card-lead" role="status">
+            {requestMsg}
+          </p>
+        ) : null}
+        {home.bookings.length > 0 ? (
+          <div className="recent-requests">
+            <p className="sit-pets-label">Recent requests</p>
+            <ul>
+              {home.bookings.slice(0, 5).map((b) => (
+                <li key={b.id}>
+                  <strong>
+                    {getPortalService(b.service_type)?.title ?? b.service_type}
+                  </strong>
+                  <span>
+                    {b.status}
+                    {b.created_at
+                      ? ` · ${formatLocalDate(b.created_at.slice(0, 10))}`
+                      : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
 
       {sitDays.length > 0 ? (
