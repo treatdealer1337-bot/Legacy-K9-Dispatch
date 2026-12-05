@@ -36,8 +36,9 @@ const week47Households: Household[] = [
   },
   {
     /**
-     * Occasional walk client — distinct from Mali / Coconut (`hh-coco`).
-     * Maps “Coco” pin was Mali’s Eagle Feather address; do not reuse that id.
+     * Occasional walk client — distinct from pet-sit Coco / Coconut (`hh-coco`).
+     * Eagle Feather Maps pin belongs to hh-coco; do not reuse that id or invent
+     * another dog — this is a separate occasional walk booking only.
      */
     id: COCO_OCCASIONAL_ID,
     name: 'Coco',
@@ -58,7 +59,7 @@ const week47Households: Household[] = [
     walkWindows: MOLLY_WALK_WINDOWS,
     routePairWithHouseholdId: MOLLY_HOUSEHOLD_ID,
     notes:
-      'Occasional — three walks/day when booked, paired with Molly (same hard windows). Not Mali/Coconut (hh-coco). Address TBD.',
+      'Occasional — three walks/day when booked, paired with Molly (same hard windows). Not pet-sit Coco (hh-coco / Eagle Feather). Address TBD.',
   },
   {
     id: 'hh-milo-marley',
@@ -273,11 +274,14 @@ const week47Households: Household[] = [
   },
   {
     id: 'hh-coco',
-    /** Client / owner — dog is Coconut (Cocoa); keep id for visit compatibility */
-    name: 'Mali',
-    pets: [{ id: 'pet-coco', name: 'Coconut', nickname: 'Cocoa' }],
-    ownerName: 'Mali',
-    contactName: 'Mali',
+    /**
+     * Display Coco (short); full name Coconut. There is no dog/client Mali.
+     * Keep id for visit compatibility. Distinct from occasional hh-coco-walk.
+     */
+    name: 'Coco',
+    pets: [{ id: 'pet-coco', name: 'Coconut', nickname: 'Coco' }],
+    ownerName: '',
+    contactName: 'Coco',
     address: {
       line1: "15970 Eagle Feather Dr",
       city: "Woodbridge",
@@ -294,7 +298,7 @@ const week47Households: Household[] = [
     handlerRestrictions: [],
     recurringSlots: ['morning', 'afternoon', 'evening'],
     notes:
-      'Coconut (Cocoa) · one dog. Pet sit stretch: morning, afternoon, evening; add a 4th (late) as needed.',
+      'Coco (full name Coconut) · one dog. Pet sit stretch: morning, afternoon, evening; add a 4th (late) as needed.',
   },
   {
     id: 'hh-reese',

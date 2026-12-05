@@ -65,7 +65,7 @@ export type PersonalScheduleBlock =
 
 /**
  * Collapse contiguous sit visits that share a seriesId so one client
- * (e.g. Mali / Coconut) reads as one stretch when they sit together in route
+ * (e.g. Coco pet-sit series) reads as one stretch when they sit together in route
  * order. Interleaved stops stay as singles (drive order wins) but still share
  * the same household identity via naming.
  */

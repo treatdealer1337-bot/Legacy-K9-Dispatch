@@ -16,13 +16,13 @@ export const MOLLY_WALK_WINDOWS: Partial<Record<TimeWindow, WalkWindow>> = {
 }
 
 /**
- * Occasional Coco — NOT Mali / Coconut (`hh-coco`).
+ * Occasional walk Coco — NOT pet-sit Coco / Coconut (`hh-coco`).
  * Same hard windows as Molly; when booked, three walks pair band-for-band.
  */
 export const COCO_OCCASIONAL_ID = 'hh-coco-walk'
 export const MOLLY_HOUSEHOLD_ID = 'hh-molly'
-/** Mali / Coconut pet-sit client — keep separate from occasional Coco. */
-export const MALI_COCONUT_ID = 'hh-coco'
+/** Pet-sit Coco (Coconut) — keep separate from occasional hh-coco-walk. */
+export const COCO_SIT_ID = 'hh-coco'
 
 /** Next business week relative to the live board (Week 47 → 48). */
 export const NEXT_WEEK = CURRENT_WEEK + 1

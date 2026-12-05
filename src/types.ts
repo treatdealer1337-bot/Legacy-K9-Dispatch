@@ -51,7 +51,7 @@ export interface ChangeLogEntry {
 export interface Pet {
   id: string
   name: string
-  /** Short name used by handlers (e.g. Coconut → Cocoa) */
+  /** Short name used by handlers (e.g. Coconut → Coco) */
   nickname?: string
 }
 

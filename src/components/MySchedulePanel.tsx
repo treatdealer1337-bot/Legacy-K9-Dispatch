@@ -95,10 +95,12 @@ function householdPetLine(household: Household): string | null {
   if (household.pets.length === 0) return null
   if (household.pets.length === 1) {
     const pet = household.pets[0]
-    // Owner-named household (e.g. Mali) still shows the dog + nickname
+    const label = household.name.toLowerCase()
+    // Prefer display name (e.g. Coco); skip subtitle when nickname matches it
+    if (pet.nickname?.toLowerCase() === label) return null
     if (
       pet.nickname ||
-      pet.name.toLowerCase() !== household.name.toLowerCase()
+      pet.name.toLowerCase() !== label
     ) {
       return formatPetLabel(pet)
     }
