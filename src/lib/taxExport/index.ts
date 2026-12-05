@@ -1,8 +1,8 @@
 /**
- * Weekly tax export module (LH-13).
+ * Weekly tax export module (LH-13 / LH-37).
  *
  * Layout:
- * - `rates.ts` — rate card seam (incomplete until Chase’s spreadsheet)
+ * - `rates.ts` — rate card seam (income foundation / IncompleteRateCard)
  * - `weekly.ts` — week draft + export gate
  * - `csv.ts` — CSV serialize + download helpers
  * - `types.ts` — column contract + line shapes
@@ -25,6 +25,7 @@ export {
   IncompleteRateCard,
   incompleteRateCard,
   loadRateCardFromSpreadsheet,
+  type SpreadsheetRateSource,
 } from './rates'
 
 export {

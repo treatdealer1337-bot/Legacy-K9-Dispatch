@@ -6,7 +6,9 @@ import {
   evaluateTaxExportGate,
   incompleteRateCard,
   WEEKLY_TAX_CSV_HEADERS,
+  type RateCardLookup,
 } from '../lib/taxExport'
+import { formatMoneyExact } from '../lib/earnings'
 import type { Household, Visit } from '../types'
 
 interface WeeklyTaxExportPanelProps {
@@ -14,16 +16,22 @@ interface WeeklyTaxExportPanelProps {
   directory: Household[]
   /** Active dispatch week — export preview follows the board week. */
   weekNumber?: number
+  /** Income-foundation rate card when loaded; else incomplete stub. */
+  rateCard?: RateCardLookup
+  /** Foundation history projected as charged visits (LH-37). */
+  incomeHistoryVisits?: Visit[]
 }
 
 /**
- * Tax export shell (LH-13). Kept separate from the earnings dashboard.
- * CSV stays gated until Chase’s custom rate spreadsheet is wired.
+ * Tax export shell (LH-13 / LH-37). Kept separate from the earnings dashboard.
+ * CSV unlocks once custom rates from the income foundation are complete.
  */
 export function WeeklyTaxExportPanel({
   visits,
   directory,
   weekNumber = CURRENT_WEEK,
+  rateCard = incompleteRateCard,
+  incomeHistoryVisits = [],
 }: WeeklyTaxExportPanelProps) {
   const [selectedWeek, setSelectedWeek] = useState(weekNumber)
   const [flash, setFlash] = useState<string | null>(null)
@@ -33,17 +41,24 @@ export function WeeklyTaxExportPanel({
     [directory],
   )
 
-  const gate = useMemo(() => evaluateTaxExportGate(incompleteRateCard), [])
+  const exportVisits = useMemo(() => {
+    // Prefer live board rows; append foundation history for weeks not on the board.
+    const boardIds = new Set(visits.map((v) => v.id))
+    const extra = incomeHistoryVisits.filter((v) => !boardIds.has(v.id))
+    return [...visits, ...extra]
+  }, [visits, incomeHistoryVisits])
+
+  const gate = useMemo(() => evaluateTaxExportGate(rateCard), [rateCard])
 
   const draft = useMemo(
     () =>
       buildWeeklyTaxExportDraft({
         weekNumber: selectedWeek,
-        visits,
+        visits: exportVisits,
         householdNameById,
-        rates: incompleteRateCard,
+        rates: rateCard,
       }),
-    [selectedWeek, visits, householdNameById],
+    [selectedWeek, exportVisits, householdNameById, rateCard],
   )
 
   function onExport() {
@@ -51,9 +66,9 @@ export function WeeklyTaxExportPanel({
     try {
       downloadWeeklyTaxCsv({
         weekNumber: selectedWeek,
-        visits,
+        visits: exportVisits,
         householdNameById,
-        rates: incompleteRateCard,
+        rates: rateCard,
       })
       setFlash('Downloaded weekly tax CSV.')
     } catch (err) {
@@ -68,8 +83,8 @@ export function WeeklyTaxExportPanel({
           <h2>Weekly tax export</h2>
           <p>
             Separate from the earnings dashboard. Columns are fixed; dollar
-            fill waits on Chase’s custom rate spreadsheet — no standard
-            pricing and no invented tax rates.
+            fill uses Chase’s custom rates from the income foundation — no
+            standard pricing and no invented tax rates.
           </p>
         </div>
         <label className="tax-export-week">
@@ -126,7 +141,7 @@ export function WeeklyTaxExportPanel({
         </button>
         {!gate.ready ? (
           <span className="tax-export-gated-hint">
-            Export gated · rates spreadsheet pending
+            Export gated · custom rates incomplete
           </span>
         ) : null}
       </div>
@@ -139,8 +154,8 @@ export function WeeklyTaxExportPanel({
       <div className="earnings-section">
         <h3>CSV columns (contract)</h3>
         <p className="earnings-section-lead">
-          Stable headers for the future file. Gross stays empty until the rate
-          card seam is complete.
+          Stable headers. Gross fills from the income-foundation rate card
+          when the export gate is open.
         </p>
         <ul className="tax-export-headers">
           {WEEKLY_TAX_CSV_HEADERS.map((h) => (
@@ -154,8 +169,8 @@ export function WeeklyTaxExportPanel({
       <div className="earnings-section">
         <h3>Preview · household × service</h3>
         <p className="earnings-section-lead">
-          Structural preview only. Gross shows as pending — amounts will fill
-          from the rate card, not from invented defaults.
+          Includes board visits plus income foundation history for this week.
+          Gross stays pending until rates are complete.
         </p>
         {draft.lines.length === 0 ? (
           <p className="empty">No visits in this week to export.</p>
@@ -173,7 +188,11 @@ export function WeeklyTaxExportPanel({
                     {line.visitCount === 1 ? '' : 's'}
                   </span>
                 </div>
-                <em className="tax-export-pending">Pending rates</em>
+                {line.gross == null ? (
+                  <em className="tax-export-pending">Pending rates</em>
+                ) : (
+                  <em>{formatMoneyExact(line.gross)}</em>
+                )}
               </li>
             ))}
           </ul>

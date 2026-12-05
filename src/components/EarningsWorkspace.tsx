@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CURRENT_WEEK } from '../data/weeks'
+import type { RateCardLookup } from '../lib/taxExport'
+import { incompleteRateCard } from '../lib/taxExport'
 import type { Household, Visit } from '../types'
 import { EarningsPanel } from './EarningsPanel'
 import { WeeklyTaxExportPanel } from './WeeklyTaxExportPanel'
@@ -10,6 +12,10 @@ interface EarningsWorkspaceProps {
   visits: Visit[]
   directory: Household[]
   weekNumber?: number
+  /** Projected income-foundation history (LH-37). */
+  incomeHistoryVisits?: Visit[]
+  /** Custom rate card from income foundation. */
+  rateCard?: RateCardLookup
 }
 
 /**
@@ -20,8 +26,16 @@ export function EarningsWorkspace({
   visits,
   directory,
   weekNumber = CURRENT_WEEK,
+  incomeHistoryVisits = [],
+  rateCard = incompleteRateCard,
 }: EarningsWorkspaceProps) {
   const [tab, setTab] = useState<EarningsTab>('dashboard')
+
+  const earningsVisits = useMemo(() => {
+    const boardIds = new Set(visits.map((v) => v.id))
+    const extra = incomeHistoryVisits.filter((v) => !boardIds.has(v.id))
+    return [...visits, ...extra]
+  }, [visits, incomeHistoryVisits])
 
   return (
     <div className="earnings-workspace">
@@ -51,12 +65,14 @@ export function EarningsWorkspace({
       </nav>
 
       {tab === 'dashboard' ? (
-        <EarningsPanel visits={visits} directory={directory} />
+        <EarningsPanel visits={earningsVisits} directory={directory} />
       ) : (
         <WeeklyTaxExportPanel
           visits={visits}
+          incomeHistoryVisits={incomeHistoryVisits}
           directory={directory}
           weekNumber={weekNumber}
+          rateCard={rateCard}
         />
       )}
     </div>

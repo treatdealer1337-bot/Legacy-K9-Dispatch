@@ -1,0 +1,1444 @@
+date,client,pets,service,amount,holiday_rate
+2026-06-15,Molly,Molly,walk,20,no
+2026-06-15,Wini/Willow,Wini; Willow,walk,35,no
+2026-06-15,Molly,Molly,walk,20,no
+2026-06-15,Molly,Molly,walk,20,no
+2026-06-16,Molly,Molly,walk,20,no
+2026-06-16,Rocco,Rocco,walk,25,no
+2026-06-16,Wini/Willow,Wini; Willow,walk,35,no
+2026-06-16,Molly,Molly,walk,20,no
+2026-06-16,Molly,Molly,walk,20,no
+2026-06-17,Molly,Molly,walk,20,no
+2026-06-17,Alfie,Alfie,walk,25,no
+2026-06-17,Darla,Darla,walk,25,no
+2026-06-17,Wini/Willow,Wini; Willow,walk,35,no
+2026-06-17,Scotti,Scotti,walk,20,no
+2026-06-17,Molly,Molly,walk,20,no
+2026-06-17,Alfie,Alfie,walk,25,no
+2026-06-17,Molly,Molly,walk,20,no
+2026-06-18,Molly,Molly,walk,20,no
+2026-06-18,Rocco,Rocco,walk,25,no
+2026-06-18,Alfie,Alfie,walk,25,no
+2026-06-18,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-06-18,Shyla,Shyla,walk,25,no
+2026-06-18,Wini/Willow,Wini; Willow,walk,35,no
+2026-06-18,Molly,Molly,walk,20,no
+2026-06-18,Mac,Mac,walk,20,no
+2026-06-18,Drogo,Drogo,walk,25,no
+2026-06-18,Molly,Molly,walk,20,no
+2026-06-18,Ginger,Ginger,pet_sitting,110,no
+2026-06-18,Neville/Bill/Dora/Bernice,Neville; Bill; Dora; Bernice,pet_sitting,170,no
+2026-06-19,Molly,Molly,walk,20,no
+2026-06-19,Mac,Mac,walk,20,no
+2026-06-19,Shyla,Shyla,walk,25,no
+2026-06-19,Molly,Molly,walk,20,no
+2026-06-19,Mac,Mac,walk,20,no
+2026-06-19,Molly,Molly,walk,20,no
+2026-06-19,Ginger,Ginger,pet_sitting,110,no
+2026-06-19,Neville/Bill/Dora/Bernice,Neville; Bill; Dora; Bernice,pet_sitting,170,no
+2026-06-19,Luna,Luna,pet_sitting,75,no
+2026-06-20,Molly,Molly,walk,20,no
+2026-06-20,Mac,Mac,walk,20,no
+2026-06-20,Dakota,Dakota,walk,25,no
+2026-06-20,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-06-20,Molly,Molly,walk,20,no
+2026-06-20,Mac,Mac,walk,20,no
+2026-06-20,Raquel's Crew,,walk,45,no
+2026-06-20,Molly,Molly,walk,20,no
+2026-06-20,Ginger,Ginger,pet_sitting,110,no
+2026-06-20,Neville/Bill/Dora/Bernice,Neville; Bill; Dora; Bernice,pet_sitting,170,no
+2026-06-20,Luna,Luna,pet_sitting,75,no
+2026-06-21,Molly,Molly,walk,20,no
+2026-06-21,Mac,Mac,walk,20,no
+2026-06-21,Molly,Molly,walk,20,no
+2026-06-21,Molly,Molly,walk,20,no
+2026-06-21,Ginger,Ginger,pet_sitting,110,no
+2026-06-21,Neville/Bill/Dora/Bernice,Neville; Bill; Dora; Bernice,pet_sitting,170,no
+2026-06-21,Luna,Luna,pet_sitting,75,no
+2026-06-22,Molly,Molly,walk,20,no
+2026-06-22,Shyla,Shyla,walk,20,no
+2026-06-22,Neville's Crew,,walk,50,no
+2026-06-22,Molly,Molly,walk,20,no
+2026-06-22,Molly,Molly,walk,20,no
+2026-06-22,Ginger,Ginger,pet_sitting,85,no
+2026-06-22,Luna,Luna,pet_sitting,75,no
+2026-06-23,Molly,Molly,walk,20,no
+2026-06-23,Rocco,Rocco,walk,25,no
+2026-06-23,Neville's Crew,,walk,50,no
+2026-06-23,Dakota,Dakota,walk,25,no
+2026-06-23,Molly,Molly,walk,20,no
+2026-06-23,Bo's Pups,,walk,50,no
+2026-06-23,Drogo,Drogo,walk,25,no
+2026-06-23,Molly,Molly,walk,20,no
+2026-06-23,Ginger,Ginger,pet_sitting,85,no
+2026-06-24,Molly,Molly,walk,20,no
+2026-06-24,Shyla,Shyla,walk,20,no
+2026-06-24,Alfie,Alfie,walk,25,no
+2026-06-24,Scotti,Scotti,walk,25,no
+2026-06-24,Neville's Crew,,walk,50,no
+2026-06-24,Molly,Molly,walk,20,no
+2026-06-24,Bo's Pups,,walk,50,no
+2026-06-24,Cali,Cali,walk,20,no
+2026-06-24,Molly,Molly,walk,20,no
+2026-06-24,Ginger,Ginger,pet_sitting,85,no
+2026-06-24,Junior,Junior,pet_sitting,85,no
+2026-06-25,Molly,Molly,walk,20,no
+2026-06-25,Alfie,Alfie,walk,25,no
+2026-06-25,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-06-25,Rocco,Rocco,walk,25,no
+2026-06-25,Neville's Crew,,walk,50,no
+2026-06-25,Shyla,Shyla,walk,20,no
+2026-06-25,Cali,Cali,walk,20,no
+2026-06-25,Molly,Molly,walk,20,no
+2026-06-25,Alfie,Alfie,walk,25,no
+2026-06-25,Molly,Molly,walk,20,no
+2026-06-25,Ginger,Ginger,pet_sitting,85,no
+2026-06-25,Junior,Junior,pet_sitting,85,no
+2026-06-26,Molly,Molly,walk,20,no
+2026-06-26,Alfie,Alfie,walk,45,no
+2026-06-26,Neville's Crew,,walk,50,no
+2026-06-26,Molly,Molly,walk,20,no
+2026-06-26,Molly,Molly,walk,20,no
+2026-06-26,Ginger,Ginger,pet_sitting,85,no
+2026-06-26,Junior,Junior,pet_sitting,85,no
+2026-06-26,Sam/Jackson/Flint,Sam; Jackson; Flint,pet_sitting,150,no
+2026-06-26,Loki/Thor,Loki; Thor,pet_sitting,110,no
+2026-06-27,Molly,Molly,walk,20,no
+2026-06-27,Aqua,Aqua,walk,25,no
+2026-06-27,Molly,Molly,walk,20,no
+2026-06-27,Loki/Zion,Loki; Zion,walk,35,no
+2026-06-27,Molly,Molly,walk,20,no
+2026-06-27,Ginger,Ginger,pet_sitting,85,no
+2026-06-27,Junior,Junior,pet_sitting,85,no
+2026-06-27,Sam/Jackson/Flint,Sam; Jackson; Flint,pet_sitting,150,no
+2026-06-27,Loki/Thor,Loki; Thor,pet_sitting,110,no
+2026-06-28,Molly,Molly,walk,20,no
+2026-06-28,Loki/Zion,Loki; Zion,walk,35,no
+2026-06-28,Molly,Molly,walk,20,no
+2026-06-28,Loki/Zion,Loki; Zion,walk,35,no
+2026-06-28,Molly,Molly,walk,20,no
+2026-06-28,Ginger,Ginger,pet_sitting,85,no
+2026-06-28,Junior,Junior,pet_sitting,85,no
+2026-06-28,Sam/Jackson/Flint,Sam; Jackson; Flint,pet_sitting,75,no
+2026-06-28,Loki/Thor,Loki; Thor,pet_sitting,160,no
+2026-06-29,Molly,Molly,walk,20,no
+2026-06-29,Loki/Zion,Loki; Zion,walk,35,no
+2026-06-29,Darla,Darla,walk,25,no
+2026-06-29,Raspberry,Raspberry,walk,25,no
+2026-06-29,Shyla,Shyla,walk,20,no
+2026-06-29,Bo's Pups,,walk,50,no
+2026-06-29,Molly,Molly,walk,20,no
+2026-06-29,Loki/Zion,Loki; Zion,walk,35,no
+2026-06-29,Molly,Molly,walk,20,no
+2026-06-29,Junior,Junior,pet_sitting,85,no
+2026-06-30,Molly,Molly,walk,20,no
+2026-06-30,Dakota,Dakota,walk,25,no
+2026-06-30,Raspberry,Raspberry,walk,25,no
+2026-06-30,Molly,Molly,walk,20,no
+2026-06-30,Bo's Pups,,walk,50,no
+2026-06-30,Molly,Molly,walk,20,no
+2026-06-30,Junior,Junior,pet_sitting,85,no
+2026-07-01,Molly,Molly,walk,20,no
+2026-07-01,Molly,Molly,walk,20,no
+2026-07-01,Alfie,Alfie,walk,25,no
+2026-07-01,Molly,Molly,walk,20,no
+2026-07-01,Vito,Vito,pet_sitting,85,no
+2026-07-01,Junior,Junior,pet_sitting,85,no
+2026-07-02,Molly,Molly,walk,20,no
+2026-07-02,Molly,Molly,walk,50,no
+2026-07-02,Doug,Doug,walk,20,no
+2026-07-02,Butter/Noodle,Butter; Noodle,walk,15,no
+2026-07-02,Molly,Molly,walk,20,no
+2026-07-02,Doug,Doug,walk,20,no
+2026-07-02,Millie/Karma,Millie; Karma,walk,35,no
+2026-07-02,Vito,Vito,pet_sitting,85,no
+2026-07-02,Loki/Thor,Loki; Thor,pet_sitting,140,no
+2026-07-03,Molly,Molly,walk,20,no
+2026-07-03,Doug,Doug,walk,20,no
+2026-07-03,Raspberry,Raspberry,walk,45,no
+2026-07-03,Molly,Molly,walk,20,no
+2026-07-03,Molly,Molly,walk,20,no
+2026-07-03,Doug,Doug,walk,20,no
+2026-07-03,Vito,Vito,pet_sitting,85,no
+2026-07-03,Loki/Thor,Loki; Thor,pet_sitting,140,no
+2026-07-04,Molly,Molly,walk,20,no
+2026-07-04,Raspberry,Raspberry,walk,45,no
+2026-07-04,Molly,Molly,walk,20,no
+2026-07-04,Duke/Boyan,Duke; Boyan,walk,50,no
+2026-07-04,Doug,Doug,walk,20,no
+2026-07-04,Molly,Molly,walk,20,no
+2026-07-04,Vito,Vito,pet_sitting,85,no
+2026-07-04,Loki/Thor,Loki; Thor,pet_sitting,180,no
+2026-07-05,Molly,Molly,walk,20,no
+2026-07-05,Doug,Doug,walk,20,no
+2026-07-05,Raspberry,Raspberry,walk,45,no
+2026-07-05,Molly,Molly,walk,20,no
+2026-07-05,Molly,Molly,walk,20,no
+2026-07-05,Millie/Karma,Millie; Karma,walk,25,no
+2026-07-05,Vito,Vito,pet_sitting,85,no
+2026-07-06,Molly,Molly,walk,20,no
+2026-07-06,Darla,Darla,walk,25,no
+2026-07-06,Bo's Pups,,walk,50,no
+2026-07-06,Molly,Molly,walk,20,no
+2026-07-06,Chazzio,Chazzio,walk,20,no
+2026-07-06,Molly,Molly,walk,20,no
+2026-07-06,Millie/Karma,Millie; Karma,walk,35,no
+2026-07-06,Vito,Vito,pet_sitting,85,no
+2026-07-07,Molly,Molly,walk,20,no
+2026-07-07,Rocco,Rocco,walk,25,no
+2026-07-07,Doug,Doug,walk,20,no
+2026-07-07,Bo's Pups,,walk,50,no
+2026-07-07,Molly,Molly,walk,20,no
+2026-07-07,Molly,Molly,walk,20,no
+2026-07-07,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-07,Vito,Vito,pet_sitting,85,no
+2026-07-08,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-08,Molly,Molly,walk,20,no
+2026-07-08,Scotti,Scotti,walk,20,no
+2026-07-08,Molly,Molly,walk,20,no
+2026-07-08,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-08,Molly,Molly,walk,20,no
+2026-07-08,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-08,Vito,Vito,pet_sitting,85,no
+2026-07-08,Aqua,Aqua,walk,68,no
+2026-07-09,Molly,Molly,walk,20,no
+2026-07-09,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-09,Rocco,Rocco,walk,25,no
+2026-07-09,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-07-09,Shyla,Shyla,walk,20,no
+2026-07-09,Molly,Molly,walk,20,no
+2026-07-09,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-09,Molly,Molly,walk,20,no
+2026-07-09,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-09,Aqua,Aqua,walk,68,no
+2026-07-10,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-10,Molly,Molly,walk,20,no
+2026-07-10,Maggie,Maggie,walk,25,no
+2026-07-10,Shyla,Shyla,walk,20,no
+2026-07-10,Mac,Mac,walk,20,no
+2026-07-10,Chazzio,Chazzio,walk,25,no
+2026-07-10,Bo's Pups,,walk,50,no
+2026-07-10,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-10,Molly,Molly,walk,20,no
+2026-07-10,Mac,Mac,walk,20,no
+2026-07-10,Raquel's Crew,,walk,45,no
+2026-07-10,Molly,Molly,walk,20,no
+2026-07-10,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-10,Aqua,Aqua,walk,68,no
+2026-07-11,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-11,Molly,Molly,walk,20,no
+2026-07-11,Mac,Mac,walk,20,no
+2026-07-11,Maggie,Maggie,walk,25,no
+2026-07-11,Molly,Molly,walk,20,no
+2026-07-11,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-11,Mac,Mac,walk,20,no
+2026-07-11,Bo's Pups,,walk,50,no
+2026-07-11,Molly,Molly,walk,20,no
+2026-07-11,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-11,Mac,Mac,walk,20,no
+2026-07-11,Aqua,Aqua,walk,68,no
+2026-07-11,Clutch,Clutch,pet_sitting,100,no
+2026-07-12,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-12,Molly,Molly,walk,20,no
+2026-07-12,Mac,Mac,walk,45,no
+2026-07-12,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-12,Molly,Molly,walk,20,no
+2026-07-12,Doug,Doug,walk,20,no
+2026-07-12,Mac,Mac,walk,45,no
+2026-07-12,Molly,Molly,walk,20,no
+2026-07-12,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-12,Doug,Doug,walk,20,no
+2026-07-12,Aqua,Aqua,walk,68,no
+2026-07-12,Clutch,Clutch,pet_sitting,100,no
+2026-07-13,Molly,Molly,walk,20,no
+2026-07-13,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-13,Dakota,Dakota,walk,25,no
+2026-07-13,Doug,Doug,walk,20,no
+2026-07-13,Molly,Molly,walk,20,no
+2026-07-13,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-07-13,Molly,Molly,walk,20,no
+2026-07-13,Aqua,Aqua,walk,68,no
+2026-07-13,Clutch,Clutch,pet_sitting,100,no
+2026-07-14,Molly,Molly,walk,20,no
+2026-07-14,Dakota,Dakota,walk,25,no
+2026-07-14,Scotti,Scotti,walk,20,no
+2026-07-14,Rocco,Rocco,walk,25,no
+2026-07-14,Doug,Doug,walk,20,no
+2026-07-14,Molly,Molly,walk,20,no
+2026-07-14,Bo's Pups,,walk,50,no
+2026-07-14,Molly,Molly,walk,20,no
+2026-07-14,Doug,Doug,walk,20,no
+2026-07-14,Aqua,Aqua,walk,68,no
+2026-07-14,Clutch,Clutch,pet_sitting,100,no
+2026-07-15,Molly,Molly,walk,20,no
+2026-07-15,Doug,Doug,walk,20,no
+2026-07-15,Shyla,Shyla,walk,20,no
+2026-07-15,Molly,Molly,walk,20,no
+2026-07-15,Bo's Pups,,walk,50,no
+2026-07-15,Molly,Molly,walk,20,no
+2026-07-15,Aqua,Aqua,walk,43,no
+2026-07-15,Clutch,Clutch,pet_sitting,100,no
+2026-07-16,Molly,Molly,walk,20,no
+2026-07-16,Rocco,Rocco,walk,25,no
+2026-07-16,Doug,Doug,walk,20,no
+2026-07-16,Alfie,Alfie,walk,25,no
+2026-07-16,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-07-16,Molly,Molly,walk,20,no
+2026-07-16,Luna/Maple,Luna; Maple,walk,35,no
+2026-07-16,Molly,Molly,walk,20,no
+2026-07-16,Doug,Doug,walk,20,no
+2026-07-16,Clutch,Clutch,pet_sitting,100,no
+2026-07-16,Abby,Abby,walk,25,no
+2026-07-16,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-07-17,Molly,Molly,walk,20,no
+2026-07-17,Rufus/Oliver,Rufus; Oliver,walk,28,no
+2026-07-17,Molly,Molly,walk,20,no
+2026-07-17,Bo's Pups,,walk,50,no
+2026-07-17,Molly,Molly,walk,20,no
+2026-07-17,Clutch,Clutch,pet_sitting,100,no
+2026-07-17,Abby,Abby,walk,25,no
+2026-07-17,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-07-18,Molly,Molly,walk,20,no
+2026-07-18,Thor/Nellie,Thor; Nellie,walk,35,no
+2026-07-18,Molly,Molly,walk,20,no
+2026-07-18,Duke/Boyan,Duke; Boyan,walk,35,no
+2026-07-18,Molly,Molly,walk,20,no
+2026-07-18,Thor,Thor,walk,25,no
+2026-07-18,Clutch,Clutch,pet_sitting,100,no
+2026-07-18,Abby,Abby,walk,25,no
+2026-07-19,Molly,Molly,walk,20,no
+2026-07-19,Thor/Nellie,Thor; Nellie,walk,35,no
+2026-07-19,Duke/Boyan,Duke; Boyan,walk,35,no
+2026-07-19,Rufus/Oliver,Rufus; Oliver,walk,28,no
+2026-07-19,Molly,Molly,walk,20,no
+2026-07-19,Molly,Molly,walk,20,no
+2026-07-19,Thor,Thor,walk,25,no
+2026-07-19,Abby,Abby,walk,25,no
+2026-07-20,Molly,Molly,walk,20,no
+2026-07-20,Thor/Nellie,Thor; Nellie,walk,35,no
+2026-07-20,Shyla,Shyla,walk,20,no
+2026-07-20,Bo's Pups,,walk,50,no
+2026-07-20,Molly,Molly,walk,20,no
+2026-07-20,Molly,Molly,walk,20,no
+2026-07-20,Thor,Thor,walk,25,no
+2026-07-20,Abby,Abby,walk,25,no
+2026-07-21,Molly,Molly,walk,20,no
+2026-07-21,Thor/Nellie,Thor; Nellie,walk,35,no
+2026-07-21,Doug,Doug,walk,20,no
+2026-07-21,Rocco,Rocco,walk,25,no
+2026-07-21,Alfie,Alfie,walk,25,no
+2026-07-21,Cali,Cali,walk,20,no
+2026-07-21,Luna/Maple,Luna; Maple,walk,35,no
+2026-07-21,Rufus/Oliver,Rufus; Oliver,walk,48,no
+2026-07-21,Molly,Molly,walk,20,no
+2026-07-21,Thor,Thor,walk,25,no
+2026-07-21,Doug,Doug,walk,20,no
+2026-07-21,Molly,Molly,walk,20,no
+2026-07-21,Abby,Abby,walk,25,no
+2026-07-22,Molly,Molly,walk,20,no
+2026-07-22,Scotti,Scotti,walk,20,no
+2026-07-22,Luna/Maple,Luna; Maple,walk,55,no
+2026-07-22,Bo's Pups,,walk,50,no
+2026-07-22,Molly,Molly,walk,20,no
+2026-07-22,Molly,Molly,walk,20,no
+2026-07-23,Molly,Molly,walk,20,no
+2026-07-23,Dakota,Dakota,walk,25,no
+2026-07-23,Cosmo/Romulus,Cosmo; Romulus,walk,35,no
+2026-07-23,Rocco,Rocco,walk,25,no
+2026-07-23,Doug,Doug,walk,20,no
+2026-07-23,Molly,Molly,walk,20,no
+2026-07-23,Millie/Karma,Millie; Karma,walk,35,no
+2026-07-23,Molly,Molly,walk,20,no
+2026-07-23,Doug,Doug,walk,20,no
+2026-07-24,Millie/Karma,Millie; Karma,walk,35,no
+2026-07-24,Molly,Molly,walk,20,no
+2026-07-24,Dakota,Dakota,walk,25,no
+2026-07-24,Cosmo/Romulus,Cosmo; Romulus,walk,35,no
+2026-07-24,Alfie,Alfie,walk,45,no
+2026-07-24,Molly,Molly,walk,20,no
+2026-07-24,Molly,Molly,walk,20,no
+2026-07-24,Chazzio,Chazzio,walk,25,no
+2026-07-25,Molly,Molly,walk,20,no
+2026-07-25,Cosmo/Romulus,Cosmo; Romulus,walk,65,no
+2026-07-25,Doug,Doug,walk,20,no
+2026-07-25,Shyla,Shyla,walk,20,no
+2026-07-25,Molly,Molly,walk,20,no
+2026-07-25,Chazzio,Chazzio,walk,25,no
+2026-07-25,Cali,Cali,walk,20,no
+2026-07-25,Doug,Doug,walk,20,no
+2026-07-25,Molly,Molly,walk,20,no
+2026-07-25,Millie/Karma,Millie; Karma,walk,35,no
+2026-07-25,Molly,Molly,walk,20,no
+2026-07-26,Molly,Molly,walk,20,no
+2026-07-26,Cosmo/Romulus,Cosmo; Romulus,walk,35,no
+2026-07-26,Shyla,Shyla,walk,20,no
+2026-07-26,Molly,Molly,walk,20,no
+2026-07-26,Chazzio,Chazzio,walk,45,no
+2026-07-26,Dakota,Dakota,walk,25,no
+2026-07-26,Molly,Molly,walk,20,no
+2026-07-26,Doug,Doug,walk,20,no
+2026-07-26,Molly,Molly,walk,20,no
+2026-07-27,Molly,Molly,walk,20,no
+2026-07-27,Scotti,Scotti,walk,25,no
+2026-07-27,Shyla,Shyla,walk,20,no
+2026-07-27,Molly,Molly,walk,20,no
+2026-07-27,Bo's Pups,,walk,50,no
+2026-07-27,Chazzio,Chazzio,walk,25,no
+2026-07-27,Dakota,Dakota,walk,25,no
+2026-07-27,Molly,Molly,walk,20,no
+2026-07-27,Molly,Molly,walk,20,no
+2026-07-28,Molly,Molly,walk,20,no
+2026-07-28,Doug,Doug,walk,20,no
+2026-07-28,Rocco,Rocco,walk,25,no
+2026-07-28,Darla,Darla,walk,25,no
+2026-07-28,Molly,Molly,walk,20,no
+2026-07-28,Bo's Pups,,walk,50,no
+2026-07-28,Molly,Molly,walk,20,no
+2026-07-28,Millie/Karma,Millie; Karma,walk,35,no
+2026-07-29,Molly,Molly,walk,20,no
+2026-07-29,Raquel's Crew,,walk,45,no
+2026-07-29,Alfie,Alfie,walk,45,no
+2026-07-29,Molly,Molly,walk,20,no
+2026-07-29,Bo's Pups,,walk,50,no
+2026-07-29,Dakota,Dakota,walk,25,no
+2026-07-29,Molly,Molly,walk,20,no
+2026-07-30,Darla,Darla,walk,25,no
+2026-07-30,Molly,Molly,walk,20,no
+2026-07-30,Dakota,Dakota,walk,25,no
+2026-07-30,Rocco,Rocco,walk,25,no
+2026-07-30,Doug,Doug,walk,20,no
+2026-07-30,Molly,Molly,walk,20,no
+2026-07-30,Molly,Molly,walk,20,no
+2026-07-30,Doug,Doug,walk,20,no
+2026-07-31,Molly,Molly,walk,20,no
+2026-07-31,Dakota,Dakota,walk,25,no
+2026-07-31,Raquel's Crew,,walk,45,no
+2026-07-31,Molly,Molly,walk,20,no
+2026-07-31,Molly,Molly,walk,20,no
+2026-08-01,Molly,Molly,walk,20,no
+2026-08-01,Dakota,Dakota,walk,25,no
+2026-08-01,Molly,Molly,walk,20,no
+2026-08-01,Cali,Cali,walk,20,no
+2026-08-01,Molly,Molly,walk,20,no
+2026-08-02,Molly,Molly,walk,20,no
+2026-08-02,Doug,Doug,walk,20,no
+2026-08-02,Molly,Molly,walk,20,no
+2026-08-02,Dakota,Dakota,walk,25,no
+2026-08-02,Molly,Molly,walk,20,no
+2026-08-02,Doug,Doug,walk,20,no
+2026-08-03,Molly,Molly,walk,20,no
+2026-08-03,Dakota,Dakota,walk,25,no
+2026-08-03,Doug,Doug,walk,20,no
+2026-08-03,Molly,Molly,walk,20,no
+2026-08-03,Molly,Molly,walk,20,no
+2026-08-03,Doug,Doug,walk,20,no
+2026-08-03,Millie/Karma,Millie; Karma,walk,35,no
+2026-08-04,Molly,Molly,walk,20,no
+2026-08-04,Rocco,Rocco,walk,25,no
+2026-08-04,Molly,Molly,walk,20,no
+2026-08-04,Bo's Pups,,walk,50,no
+2026-08-04,Dakota,Dakota,walk,25,no
+2026-08-04,Molly,Molly,walk,20,no
+2026-08-04,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-08-05,Molly,Molly,walk,20,no
+2026-08-05,Scotti,Scotti,walk,20,no
+2026-08-05,Raquel's Crew,,walk,45,no
+2026-08-05,Rocco,Rocco,walk,25,no
+2026-08-05,Molly,Molly,walk,20,no
+2026-08-05,Dakota,Dakota,walk,25,no
+2026-08-05,Molly,Molly,walk,20,no
+2026-08-05,Millie/Karma,Millie; Karma,walk,35,no
+2026-08-06,Molly,Molly,walk,20,no
+2026-08-06,Alfie,Alfie,walk,25,no
+2026-08-06,Loki/Thor,Loki; Thor,walk,35,no
+2026-08-06,Rocco,Rocco,walk,25,no
+2026-08-06,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-08-06,Molly,Molly,walk,20,no
+2026-08-06,Bo's Pups,,walk,50,no
+2026-08-06,Alfie,Alfie,walk,25,no
+2026-08-06,Loki/Thor,Loki; Thor,walk,35,no
+2026-08-06,Molly,Molly,walk,20,no
+2026-08-06,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-08-06,Stella/Dexter,Stella; Dexter,pet_sitting,110,no
+2026-08-07,Molly,Molly,walk,20,no
+2026-08-07,Raquel's Crew,,walk,45,no
+2026-08-07,Alfie,Alfie,walk,25,no
+2026-08-07,Rocco,Rocco,walk,25,no
+2026-08-07,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-08-07,Molly,Molly,walk,20,no
+2026-08-07,Bo's Pups,,walk,50,no
+2026-08-07,Alfie,Alfie,walk,25,no
+2026-08-07,Kaia/Karma,Kaia; Karma,walk,30,no
+2026-08-07,Molly,Molly,walk,20,no
+2026-08-07,Stella/Dexter,Stella; Dexter,pet_sitting,110,no
+2026-08-08,Molly,Molly,walk,20,no
+2026-08-08,Rocco,Rocco,walk,25,no
+2026-08-08,Molly,Molly,walk,20,no
+2026-08-08,Luna/River,Luna; River,walk,28,no
+2026-08-08,Molly,Molly,walk,20,no
+2026-08-08,Stella/Dexter,Stella; Dexter,pet_sitting,110,no
+2026-08-09,Molly,Molly,walk,20,no
+2026-08-09,Loki/Thor,Loki; Thor,walk,35,no
+2026-08-09,Molly,Molly,walk,20,no
+2026-08-09,Loki/Thor,Loki; Thor,walk,35,no
+2026-08-09,Molly,Molly,walk,20,no
+2026-08-10,Molly,Molly,walk,20,no
+2026-08-10,Dakota,Dakota,walk,25,no
+2026-08-10,Raquel's Crew,,walk,45,no
+2026-08-10,Darla,Darla,walk,25,no
+2026-08-10,Molly,Molly,walk,20,no
+2026-08-10,Bo's Pups,,walk,50,no
+2026-08-10,Molly,Molly,walk,20,no
+2026-08-11,Molly,Molly,walk,20,no
+2026-08-11,Dakota,Dakota,walk,25,no
+2026-08-11,Rocco,Rocco,walk,25,no
+2026-08-11,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-08-11,Darla,Darla,walk,25,no
+2026-08-11,Molly,Molly,walk,20,no
+2026-08-11,Bo's Pups,,walk,50,no
+2026-08-11,Molly,Molly,walk,20,no
+2026-08-11,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,110,no
+2026-08-12,Molly,Molly,walk,20,no
+2026-08-12,Raquel's Crew,,walk,45,no
+2026-08-12,Doug,Doug,walk,20,no
+2026-08-12,Scotti,Scotti,walk,20,no
+2026-08-12,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-08-12,Shyla,Shyla,walk,20,no
+2026-08-12,Darla,Darla,walk,25,no
+2026-08-12,Molly,Molly,walk,20,no
+2026-08-12,Molly,Molly,walk,20,no
+2026-08-12,Doug,Doug,walk,20,no
+2026-08-12,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,110,no
+2026-08-13,Molly,Molly,walk,20,no
+2026-08-13,Doug,Doug,walk,20,no
+2026-08-13,Dakota,Dakota,walk,25,no
+2026-08-13,Scotti,Scotti,walk,20,no
+2026-08-13,Rocco,Rocco,walk,25,no
+2026-08-13,Darla,Darla,walk,25,no
+2026-08-13,Alfie,Alfie,walk,25,no
+2026-08-13,Shyla,Shyla,walk,20,no
+2026-08-13,Molly,Molly,walk,20,no
+2026-08-13,Alfie,Alfie,walk,25,no
+2026-08-13,Molly,Molly,walk,20,no
+2026-08-13,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,110,no
+2026-08-14,Molly,Molly,walk,20,no
+2026-08-14,Raquel's Crew,,walk,45,no
+2026-08-14,Doug,Doug,walk,20,no
+2026-08-14,Rocco,Rocco,walk,25,no
+2026-08-14,Shyla,Shyla,walk,20,no
+2026-08-14,Molly,Molly,walk,20,no
+2026-08-14,Molly,Molly,walk,20,no
+2026-08-14,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,110,no
+2026-08-15,Molly,Molly,walk,20,no
+2026-08-15,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-08-15,Molly,Molly,walk,20,no
+2026-08-15,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-08-15,Drogo,Drogo,walk,25,no
+2026-08-15,Molly,Molly,walk,20,no
+2026-08-15,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-08-16,Molly,Molly,walk,20,no
+2026-08-16,Drogo,Drogo,walk,25,no
+2026-08-16,Doug,Doug,walk,20,no
+2026-08-16,Molly,Molly,walk,20,no
+2026-08-16,Drogo,Drogo,walk,25,no
+2026-08-16,Molly,Molly,walk,20,no
+2026-08-16,Doug,Doug,walk,20,no
+2026-08-17,Molly,Molly,walk,20,no
+2026-08-17,Drogo,Drogo,walk,25,no
+2026-08-17,Doug,Doug,walk,20,no
+2026-08-17,Molly,Molly,walk,20,no
+2026-08-17,Bo's Pups,,walk,50,no
+2026-08-17,Drogo,Drogo,walk,25,no
+2026-08-17,Molly,Molly,walk,20,no
+2026-08-18,Molly,Molly,walk,20,no
+2026-08-18,Drogo,Drogo,walk,25,no
+2026-08-18,Dakota,Dakota,walk,25,no
+2026-08-18,Rocco,Rocco,walk,25,no
+2026-08-18,Drogo,Drogo,walk,25,no
+2026-08-18,Molly,Molly,walk,20,no
+2026-08-18,Millie/Karma,Millie; Karma,walk,35,no
+2026-08-19,Molly,Molly,walk,20,no
+2026-08-19,Drogo,Drogo,walk,25,no
+2026-08-19,Raquel's Crew,,walk,45,no
+2026-08-19,Scotti,Scotti,walk,20,no
+2026-08-19,Doug,Doug,walk,20,no
+2026-08-19,Bo's Pups,,walk,50,no
+2026-08-19,Molly,Molly,walk,20,no
+2026-08-19,Dodie,Dodie,walk,25,no
+2026-08-19,Dakota,Dakota,walk,25,no
+2026-08-19,Drogo,Drogo,walk,25,no
+2026-08-19,Molly,Molly,walk,20,no
+2026-08-19,Doug,Doug,walk,20,no
+2026-08-19,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-08-20,Molly,Molly,walk,20,no
+2026-08-20,Drogo,Drogo,walk,25,no
+2026-08-20,Doug,Doug,walk,20,no
+2026-08-20,Millie/Karma,Millie; Karma,walk,35,no
+2026-08-20,Rocco,Rocco,walk,25,no
+2026-08-20,Frank,Frank,walk,25,no
+2026-08-20,Shyla,Shyla,walk,20,no
+2026-08-20,Molly,Molly,walk,20,no
+2026-08-20,Bo's Pups,,walk,50,no
+2026-08-20,Drogo,Drogo,walk,25,no
+2026-08-20,Molly,Molly,walk,20,no
+2026-08-21,Molly,Molly,walk,20,no
+2026-08-21,Drogo,Drogo,walk,25,no
+2026-08-21,Raquel's Crew,,walk,45,no
+2026-08-21,Meeche,Meeche,walk,20,no
+2026-08-21,Shyla,Shyla,walk,20,no
+2026-08-21,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-08-21,Molly,Molly,walk,20,no
+2026-08-21,Raquel's Crew,,walk,30,no
+2026-08-21,Drogo,Drogo,walk,25,no
+2026-08-21,Doug,Doug,walk,20,no
+2026-08-21,Millie/Karma,Millie; Karma,walk,35,no
+2026-08-21,Molly,Molly,walk,20,no
+2026-08-22,Molly,Molly,walk,20,no
+2026-08-22,Drogo,Drogo,walk,25,no
+2026-08-22,Raquel's Crew,,walk,30,no
+2026-08-22,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-08-22,Molly,Molly,walk,20,no
+2026-08-22,Raquel's Crew,,walk,30,no
+2026-08-22,Drogo,Drogo,walk,25,no
+2026-08-22,Molly,Molly,walk,20,no
+2026-08-23,Molly,Molly,walk,20,no
+2026-08-23,Drogo,Drogo,walk,25,no
+2026-08-23,Doug,Doug,walk,20,no
+2026-08-23,Raquel's Crew,,walk,30,no
+2026-08-23,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-08-23,Molly,Molly,walk,20,no
+2026-08-23,Raquel's Crew,,walk,30,no
+2026-08-23,Drogo,Drogo,walk,25,no
+2026-08-23,Molly,Molly,walk,20,no
+2026-08-24,Molly,Molly,walk,20,no
+2026-08-24,Drogo,Drogo,walk,25,no
+2026-08-24,Dakota,Dakota,walk,25,no
+2026-08-24,Doug,Doug,walk,20,no
+2026-08-24,Alfie,Alfie,walk,25,no
+2026-08-24,Wini/Willow,Wini; Willow,walk,35,no
+2026-08-24,Molly,Molly,walk,20,no
+2026-08-24,Alfie,Alfie,walk,25,no
+2026-08-24,Drogo,Drogo,walk,25,no
+2026-08-24,Molly,Molly,walk,20,no
+2026-08-25,Molly,Molly,walk,20,no
+2026-08-25,Drogo,Drogo,walk,25,no
+2026-08-25,Dakota,Dakota,walk,25,no
+2026-08-25,Alfie,Alfie,walk,25,no
+2026-08-25,Rocco,Rocco,walk,25,no
+2026-08-25,Scotti,Scotti,walk,20,no
+2026-08-25,Zoey,Zoey,walk,25,no
+2026-08-25,Wini/Willow,Wini; Willow,walk,35,no
+2026-08-25,Darla,Darla,walk,25,no
+2026-08-25,Shyla,Shyla,walk,20,no
+2026-08-25,Bo's Pups,,walk,50,no
+2026-08-25,Alfie,Alfie,walk,25,no
+2026-08-25,Drogo,Drogo,walk,25,no
+2026-08-25,Molly,Molly,walk,20,no
+2026-08-26,Molly,Molly,walk,20,no
+2026-08-26,Dakota,Dakota,walk,25,no
+2026-08-26,Doug,Doug,walk,20,no
+2026-08-26,Wini/Willow,Wini; Willow,walk,35,no
+2026-08-26,Molly,Molly,walk,20,no
+2026-08-26,Molly,Molly,walk,20,no
+2026-08-26,Doug,Doug,walk,20,no
+2026-08-27,Molly,Molly,walk,20,no
+2026-08-27,Rocco,Rocco,walk,25,no
+2026-08-27,Darla,Darla,walk,25,no
+2026-08-27,Shyla,Shyla,walk,20,no
+2026-08-27,Wini/Willow,Wini; Willow,walk,35,no
+2026-08-27,Molly,Molly,walk,20,no
+2026-08-27,Molly,Molly,walk,20,no
+2026-08-28,Molly,Molly,walk,20,no
+2026-08-28,Raquel's Crew,,walk,45,no
+2026-08-28,Doug,Doug,walk,20,no
+2026-08-28,Wini/Willow,Wini; Willow,walk,35,no
+2026-08-28,Shyla,Shyla,walk,20,no
+2026-08-28,Darla,Darla,walk,25,no
+2026-08-28,Bo's Pups,,walk,50,no
+2026-08-28,Molly,Molly,walk,20,no
+2026-08-28,Doug,Doug,walk,20,no
+2026-08-28,Molly,Molly,walk,20,no
+2026-08-29,Molly,Molly,walk,20,no
+2026-08-29,Doug,Doug,walk,20,no
+2026-08-29,Molly,Molly,walk,20,no
+2026-08-29,Cali,Cali,walk,20,no
+2026-08-29,Molly,Molly,walk,20,no
+2026-08-30,Molly,Molly,walk,20,no
+2026-08-30,Doug,Doug,walk,20,no
+2026-08-30,Molly,Molly,walk,20,no
+2026-08-30,Drogo,Drogo,walk,25,no
+2026-08-30,Molly,Molly,walk,20,no
+2026-08-30,Doug,Doug,walk,20,no
+2026-08-30,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-08-31,Molly,Molly,walk,20,no
+2026-08-31,Dakota,Dakota,walk,25,no
+2026-08-31,Bo's Pups,,walk,50,no
+2026-08-31,Wini/Willow,Wini; Willow,walk,35,no
+2026-08-31,Scotti,Scotti,walk,20,no
+2026-08-31,Cali,Cali,walk,20,no
+2026-08-31,Zoey,Zoey,walk,25,no
+2026-08-31,Shyla,Shyla,walk,20,no
+2026-08-31,Bo's Pups,,walk,50,no
+2026-08-31,Molly,Molly,walk,20,no
+2026-08-31,Molly,Molly,walk,20,no
+2026-08-31,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-01,Molly,Molly,walk,20,no
+2026-09-01,Rocco,Rocco,walk,25,no
+2026-09-01,Cali,Cali,walk,20,no
+2026-09-01,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-01,Molly,Molly,walk,20,no
+2026-09-01,Bo's Pups,,walk,50,no
+2026-09-01,Molly,Molly,walk,20,no
+2026-09-01,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-02,Molly,Molly,walk,20,no
+2026-09-02,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-02,Shyla,Shyla,walk,20,no
+2026-09-02,Molly,Molly,walk,20,no
+2026-09-02,Molly,Molly,walk,20,no
+2026-09-02,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-03,Molly,Molly,walk,20,no
+2026-09-03,Rocco,Rocco,walk,25,no
+2026-09-03,Stella/Dexter,Stella; Dexter,walk,35,no
+2026-09-03,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-03,Alfie,Alfie,walk,45,no
+2026-09-03,Molly,Molly,walk,20,no
+2026-09-03,Dodie,Dodie,walk,20,no
+2026-09-03,Molly,Molly,walk,20,no
+2026-09-03,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-04,Molly,Molly,walk,20,no
+2026-09-04,Molly,Molly,walk,20,no
+2026-09-04,Major,Major,walk,52,no
+2026-09-04,Molly,Molly,walk,20,no
+2026-09-04,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-05,Molly,Molly,walk,20,no
+2026-09-05,Molly,Molly,walk,20,no
+2026-09-05,Molly,Molly,walk,20,no
+2026-09-05,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-06,Molly,Molly,walk,20,no
+2026-09-06,Molly,Molly,walk,20,no
+2026-09-06,Dakota,Dakota,walk,25,no
+2026-09-06,Molly,Molly,walk,20,no
+2026-09-06,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-07,Molly,Molly,walk,20,no
+2026-09-07,Molly,Molly,walk,20,no
+2026-09-07,Molly,Molly,walk,20,no
+2026-09-07,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-08,Molly,Molly,walk,20,no
+2026-09-08,Dakota,Dakota,walk,25,no
+2026-09-08,Fancy,Fancy,walk,15,no
+2026-09-08,Rocco,Rocco,walk,25,no
+2026-09-08,Scotti,Scotti,walk,20,no
+2026-09-08,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-08,Darla,Darla,walk,25,no
+2026-09-08,Molly,Molly,walk,20,no
+2026-09-08,Molly,Molly,walk,20,no
+2026-09-08,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-09,Molly,Molly,walk,20,no
+2026-09-09,Alfie,Alfie,walk,45,no
+2026-09-09,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-09,Darla,Darla,walk,25,no
+2026-09-09,Molly,Molly,walk,20,no
+2026-09-09,Drogo,Drogo,walk,25,no
+2026-09-09,Molly,Molly,walk,20,no
+2026-09-09,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-10,Molly,Molly,walk,20,no
+2026-09-10,Rocco,Rocco,walk,25,no
+2026-09-10,Alfie,Alfie,walk,25,no
+2026-09-10,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-10,Shyla,Shyla,walk,20,no
+2026-09-10,Darla,Darla,walk,25,no
+2026-09-10,Molly,Molly,walk,20,no
+2026-09-10,Alfie,Alfie,walk,25,no
+2026-09-10,Molly,Molly,walk,20,no
+2026-09-10,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-11,Molly,Molly,walk,20,no
+2026-09-11,Raquel's Crew,,walk,45,no
+2026-09-11,Frank,Frank,walk,30,no
+2026-09-11,Shyla,Shyla,walk,20,no
+2026-09-11,Darla,Darla,walk,25,no
+2026-09-11,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-09-11,Molly,Molly,walk,20,no
+2026-09-11,Drogo/Mia,Drogo; Mia,walk,55,no
+2026-09-11,Molly,Molly,walk,20,no
+2026-09-11,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-11,Bo's Pups,,pet_sitting,100,no
+2026-09-12,Molly,Molly,walk,20,no
+2026-09-12,Dakota,Dakota,walk,25,no
+2026-09-12,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-09-12,Molly,Molly,walk,20,no
+2026-09-12,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-12,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-12,Molly,Molly,walk,20,no
+2026-09-12,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-12,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-12,Sam/Jackson,Sam; Jackson,pet_sitting,110,no
+2026-09-12,Bo's Pups,,pet_sitting,150,no
+2026-09-13,Molly,Molly,walk,20,no
+2026-09-13,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-13,Molly,Molly,walk,20,no
+2026-09-13,Molly,Molly,walk,20,no
+2026-09-13,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-13,Sam/Jackson,Sam; Jackson,pet_sitting,110,no
+2026-09-13,Bo's Pups,,pet_sitting,150,no
+2026-09-14,Molly,Molly,walk,20,no
+2026-09-14,Raquel's Crew,,walk,45,no
+2026-09-14,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-14,Molly,Molly,walk,20,no
+2026-09-14,Molly,Molly,walk,20,no
+2026-09-14,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-14,Sam/Jackson,Sam; Jackson,pet_sitting,110,no
+2026-09-14,Bo's Pups,,pet_sitting,100,no
+2026-09-15,Molly,Molly,walk,20,no
+2026-09-15,Rocco,Rocco,walk,25,no
+2026-09-15,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-15,Meeche,Meeche,walk,20,no
+2026-09-15,Molly,Molly,walk,20,no
+2026-09-15,Molly,Molly,walk,20,no
+2026-09-15,Loki/Thor,Loki; Thor,pet_sitting,100,no
+2026-09-15,Bo's Pups,,pet_sitting,150,no
+2026-09-16,Molly,Molly,walk,20,no
+2026-09-16,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-16,Scotti,Scotti,walk,20,no
+2026-09-16,Raquel's Crew,,walk,45,no
+2026-09-16,Alfie,Alfie,walk,25,no
+2026-09-16,Meeche,Meeche,walk,20,no
+2026-09-16,Shyla,Shyla,walk,20,no
+2026-09-16,Molly,Molly,walk,20,no
+2026-09-16,Alfie,Alfie,walk,25,no
+2026-09-16,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-16,Molly,Molly,walk,20,no
+2026-09-16,Bo's Pups,,pet_sitting,150,no
+2026-09-17,Molly,Molly,walk,20,no
+2026-09-17,Stella/Dexter,Stella; Dexter,walk,35,no
+2026-09-17,Rocco,Rocco,walk,25,no
+2026-09-17,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-09-17,Darla,Darla,walk,25,no
+2026-09-17,Stella/Dexter,Stella; Dexter,walk,35,no
+2026-09-17,Alfie,Alfie,walk,25,no
+2026-09-17,Meeche,Meeche,walk,20,no
+2026-09-17,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-17,Shyla,Shyla,walk,20,no
+2026-09-17,Molly,Molly,walk,20,no
+2026-09-17,Alfie,Alfie,walk,25,no
+2026-09-17,Drogo/Mia,Drogo; Mia,walk,55,no
+2026-09-17,Molly,Molly,walk,20,no
+2026-09-17,Bo's Pups,,pet_sitting,150,no
+2026-09-18,Molly,Molly,walk,20,no
+2026-09-18,Raquel's Crew,,walk,45,no
+2026-09-18,Molly,Molly,walk,20,no
+2026-09-18,Shyla,Shyla,walk,20,no
+2026-09-18,Molly,Molly,walk,20,no
+2026-09-18,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-18,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-18,Bo's Pups,,pet_sitting,150,no
+2026-09-19,Molly,Molly,walk,20,no
+2026-09-19,Molly,Molly,walk,20,no
+2026-09-19,Frank,Frank,walk,25,no
+2026-09-19,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-09-19,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-19,Molly,Molly,walk,20,no
+2026-09-19,Bo's Pups,,pet_sitting,150,no
+2026-09-19,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,105,no
+2026-09-20,Molly,Molly,walk,20,no
+2026-09-20,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-20,Molly,Molly,walk,20,no
+2026-09-20,Millie/Karma,Millie; Karma,walk,35,no
+2026-09-20,Molly,Molly,walk,20,no
+2026-09-20,Millie/Karma,Millie; Karma,walk,35,no
+2026-09-20,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-20,Bo's Pups,,pet_sitting,150,no
+2026-09-21,Molly,Molly,walk,20,no
+2026-09-21,Millie/Karma,Millie; Karma,walk,35,no
+2026-09-21,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-21,Scotti,Scotti,walk,20,no
+2026-09-21,Zoey,Zoey,walk,25,no
+2026-09-21,Molly,Molly,walk,20,no
+2026-09-21,Raquel's Crew,,walk,45,no
+2026-09-21,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-21,Shyla,Shyla,walk,20,no
+2026-09-21,Darla,Darla,walk,25,no
+2026-09-21,Molly,Molly,walk,20,no
+2026-09-21,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,105,no
+2026-09-21,Bo's Pups,,pet_sitting,150,no
+2026-09-22,Molly,Molly,walk,20,no
+2026-09-22,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-22,Alfie,Alfie,walk,25,no
+2026-09-22,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-22,Shyla,Shyla,walk,20,no
+2026-09-22,Molly,Molly,walk,20,no
+2026-09-22,Alfie,Alfie,walk,25,no
+2026-09-22,Molly,Molly,walk,20,no
+2026-09-22,Bo's Pups,,pet_sitting,150,no
+2026-09-22,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,105,no
+2026-09-22,Stella/Dexter,Stella; Dexter,pet_sitting,110,no
+2026-09-23,Molly,Molly,walk,20,no
+2026-09-23,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-23,Alfie,Alfie,walk,25,no
+2026-09-23,Darla,Darla,walk,25,no
+2026-09-23,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-23,Molly,Molly,walk,20,no
+2026-09-23,Alfie,Alfie,walk,25,no
+2026-09-23,Molly,Molly,walk,20,no
+2026-09-23,Bo's Pups,,pet_sitting,150,no
+2026-09-23,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,105,no
+2026-09-23,Stella/Dexter,Stella; Dexter,pet_sitting,110,no
+2026-09-24,Molly,Molly,walk,20,no
+2026-09-24,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-24,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-24,Rocco,Rocco,walk,25,no
+2026-09-24,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-09-24,Shyla,Shyla,walk,20,no
+2026-09-24,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-24,Molly,Molly,walk,20,no
+2026-09-24,Molly,Molly,walk,20,no
+2026-09-24,Bo's Pups,,pet_sitting,150,no
+2026-09-24,Stella/Dexter,Stella; Dexter,pet_sitting,110,no
+2026-09-25,Molly,Molly,walk,20,no
+2026-09-25,Raquel's Crew,,walk,45,no
+2026-09-25,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-09-25,Molly,Molly,walk,20,no
+2026-09-25,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-25,Molly,Molly,walk,20,no
+2026-09-26,Molly,Molly,walk,20,no
+2026-09-26,Molly,Molly,walk,20,no
+2026-09-26,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-26,Molly,Molly,walk,20,no
+2026-09-26,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-27,Molly,Molly,walk,20,no
+2026-09-27,Molly,Molly,walk,20,no
+2026-09-27,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-27,Molly,Molly,walk,20,no
+2026-09-27,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,105,no
+2026-09-28,Molly,Molly,walk,20,no
+2026-09-28,Scotti,Scotti,walk,20,no
+2026-09-28,Raquel's Crew,,walk,45,no
+2026-09-28,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-28,Shyla,Shyla,walk,20,no
+2026-09-28,Molly,Molly,walk,20,no
+2026-09-28,Molly,Molly,walk,20,no
+2026-09-28,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,105,no
+2026-09-29,Molly,Molly,walk,20,no
+2026-09-29,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-29,Molly,Molly,walk,20,no
+2026-09-29,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-09-29,Molly,Molly,walk,20,no
+2026-09-29,Charlie/Hobbes,Charlie; Hobbes,pet_sitting,105,no
+2026-09-30,Molly,Molly,walk,20,no
+2026-09-30,Charlie/Hobbes,Charlie; Hobbes,walk,35,no
+2026-09-30,Wini/Willow,Wini; Willow,walk,35,no
+2026-09-30,Molly,Molly,walk,20,no
+2026-09-30,Molly,Molly,walk,20,no
+2026-10-01,Molly,Molly,walk,20,no
+2026-10-01,Rocco,Rocco,walk,25,no
+2026-10-01,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-10-01,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-01,Molly,Molly,walk,20,no
+2026-10-01,Molly,Molly,walk,20,no
+2026-10-02,Molly,Molly,walk,20,no
+2026-10-02,Alfie,Alfie,walk,25,no
+2026-10-02,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-02,Molly,Molly,walk,20,no
+2026-10-02,Alfie,Alfie,walk,25,no
+2026-10-02,Rufus/Oliver,Rufus; Oliver,walk,28,no
+2026-10-02,Molly,Molly,walk,20,no
+2026-10-03,Molly,Molly,walk,20,no
+2026-10-03,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-03,Molly,Molly,walk,20,no
+2026-10-03,Thor,Thor,walk,25,no
+2026-10-03,Molly,Molly,walk,20,no
+2026-10-04,Molly,Molly,walk,20,no
+2026-10-04,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-04,Thor/Nellie,Thor; Nellie,walk,35,no
+2026-10-04,Rufus/Oliver,Rufus; Oliver,walk,48,no
+2026-10-04,Molly,Molly,walk,20,no
+2026-10-04,Thor,Thor,walk,25,no
+2026-10-04,Molly,Molly,walk,20,no
+2026-10-04,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-10-05,Darla,Darla,walk,25,no
+2026-10-05,Molly,Molly,walk,20,no
+2026-10-05,Thor/Nellie,Thor; Nellie,walk,35,no
+2026-10-05,Darla,Darla,walk,25,no
+2026-10-05,Raquel's Crew,,walk,45,no
+2026-10-05,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-05,Molly,Molly,walk,20,no
+2026-10-05,Drogo/Mia,Drogo; Mia,walk,55,no
+2026-10-05,Molly,Molly,walk,20,no
+2026-10-05,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-10-06,Molly,Molly,walk,20,no
+2026-10-06,Rocco,Rocco,walk,25,no
+2026-10-06,Alfie,Alfie,walk,25,no
+2026-10-06,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-06,Shyla,Shyla,walk,20,no
+2026-10-06,Sam/Jackson,Sam; Jackson,walk,35,no
+2026-10-06,Molly,Molly,walk,20,no
+2026-10-06,Alfie,Alfie,walk,25,no
+2026-10-06,Drogo,Drogo,walk,25,no
+2026-10-06,Molly,Molly,walk,20,no
+2026-10-06,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-10-07,Molly,Molly,walk,20,no
+2026-10-07,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-07,Raquel's Crew,,walk,45,no
+2026-10-07,Darla,Darla,walk,25,no
+2026-10-07,Molly,Molly,walk,20,no
+2026-10-07,Drogo,Drogo,walk,25,no
+2026-10-07,Molly,Molly,walk,20,no
+2026-10-07,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-10-08,Molly,Molly,walk,20,no
+2026-10-08,Rocco,Rocco,walk,25,no
+2026-10-08,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-10-08,Molly,Molly,walk,20,no
+2026-10-08,Alfie,Alfie,walk,25,no
+2026-10-08,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-08,Shyla,Shyla,walk,20,no
+2026-10-08,Darla,Darla,walk,25,no
+2026-10-08,Alfie,Alfie,walk,25,no
+2026-10-08,Drogo/Mia,Drogo; Mia,walk,55,no
+2026-10-08,Molly,Molly,walk,20,no
+2026-10-08,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-10-09,Molly,Molly,walk,20,no
+2026-10-09,Shyla,Shyla,walk,20,no
+2026-10-09,Molly,Molly,walk,20,no
+2026-10-09,Drogo,Drogo,walk,45,no
+2026-10-09,Molly,Molly,walk,20,no
+2026-10-09,Cali,Cali,walk,20,no
+2026-10-10,Molly,Molly,walk,20,no
+2026-10-10,Molly,Molly,walk,20,no
+2026-10-10,Drogo,Drogo,walk,45,no
+2026-10-10,Molly,Molly,walk,20,no
+2026-10-10,Gus and crew,,pet_sitting,105,no
+2026-10-11,Molly,Molly,walk,20,no
+2026-10-11,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-11,Molly,Molly,walk,20,no
+2026-10-11,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-11,Molly,Molly,walk,20,no
+2026-10-11,Gus and crew,,pet_sitting,105,no
+2026-10-12,Molly,Molly,walk,20,no
+2026-10-12,Molly,Molly,walk,20,no
+2026-10-12,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-12,Molly,Molly,walk,20,no
+2026-10-12,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-10-13,Molly,Molly,walk,20,no
+2026-10-13,Rocco,Rocco,walk,25,no
+2026-10-13,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-13,Shyla,Shyla,walk,20,no
+2026-10-13,Molly,Molly,walk,20,no
+2026-10-13,Molly,Molly,walk,20,no
+2026-10-13,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-10-14,Molly,Molly,walk,20,no
+2026-10-14,Neville's Crew,,walk,50,no
+2026-10-14,Scotti,Scotti,walk,20,no
+2026-10-14,Alfie,Alfie,walk,25,no
+2026-10-14,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-14,Raquel's Crew,,walk,45,no
+2026-10-14,Neville's Crew,,pet_sitting,70,no
+2026-10-14,Alfie,Alfie,walk,25,no
+2026-10-14,Molly,Molly,walk,20,no
+2026-10-14,Rufus/Oliver,Rufus; Oliver,walk,28,no
+2026-10-14,Drogo,Drogo,walk,25,no
+2026-10-14,Molly,Molly,walk,20,no
+2026-10-14,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-15,Molly,Molly,walk,20,no
+2026-10-15,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-10-15,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-15,Shyla,Shyla,walk,20,no
+2026-10-15,Darla,Darla,walk,25,no
+2026-10-15,Molly,Molly,walk,20,no
+2026-10-15,Dakota,Dakota,walk,25,no
+2026-10-15,Drogo/Mia,Drogo; Mia,walk,55,no
+2026-10-15,Molly,Molly,walk,20,no
+2026-10-16,Molly,Molly,walk,20,no
+2026-10-16,Alfie,Alfie,walk,25,no
+2026-10-16,Rufus/Oliver,Rufus; Oliver,walk,48,no
+2026-10-16,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-16,Molly,Molly,walk,20,no
+2026-10-16,Darla,Darla,walk,25,no
+2026-10-16,Alfie,Alfie,walk,25,no
+2026-10-16,Drogo/Mia,Drogo; Mia,walk,55,no
+2026-10-16,Molly,Molly,walk,20,no
+2026-10-17,Molly,Molly,walk,20,no
+2026-10-17,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-17,Molly,Molly,walk,20,no
+2026-10-17,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-17,Molly,Molly,walk,20,no
+2026-10-17,Cali,Cali,walk,20,no
+2026-10-17,Millie/Karma,Millie; Karma,walk,35,no
+2026-10-18,Molly,Molly,walk,20,no
+2026-10-18,Molly,Molly,walk,20,no
+2026-10-18,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-18,Molly,Molly,walk,20,no
+2026-10-19,Molly,Molly,walk,20,no
+2026-10-19,Scotti,Scotti,walk,20,no
+2026-10-19,Raquel's Crew,,walk,45,no
+2026-10-19,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-19,Molly,Molly,walk,20,no
+2026-10-19,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-19,Molly,Molly,walk,20,no
+2026-10-19,Millie/Karma,Millie; Karma,walk,35,no
+2026-10-20,Molly,Molly,walk,20,no
+2026-10-20,Rocco,Rocco,walk,25,no
+2026-10-20,Alfie,Alfie,walk,25,no
+2026-10-20,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-20,Molly,Molly,walk,20,no
+2026-10-20,Alfie,Alfie,walk,25,no
+2026-10-20,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-20,Molly,Molly,walk,20,no
+2026-10-21,Molly,Molly,walk,20,no
+2026-10-21,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-21,Raquel's Crew,,walk,45,no
+2026-10-21,Shyla,Shyla,walk,20,no
+2026-10-21,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-10-21,Molly,Molly,walk,20,no
+2026-10-21,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-21,Molly,Molly,walk,20,no
+2026-10-22,Molly,Molly,walk,20,no
+2026-10-22,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-10-22,Rocco,Rocco,walk,25,no
+2026-10-22,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-22,Shyla,Shyla,walk,20,no
+2026-10-22,Molly,Molly,walk,20,no
+2026-10-22,Molly,Molly,walk,20,no
+2026-10-22,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-23,Molly,Molly,walk,20,no
+2026-10-23,Raquel's Crew,,walk,45,no
+2026-10-23,Alfie,Alfie,walk,50,no
+2026-10-23,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-23,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-10-23,Molly,Molly,walk,20,no
+2026-10-23,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-23,Molly,Molly,walk,20,no
+2026-10-24,Molly,Molly,walk,20,no
+2026-10-24,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-24,Frank,Frank,walk,25,no
+2026-10-24,Molly,Molly,walk,20,no
+2026-10-24,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-24,Molly,Molly,walk,20,no
+2026-10-25,Molly,Molly,walk,20,no
+2026-10-25,Molly,Molly,walk,20,no
+2026-10-25,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-25,Molly,Molly,walk,20,no
+2026-10-26,Molly,Molly,walk,20,no
+2026-10-26,Junior,Junior,walk,25,no
+2026-10-26,Raquel's Crew,,walk,45,no
+2026-10-26,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-26,Molly,Molly,walk,20,no
+2026-10-26,Shyla,Shyla,walk,20,no
+2026-10-26,Drogo,Drogo,walk,25,no
+2026-10-26,Molly,Molly,walk,20,no
+2026-10-26,Junior,Junior,walk,25,no
+2026-10-27,Molly,Molly,walk,20,no
+2026-10-27,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-27,Junior,Junior,walk,25,no
+2026-10-27,Rocco,Rocco,walk,25,no
+2026-10-27,Alfie,Alfie,walk,25,no
+2026-10-27,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-27,Shyla,Shyla,walk,20,no
+2026-10-27,Molly,Molly,walk,20,no
+2026-10-27,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-27,Molly,Molly,walk,20,no
+2026-10-27,Junior,Junior,walk,25,no
+2026-10-28,Molly,Molly,walk,20,no
+2026-10-28,Junior,Junior,walk,25,no
+2026-10-28,Scotti,Scotti,walk,25,no
+2026-10-28,Alfie,Alfie,walk,25,no
+2026-10-28,Raquel's Crew,,walk,45,no
+2026-10-28,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-28,Darla,Darla,walk,25,no
+2026-10-28,Molly,Molly,walk,20,no
+2026-10-28,Alfie,Alfie,walk,25,no
+2026-10-28,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-28,Molly,Molly,walk,20,no
+2026-10-28,Junior,Junior,walk,25,no
+2026-10-29,Molly,Molly,walk,20,no
+2026-10-29,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-29,Junior,Junior,walk,25,no
+2026-10-29,Rocco,Rocco,walk,25,no
+2026-10-29,Alfie,Alfie,walk,50,no
+2026-10-29,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-10-29,Molly,Molly,walk,20,no
+2026-10-29,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-10-29,Wini/Willow,Wini; Willow,walk,35,no
+2026-10-29,Alfie,Alfie,walk,25,no
+2026-10-29,Molly,Molly,walk,20,no
+2026-10-29,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-29,Junior,Junior,walk,25,no
+2026-10-30,Molly,Molly,walk,20,no
+2026-10-30,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-30,Junior,Junior,walk,25,no
+2026-10-30,Raquel's Crew,,walk,45,no
+2026-10-30,Darla,Darla,walk,25,no
+2026-10-30,Millie/Karma,Millie; Karma,walk,35,no
+2026-10-30,Molly,Molly,walk,20,no
+2026-10-30,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-30,Molly,Molly,walk,20,no
+2026-10-30,Junior,Junior,walk,25,no
+2026-10-30,Millie/Karma,Millie; Karma,walk,35,no
+2026-10-31,Molly,Molly,walk,20,no
+2026-10-31,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-31,Molly,Molly,walk,20,no
+2026-10-31,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-10-31,Molly,Molly,walk,20,no
+2026-10-31,Millie/Karma,Millie; Karma,pet_sitting,110,no
+2026-11-01,Molly,Molly,walk,20,no
+2026-11-01,Molly,Molly,walk,20,no
+2026-11-01,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-01,Molly,Molly,walk,20,no
+2026-11-01,Sadie,Sadie,walk,25,no
+2026-11-01,Millie/Karma,Millie; Karma,pet_sitting,70,no
+2026-11-02,Darla,Darla,walk,25,no
+2026-11-02,Molly,Molly,walk,20,no
+2026-11-02,Scotti,Scotti,walk,20,no
+2026-11-02,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-11-02,Raquel's Crew,,walk,45,no
+2026-11-02,Molly,Molly,walk,20,no
+2026-11-02,Darla,Darla,walk,25,no
+2026-11-02,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-02,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-02,Molly,Molly,walk,20,no
+2026-11-02,Millie/Karma,Millie; Karma,walk,35,no
+2026-11-03,Darla,Darla,walk,25,no
+2026-11-03,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-03,Molly,Molly,walk,20,no
+2026-11-03,Rocco,Rocco,walk,25,no
+2026-11-03,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-11-03,Molly,Molly,walk,20,no
+2026-11-03,Shyla,Shyla,walk,20,no
+2026-11-03,Darla,Darla,walk,25,no
+2026-11-03,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-03,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-03,Molly,Molly,walk,20,no
+2026-11-04,Darla,Darla,walk,25,no
+2026-11-04,Molly,Molly,walk,20,no
+2026-11-04,Raquel's Crew,,walk,45,no
+2026-11-04,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-11-04,Darla,Darla,walk,25,no
+2026-11-04,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-04,Molly,Molly,walk,20,no
+2026-11-04,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-04,Molly,Molly,walk,20,no
+2026-11-05,Darla,Darla,walk,25,no
+2026-11-05,Molly,Molly,walk,20,no
+2026-11-05,Rocco,Rocco,walk,25,no
+2026-11-05,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-11-05,Molly,Molly,walk,20,no
+2026-11-05,Alfie,Alfie,walk,25,no
+2026-11-05,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-05,Shyla,Shyla,walk,20,no
+2026-11-05,Alfie,Alfie,walk,25,no
+2026-11-05,Molly,Molly,walk,20,no
+2026-11-05,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-06,Molly,Molly,walk,20,no
+2026-11-06,Raquel's Crew,,walk,45,no
+2026-11-06,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-06,Millie/Karma,Millie; Karma,walk,35,no
+2026-11-06,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-11-06,Molly,Molly,walk,20,no
+2026-11-06,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-06,Molly,Molly,walk,20,no
+2026-11-06,Millie/Karma,Millie; Karma,walk,35,no
+2026-11-06,Bo's Pups,,pet_sitting,150,no
+2026-11-07,Molly,Molly,walk,20,no
+2026-11-07,Millie/Karma,Millie; Karma,walk,35,no
+2026-11-07,Gunner,Gunner,walk,20,no
+2026-11-07,Duke/Boyan,Duke; Boyan,walk,40,no
+2026-11-07,Molly,Molly,walk,20,no
+2026-11-07,Millie/Karma,Millie; Karma,walk,35,no
+2026-11-07,Gunner,Gunner,walk,20,no
+2026-11-07,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-07,Molly,Molly,walk,20,no
+2026-11-07,Bo's Pups,,pet_sitting,150,no
+2026-11-08,Molly,Molly,walk,20,no
+2026-11-08,Molly,Molly,walk,20,no
+2026-11-08,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-08,Molly,Molly,walk,20,no
+2026-11-08,Bo's Pups,,pet_sitting,100,no
+2026-11-09,Molly,Molly,walk,20,no
+2026-11-09,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-09,Raquel's Crew,,walk,45,no
+2026-11-09,Cali,Cali,walk,20,no
+2026-11-09,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-09,Molly,Molly,walk,20,no
+2026-11-09,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-09,Molly,Molly,walk,20,no
+2026-11-10,Molly,Molly,walk,20,no
+2026-11-10,Rocco,Rocco,walk,25,no
+2026-11-10,Alfie,Alfie,walk,50,no
+2026-11-10,Cali,Cali,walk,20,no
+2026-11-10,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-10,Molly,Molly,walk,20,no
+2026-11-11,Molly,Molly,walk,20,no
+2026-11-11,Scotti,Scotti,walk,20,no
+2026-11-11,Molly,Molly,walk,20,no
+2026-11-11,Molly,Molly,walk,20,no
+2026-11-12,Molly,Molly,walk,20,no
+2026-11-12,Rocco,Rocco,walk,25,no
+2026-11-12,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-11-12,Molly,Molly,walk,20,no
+2026-11-12,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-12,Molly,Molly,walk,20,no
+2026-11-13,Molly,Molly,walk,20,no
+2026-11-13,Darla,Darla,walk,25,no
+2026-11-13,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-13,Shyla,Shyla,walk,20,no
+2026-11-13,Molly,Molly,walk,20,no
+2026-11-13,Darla,Darla,walk,25,no
+2026-11-13,Molly,Molly,walk,20,no
+2026-11-14,Molly,Molly,walk,20,no
+2026-11-14,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-14,Molly,Molly,walk,20,no
+2026-11-14,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-14,Molly,Molly,walk,20,no
+2026-11-15,Molly,Molly,walk,20,no
+2026-11-15,Molly,Molly,walk,20,no
+2026-11-15,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-15,Molly,Molly,walk,20,no
+2026-11-16,Molly,Molly,walk,20,no
+2026-11-16,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-16,Raquel's Crew,,walk,45,no
+2026-11-16,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-16,Molly,Molly,walk,20,no
+2026-11-16,Molly,Molly,walk,20,no
+2026-11-17,Molly,Molly,walk,20,no
+2026-11-17,Drogo,Drogo,walk,25,no
+2026-11-17,Rocco,Rocco,walk,25,no
+2026-11-17,Alfie,Alfie,walk,25,no
+2026-11-17,Wini,Wini,walk,25,no
+2026-11-17,Molly,Molly,walk,20,no
+2026-11-17,Alfie,Alfie,walk,25,no
+2026-11-17,Molly,Molly,walk,20,no
+2026-11-18,Molly,Molly,walk,20,no
+2026-11-18,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-18,Raquel's Crew,,walk,45,no
+2026-11-18,Scotti,Scotti,walk,25,no
+2026-11-18,Willow,Willow,walk,20,no
+2026-11-18,Wini,Wini,walk,25,no
+2026-11-18,Molly,Molly,walk,20,no
+2026-11-18,Annie,Annie,walk,55,no
+2026-11-18,Molly,Molly,walk,20,no
+2026-11-18,Macy,Macy,pet_sitting,85,no
+2026-11-19,Molly,Molly,walk,20,no
+2026-11-19,Annie,Annie,walk,55,no
+2026-11-19,Rocco,Rocco,walk,25,no
+2026-11-19,Alfie,Alfie,walk,25,no
+2026-11-19,Butter/Noodle,Butter; Noodle,walk,35,no
+2026-11-19,Darla,Darla,walk,25,no
+2026-11-19,Molly,Molly,walk,20,no
+2026-11-19,Alfie,Alfie,walk,25,no
+2026-11-19,Macy,Macy,pet_sitting,85,no
+2026-11-20,Molly,Molly,walk,20,no
+2026-11-20,Annie,Annie,walk,55,no
+2026-11-20,Zoey,Zoey,walk,25,no
+2026-11-20,Raquel's Crew,,walk,45,no
+2026-11-20,Sadie,Sadie,walk,30,no
+2026-11-20,Molly,Molly,walk,20,no
+2026-11-20,Drogo,Drogo,walk,25,no
+2026-11-20,Molly,Molly,walk,20,no
+2026-11-20,Macy,Macy,pet_sitting,85,no
+2026-11-21,Molly,Molly,walk,20,no
+2026-11-21,Drogo,Drogo,walk,25,no
+2026-11-21,Molly,Molly,walk,20,no
+2026-11-21,Molly,Molly,walk,20,no
+2026-11-21,Macy,Macy,pet_sitting,85,no
+2026-11-21,Axel/Truman,Axel; Truman,pet_sitting,108,no
+2026-11-22,Molly,Molly,walk,20,no
+2026-11-22,Molly,Molly,walk,20,no
+2026-11-22,Molly,Molly,walk,20,no
+2026-11-22,Macy,Macy,pet_sitting,85,no
+2026-11-22,Abby,Abby,walk,25,no
+2026-11-23,Molly,Molly,walk,20,no
+2026-11-23,Raquel's Crew,,walk,45,no
+2026-11-23,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-23,Molly,Molly,walk,20,no
+2026-11-23,Molly,Molly,walk,20,no
+2026-11-23,Macy,Macy,pet_sitting,85,no
+2026-11-23,Abby,Abby,walk,25,no
+2026-11-24,Molly,Molly,walk,20,no
+2026-11-24,Rocco,Rocco,walk,25,no
+2026-11-24,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-24,Shyla,Shyla,walk,20,no
+2026-11-24,Molly,Molly,walk,20,no
+2026-11-24,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-24,Molly,Molly,walk,20,no
+2026-11-24,Macy,Macy,pet_sitting,110,no
+2026-11-24,Abby,Abby,walk,25,no
+2026-11-25,Molly,Molly,walk,20,no
+2026-11-25,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-25,Molly,Molly,walk,20,no
+2026-11-25,Molly,Molly,walk,20,no
+2026-11-25,Macy,Macy,pet_sitting,110,no
+2026-11-25,Abby,Abby,walk,25,no
+2026-11-25,Neville's Crew,,pet_sitting,140,no
+2026-11-25,Nico/Evee/Rohkee,Nico; Evee; Rohkee,pet_sitting,165,no
+2026-11-26,Molly,Molly,walk,20,no
+2026-11-26,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-26,Aqua,Aqua,walk,45,no
+2026-11-26,Molly,Molly,walk,20,no
+2026-11-26,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-26,Molly,Molly,walk,20,no
+2026-11-26,Macy,Macy,pet_sitting,110,no
+2026-11-26,Abby,Abby,walk,25,no
+2026-11-26,Neville's Crew,,pet_sitting,140,no
+2026-11-26,Nico/Evee/Rohkee,Nico; Evee; Rohkee,pet_sitting,165,no
+2026-11-27,Molly,Molly,walk,20,no
+2026-11-27,Molly,Molly,walk,20,no
+2026-11-27,Milo/Marley,Milo; Marley,walk,44,no
+2026-11-27,Molly,Molly,walk,20,no
+2026-11-27,Macy,Macy,pet_sitting,110,no
+2026-11-27,Abby,Abby,walk,25,no
+2026-11-27,Neville's Crew,,pet_sitting,140,no
+2026-11-27,Nico/Evee/Rohkee,Nico; Evee; Rohkee,pet_sitting,165,no
+2026-11-28,Molly,Molly,walk,20,no
+2026-11-28,Milo/Marley,Milo; Marley,walk,44,no
+2026-11-28,Molly,Molly,walk,20,no
+2026-11-28,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-11-28,Milo/Marley,Milo; Marley,walk,44,no
+2026-11-28,Molly,Molly,walk,20,no
+2026-11-28,Macy,Macy,pet_sitting,260,yes
+2026-11-28,Abby,Abby,walk,25,no
+2026-11-28,Neville's Crew,,pet_sitting,140,no
+2026-11-29,Molly,Molly,walk,20,no
+2026-11-29,Milo/Marley,Milo; Marley,walk,44,no
+2026-11-29,Molly,Molly,walk,20,no
+2026-11-29,Milo/Marley,Milo; Marley,walk,44,no
+2026-11-29,Molly,Molly,walk,20,no
+2026-11-29,Abby,Abby,walk,25,no
+2026-11-29,Neville's Crew,,walk,55,no
+2026-11-30,Molly,Molly,walk,20,no
+2026-11-30,Milo/Marley,Milo; Marley,walk,64,no
+2026-11-30,Scotti,Scotti,walk,20,no
+2026-11-30,Wini/Willow,Wini; Willow,walk,35,no
+2026-11-30,Shyla,Shyla,walk,20,no
+2026-11-30,Molly,Molly,walk,20,no
+2026-11-30,Molly,Molly,walk,20,no
+2026-12-01,Molly,Molly,walk,120,no
+2026-12-01,Alfie,Alfie,walk,25,no
+2026-12-01,Rocco,Rocco,walk,25,no
+2026-12-01,Wini/Willow,Wini; Willow,walk,35,no
+2026-12-01,Molly,Molly,walk,20,no
+2026-12-01,Alfie,Alfie,walk,25,no
+2026-12-01,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-12-01,Molly,Molly,walk,20,no
+2026-12-01,Neville's Crew,,pet_sitting,150,no
+2026-12-02,Neville's Crew,,walk,55,no
+2026-12-02,Molly,Molly,walk,20,no
+2026-12-02,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-12-02,Alfie,Alfie,walk,25,no
+2026-12-02,Wini/Willow,Wini; Willow,walk,35,no
+2026-12-02,Molly,Molly,walk,20,no
+2026-12-02,Alfie,Alfie,walk,25,no
+2026-12-02,Molly,Molly,walk,20,no
+2026-12-03,Molly,Molly,walk,20,no
+2026-12-03,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-12-03,Zoey,Zoey,walk,25,no
+2026-12-03,Rocco,Rocco,walk,25,no
+2026-12-03,Wini/Willow,Wini; Willow,walk,35,no
+2026-12-03,Molly,Molly,walk,20,no
+2026-12-03,Molly,Molly,walk,20,no
+2026-12-04,Molly,Molly,walk,20,no
+2026-12-04,Zoey,Zoey,walk,25,no
+2026-12-04,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-12-04,Alfie,Alfie,walk,50,no
+2026-12-04,Wini/Willow,Wini; Willow,walk,35,no
+2026-12-04,Molly,Molly,walk,20,no
+2026-12-04,Drogo/Mia,Drogo; Mia,walk,35,no
+2026-12-04,Rocco,Rocco,walk,25,no
+2026-12-04,Molly,Molly,walk,20,no

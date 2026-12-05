@@ -67,9 +67,10 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
   return (
     <section className="earnings-panel" aria-label="Handler earnings">
       <p className="directory-lead">
-        Simple earnings for handler-set booking rates. Default view is this
-        week’s gross and net. Other periods, overhead, and $/hr live under
-        More. Rates stay custom — {RATE_PLACEHOLDER} until set.
+        Simple earnings for handler-set booking rates plus income foundation
+        history. Default view is this week’s gross and net. Other periods,
+        overhead, and $/hr live under More. Rates stay custom —{' '}
+        {RATE_PLACEHOLDER} until set.
       </p>
 
       <p className="earnings-range-label">{totals.range.label}</p>
@@ -101,8 +102,8 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
       <div className="earnings-section">
         <h3>Bookings with set rates</h3>
         <p className="earnings-section-lead">
-          Only overrides you save count here. Unset bookings stay{' '}
-          {RATE_PLACEHOLDER} and are excluded from gross.
+          Handler overrides and income CSV rows with set amounts count here.
+          Unset bookings stay {RATE_PLACEHOLDER} and are excluded from gross.
         </p>
         {totals.chargedVisits.length === 0 ? (
           <p className="empty">
