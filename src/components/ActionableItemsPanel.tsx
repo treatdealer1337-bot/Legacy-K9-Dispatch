@@ -6,6 +6,7 @@ interface ActionableItemsPanelProps {
   usingPlaceholders: boolean
   pendingCount: number
   onOpenItem: (item: ActionableItem) => void
+  onApprove: (visitId: string) => void
 }
 
 export function ActionableItemsPanel({
@@ -13,6 +14,7 @@ export function ActionableItemsPanel({
   usingPlaceholders,
   pendingCount,
   onOpenItem,
+  onApprove,
 }: ActionableItemsPanelProps) {
   return (
     <section className="actionable-panel" aria-label="Actionable items">
@@ -47,7 +49,10 @@ export function ActionableItemsPanel({
 
       <ul className="actionable-list">
         {items.map((item) => (
-          <li key={item.id}>
+          <li
+            key={item.id}
+            className={`actionable-row${item.placeholder ? ' is-placeholder' : ''}`}
+          >
             <button
               type="button"
               className={`actionable-card${item.placeholder ? ' is-placeholder' : ''}`}
@@ -75,6 +80,15 @@ export function ActionableItemsPanel({
                 <p className="actionable-source">{item.sourceNote}</p>
               ) : null}
             </button>
+            {!item.placeholder && item.visitId ? (
+              <button
+                type="button"
+                className="mini-btn confirm-emphasis actionable-approve"
+                onClick={() => onApprove(item.visitId!)}
+              >
+                Approve
+              </button>
+            ) : null}
           </li>
         ))}
       </ul>

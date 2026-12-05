@@ -1,5 +1,9 @@
 import { directory as seedDirectory } from '../data/directory'
-import { seedVisits } from '../data/seed'
+import {
+  isK9TestSeedVisitId,
+  mergeK9TestSeedVisits,
+  seedVisits,
+} from '../data/seed'
 import type { ChangeLogEntry, ChangeSource, Household, Visit } from '../types'
 import { createId } from '../utils'
 import { supabase } from './supabase'
@@ -68,6 +72,7 @@ export async function loadBoard(): Promise<{
     seeded = true
   }
   if (visitRows.length === 0) {
+    // Remote seed is production-safe schedule only (no badge-demo rows).
     await seedVisitsRemote()
     visitRows = seedVisits.map((v) => ({
       id: v.id,
@@ -96,7 +101,8 @@ export async function loadBoard(): Promise<{
 
   return {
     directory: households.map((r) => r.payload),
-    visits: visitRows.map((r) => r.payload),
+    // Client-only merge of gated badge-demo rows; production builds are a no-op.
+    visits: mergeK9TestSeedVisits(visitRows.map((r) => r.payload)),
     changeLog: logRows.map((r) => r.payload ?? rowToLog(r)),
     seeded,
   }
@@ -158,6 +164,8 @@ async function seedChangeLog(logs: ChangeLogEntry[]) {
 }
 
 export async function upsertVisit(visit: Visit) {
+  // Badge-demo rows stay client-only so Approve never lands them in live DB.
+  if (isK9TestSeedVisitId(visit.id)) return
   const { error } = await supabase.from('visits').upsert({
     id: visit.id,
     week_number: visit.weekNumber,
@@ -178,6 +186,7 @@ export async function upsertHousehold(household: Household) {
 }
 
 export async function insertChangeLog(entry: ChangeLogEntry) {
+  if (entry.visitId && isK9TestSeedVisitId(entry.visitId)) return
   const { error } = await supabase.from('change_log').insert({
     id: entry.id,
     at: entry.at,
