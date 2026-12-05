@@ -29,6 +29,7 @@ export type AppView =
   | 'history'
   | 'actionable'
   | 'library'
+  | 'earnings'
 
 /* @future Training sessions / reminders / progress models live under `src/future/`.
  * Unused on purpose — do not mount gamified training UX yet. */
@@ -98,10 +99,12 @@ export interface Household {
   /** Established custom duration in minutes — never replaced by a default */
   customDurationMin?: number
   /**
-   * Opaque per-client rate for future earnings export (LH-13/LH-14).
-   * Custom — never show as standard pricing in dispatch UI.
+   * Custom per-client rate (handler-entered). UI shows `Custom · TBD` until
+   * `typicalPriceStatus === 'set'`. Weekly tax export (LH-13) waits on Chase.
    */
   typicalPrice?: number
+  /** `tbd` (default) until a handler saves an override. */
+  typicalPriceStatus?: 'tbd' | 'set'
   defaultService: ServiceType
   /** Partners who must NOT be assigned */
   handlerRestrictions: Partner[]
@@ -159,10 +162,23 @@ export interface Visit {
   /** Estimated time on site (minutes) — separate from price */
   durationMin: number
   /**
-   * Opaque stored rate (custom per client). Do not render in dispatch UI;
-   * weekly earnings/tax export is LH-13/LH-14 once Chase supplies all rates.
+   * Inbound drive minutes when tracked (e.g. after Generate routes).
+   * Included in earnings $/hr when present.
+   */
+  driveTimeMin?: number
+  /**
+   * Handler-entered charge for this booking. Meaningful when
+   * `priceStatus === 'set'` (0 = complimentary). UI shows `Custom · TBD`
+   * until set. Only set amounts drive earnings totals.
    */
   price: number
+  /** `tbd` (default) until a handler saves a booking override. */
+  priceStatus?: 'tbd' | 'set'
+  /**
+   * Catalog / booking service id — same strings as portal pricing
+   * (`short_visit`, `walk`, `pet_sit`, …). Usually matches `serviceType`.
+   */
+  serviceId?: string
   serviceType: ServiceType
   status: VisitStatus
   /** Empty = open; one or both partners can claim the same visit (meet-and-greets, multi-dog crews) */

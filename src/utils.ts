@@ -28,12 +28,13 @@ export const TIME_WINDOWS: { id: TimeWindow; label: string }[] = [
   { id: 'late', label: 'Late night' },
 ]
 
+/** Labels aligned with portal catalog IDs (LH-32 / pricing-earnings-service-ids). */
 export const SERVICE_TYPES: { id: ServiceType; label: string }[] = [
-  { id: 'walk', label: 'Scheduled walk (30)' },
   { id: 'short_visit', label: 'Drop-in visit (30)' },
-  { id: 'extended', label: 'Extended (60)' },
-  { id: 'pet_sit', label: 'Pet sit' },
-  { id: 'house_sit', label: 'Overnight house sit' },
+  { id: 'walk', label: 'Scheduled walk (30)' },
+  { id: 'extended', label: 'Extended walk (60)' },
+  { id: 'pet_sit', label: 'Pet sitting' },
+  { id: 'house_sit', label: 'Overnight house sitting' },
   { id: 'meet_and_greet', label: 'Meet & greet' },
   { id: 'crew', label: 'Crew / multi-dog' },
 ]
@@ -122,8 +123,13 @@ export function formatDuration(min: number): string {
   return m ? `${h}h ${m}m` : `${h}h`
 }
 
+/**
+ * Legacy helper — prefer `formatBookingPrice` / `RATE_PLACEHOLDER`.
+ * Unset / non-finite → Custom · TBD.
+ */
 export function formatPrice(price: number): string {
-  if (price <= 0) return '—'
+  if (!Number.isFinite(price)) return 'Custom · TBD'
+  if (price === 0) return '$0 · complimentary'
   return `$${price}`
 }
 

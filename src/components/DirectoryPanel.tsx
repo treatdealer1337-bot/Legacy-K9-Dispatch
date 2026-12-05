@@ -1,8 +1,10 @@
 import type { Household } from '../types'
 import { CLASS_LABELS, isAddressLocked, petNames } from '../utils'
+import { PriceOverrideControl } from './PriceOverrideControl'
 
 interface DirectoryPanelProps {
   households: Household[]
+  onClientRateChange?: (householdId: string, price: number) => void
 }
 
 function formatAddress(hh: Household): string {
@@ -13,15 +15,19 @@ function formatAddress(hh: Household): string {
   return parts.length ? parts.join(', ') : 'Address not set'
 }
 
-export function DirectoryPanel({ households }: DirectoryPanelProps) {
+export function DirectoryPanel({
+  households,
+  onClientRateChange,
+}: DirectoryPanelProps) {
   const sorted = [...households].sort((a, b) => a.name.localeCompare(b.name))
 
   return (
     <section className="directory" aria-label="Client directory">
       <p className="directory-lead">
         Long-term client directory (not the weekly schedule). Owner, structured
-        address for future directions, and notes. {sorted.length} households on
-        file from Week 47 + archive names.
+        address for future directions, notes, and custom visit rates (handler
+        override — no standard rate card). {sorted.length} households on file
+        from Week 47 + archive names.
       </p>
       <ul className="directory-list">
         {sorted.map((hh) => (
@@ -57,6 +63,16 @@ export function DirectoryPanel({ households }: DirectoryPanelProps) {
               <span className="dir-label">Notes</span>{' '}
               {hh.notes?.trim() || hh.careInstructions?.trim() || '—'}
             </p>
+            {onClientRateChange ? (
+              <div className="dir-price">
+                <PriceOverrideControl
+                  label="Typical rate"
+                  amount={hh.typicalPrice}
+                  status={hh.typicalPriceStatus ?? 'tbd'}
+                  onSave={(price) => onClientRateChange(hh.id, price)}
+                />
+              </div>
+            ) : null}
             {hh.recurringSlots?.length ? (
               <p className="dir-meta">
                 Recurring slots: {hh.recurringSlots.join(', ')}

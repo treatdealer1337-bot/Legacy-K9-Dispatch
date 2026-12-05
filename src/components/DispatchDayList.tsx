@@ -19,6 +19,8 @@ interface DispatchDayListProps {
   onCancel: (id: string) => void
   onUncancel: (id: string) => void
   onDelete: (id: string) => void
+  onPriceChange: (id: string, price: number) => void
+  onClientRateChange: (householdId: string, price: number) => void
   onManualReschedule: (result: ManualRescheduleResult) => void
   checkFlags: (visit: Visit) => LogisticsFlag[]
   rescheduleFlash?: string | null
@@ -36,6 +38,8 @@ export function DispatchDayList({
   onCancel,
   onUncancel,
   onDelete,
+  onPriceChange,
+  onClientRateChange,
   onManualReschedule,
   checkFlags,
   rescheduleFlash,
@@ -127,6 +131,8 @@ export function DispatchDayList({
                   onCancel={onCancel}
                   onUncancel={onUncancel}
                   onDelete={onDelete}
+                  onPriceChange={onPriceChange}
+                  onClientRateChange={onClientRateChange}
                 />
               </div>
             )
