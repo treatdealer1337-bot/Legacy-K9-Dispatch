@@ -2762,6 +2762,24 @@ body.is-press-hold-dragging * {
   font-weight: 600 !important;
 }
 
+.earnings-more {
+  display: grid;
+  gap: 12px;
+}
+
+.earnings-more-toggle {
+  justify-self: start;
+}
+
+.earnings-more-body {
+  display: grid;
+  gap: 16px;
+}
+
+.earnings-headline-advanced {
+  grid-template-columns: 1fr 1fr;
+}
+
 .earnings-period-tabs {
   display: flex;
   flex-wrap: wrap;

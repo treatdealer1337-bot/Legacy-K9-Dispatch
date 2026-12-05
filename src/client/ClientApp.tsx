@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { AuthScreen } from './AuthScreen'
+import { ClientPhotoLibrary } from './ClientPhotoLibrary'
 import { HomeScreen } from './HomeScreen'
 import { LibraryScreen } from './LibraryScreen'
 import { OnboardScreen } from './OnboardScreen'
@@ -16,7 +17,8 @@ type Gate =
   | 'onboard'
   | 'waiver'
   | 'home'
-  | 'library'
+  | 'care-photos'
+  | 'resources'
   | 'walk-intake'
   | 'sit-intake'
   | 'error'
@@ -44,6 +46,12 @@ export function ClientApp() {
     const next = await fetchPortalHome()
     routeFromHome(next)
   }, [routeFromHome])
+
+  /** Refresh home data without forcing gate back to home (e.g. while on care photos). */
+  const refreshHomeQuiet = useCallback(async () => {
+    const next = await fetchPortalHome()
+    setHome(next)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -206,13 +214,22 @@ export function ClientApp() {
           onSignOut={() => void signOut()}
           onNeedWaiver={() => setGate('waiver')}
           onEditProfile={() => setGate('onboard')}
-          onOpenLibrary={() => setGate('library')}
+          onOpenCarePhotos={() => setGate('care-photos')}
+          onOpenResources={() => setGate('resources')}
           onWalkIntake={() => setGate('walk-intake')}
           onSittingIntake={() => setGate('sit-intake')}
         />
       ) : null}
 
-      {gate === 'library' ? (
+      {gate === 'care-photos' && home ? (
+        <ClientPhotoLibrary
+          pets={home.pets}
+          onBack={() => setGate('home')}
+          onPetsChanged={refreshHomeQuiet}
+        />
+      ) : null}
+
+      {gate === 'resources' ? (
         <LibraryScreen onBack={() => setGate('home')} />
       ) : null}
 

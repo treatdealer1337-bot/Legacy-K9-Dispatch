@@ -10,15 +10,16 @@ interface LibraryScreenProps {
   onBack: () => void
 }
 
+/** Training / brand resource list — not care photos. Reachable from Home → More. */
 export function LibraryScreen({ onBack }: LibraryScreenProps) {
   return (
-    <section className="portal-screen" aria-label="Resource Library">
+    <section className="portal-screen" aria-label="Training resources">
       <header className="portal-hero compact">
         <p className="brand-mark">Legacy K9 Handling</p>
-        <h1>Library</h1>
+        <h1>Training resources</h1>
         <p>
           Balanced K9 training books, trainer websites, and placeholders for
-          articles and resources Chase will expand later.
+          articles Chase will expand later. This is not your care photo album.
         </p>
       </header>
 
