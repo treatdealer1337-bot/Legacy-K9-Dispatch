@@ -589,11 +589,7 @@ export default function App() {
     )
     for (const u of updates) saveVisit(u)
     const source =
-      provider === 'google'
-        ? 'Google Maps'
-        : provider === 'osrm'
-          ? 'road network'
-          : 'approx roads'
+      provider === 'osrm' ? 'road network (OSM)' : 'approx roads'
     if (allConflicts.length > 0) {
       setRoutesFlash(
         `Locked for ${lockedPartners.join(' + ')} via ${source}. ${formatRouteConflicts(allConflicts, { partialLock: true })}`,

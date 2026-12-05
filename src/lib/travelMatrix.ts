@@ -3,7 +3,7 @@ export interface LatLng {
   lng: number
 }
 
-export type TravelProvider = 'google' | 'osrm' | 'haversine'
+export type TravelProvider = 'osrm' | 'haversine'
 
 export interface TravelMatrix {
   /** Duration seconds; Infinity = unreachable / missing. */
@@ -41,7 +41,7 @@ function emptyMatrix(n: number, provider: TravelProvider): TravelMatrix {
   return { durations, distances, provider }
 }
 
-/** Crow-flies fallback with road fudge (~1.35×) when maps providers fail. */
+/** Crow-flies fallback with road fudge (~1.35×) when OSRM is unreachable. */
 function haversineMatrix(points: LatLng[]): TravelMatrix {
   const R = 3958.8
   const toRad = (d: number) => (d * Math.PI) / 180
@@ -98,41 +98,10 @@ async function fetchOsrmMatrix(points: LatLng[]): Promise<TravelMatrix | null> {
   return matrix
 }
 
-async function fetchGoogleMatrix(
-  points: LatLng[],
-): Promise<TravelMatrix | null> {
-  if (points.length === 0) return emptyMatrix(0, 'google')
-  if (points.length === 1) return emptyMatrix(1, 'google')
-  try {
-    const res = await fetch('/api/travel-matrix', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        points: points.map((p) => ({ lat: p.lat, lng: p.lng })),
-      }),
-    })
-    if (res.status === 503 || res.status === 501) return null
-    if (!res.ok) return null
-    const data = (await res.json()) as {
-      provider?: string
-      durations?: number[][]
-      distances?: number[][]
-    }
-    if (!data.durations || !data.distances) return null
-    return {
-      durations: data.durations,
-      distances: data.distances,
-      provider: 'google',
-    }
-  } catch {
-    return null
-  }
-}
-
 /**
  * NxN driving matrix for `points`.
- * Prefer Google (server key via /api/travel-matrix), then OSRM road network,
- * then haversine×1.35 fallback.
+ * Uses the public OSRM road network; falls back to haversine×1.35 if OSRM fails.
+ * Google Distance Matrix is intentionally not used (OSM-only for now).
  */
 export async function getTravelMatrix(
   points: LatLng[],
@@ -141,12 +110,6 @@ export async function getTravelMatrix(
   const key = cacheKey(points)
   const hit = cache.get(key)
   if (hit) return hit
-
-  const google = await fetchGoogleMatrix(points)
-  if (google) {
-    cache.set(key, google)
-    return google
-  }
 
   const osrm = await fetchOsrmMatrix(points)
   if (osrm) {
