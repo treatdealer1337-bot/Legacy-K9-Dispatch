@@ -25,8 +25,12 @@ import {
   subscribeBoard,
   upsertVisit,
 } from './lib/db'
-import { optimizeHandlerRoute, withRouteOrder } from './lib/routing'
-import type { TravelProvider } from './lib/routing'
+import {
+  formatRouteConflicts,
+  optimizeHandlerRoute,
+  withRouteOrder,
+} from './lib/routing'
+import type { RouteConflict, TravelProvider } from './lib/routing'
 import type {
   AppView,
   ChangeLogEntry,
@@ -355,6 +359,8 @@ export default function App() {
 
     let touched = 0
     let provider: TravelProvider = 'osrm'
+    const allConflicts: RouteConflict[] = []
+    const lockedPartners: Partner[] = []
     try {
       for (const partner of partners) {
         const result = await optimizeHandlerRoute(
@@ -363,6 +369,10 @@ export default function App() {
           partner,
         )
         provider = result.provider
+        if (!result.feasible) {
+          allConflicts.push(...result.conflicts)
+          continue
+        }
         if (result.ordered.length === 0) continue
         const stamped = withRouteOrder(result.ordered, partner)
         for (const next of stamped) {
@@ -373,12 +383,23 @@ export default function App() {
           })
           touched += 1
         }
+        lockedPartners.push(partner)
       }
     } catch (err) {
       setRoutesFlash(
         err instanceof Error
           ? `Could not build routes: ${err.message}`
           : 'Could not build routes from maps.',
+      )
+      setRoutesBusy(false)
+      return
+    }
+
+    if (allConflicts.length > 0 && touched === 0) {
+      setRoutesFlash(formatRouteConflicts(allConflicts))
+      logChange(
+        'dispatch',
+        `Route conflict · ${dayLabel} · ${allConflicts[0]?.detail ?? 'unworkable'}`,
       )
       setRoutesBusy(false)
       return
@@ -404,10 +425,20 @@ export default function App() {
         : provider === 'osrm'
           ? 'road network'
           : 'approx roads'
-    setRoutesFlash(
-      `Routes locked for ${dayLabel}: stop order from ${source} drive times within each time window.`,
-    )
-    logChange('dispatch', `Generated routes · ${dayLabel} · ${source}`)
+    if (allConflicts.length > 0) {
+      setRoutesFlash(
+        `Locked for ${lockedPartners.join(' + ')} via ${source}. ${formatRouteConflicts(allConflicts, { partialLock: true })}`,
+      )
+      logChange(
+        'dispatch',
+        `Generated routes (partial) · ${dayLabel} · ${source}`,
+      )
+    } else {
+      setRoutesFlash(
+        `Routes locked for ${dayLabel}: window-safe stop order from ${source} drive times.`,
+      )
+      logChange('dispatch', `Generated routes · ${dayLabel} · ${source}`)
+    }
     setRoutesBusy(false)
   }
 
