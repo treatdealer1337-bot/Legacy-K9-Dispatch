@@ -1974,3 +1974,167 @@ a.pricing-link {
 .help-trouble-form .actions {
   margin-top: 8px;
 }
+
+/* Sit intake visual date-range calendar */
+.sit-dates-block {
+  margin-bottom: 14px;
+}
+
+.sit-dates-title {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.date-range-cal {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(143, 191, 159, 0.32);
+  background: rgba(16, 28, 20, 0.45);
+}
+
+.date-range-cal-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.date-range-cal-summary p {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.date-range-cal-summary strong {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9ed4ae;
+}
+
+.date-range-cal-summary span {
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.date-range-cal-nav {
+  display: grid;
+  grid-template-columns: 40px 1fr 40px;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-range-cal-nav h3 {
+  margin: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.date-range-cal-nav .btn-ghost.tiny {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.date-range-cal-weekdays,
+.date-range-cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.date-range-cal-weekdays span {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  padding: 4px 0;
+}
+
+.date-range-cal-pad {
+  min-height: 40px;
+}
+
+.date-range-cal-day {
+  appearance: none;
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease,
+    transform 120ms ease;
+}
+
+.date-range-cal-day:hover:not(:disabled) {
+  border-color: rgba(143, 191, 159, 0.45);
+  background: rgba(143, 191, 159, 0.12);
+}
+
+.date-range-cal-day:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.date-range-cal-day.is-in-range {
+  background: rgba(90, 140, 104, 0.28);
+  border-color: rgba(143, 191, 159, 0.2);
+}
+
+.date-range-cal-day.is-endpoint {
+  background: linear-gradient(145deg, #b7e0c2, #5f9a72);
+  border-color: #8fbf9f;
+  color: #102016;
+  box-shadow: 0 0 0 1px rgba(143, 191, 159, 0.35);
+}
+
+.date-range-cal-day.is-disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.date-range-cal-holiday {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(212, 165, 116, 0.4);
+  background: rgba(212, 165, 116, 0.12);
+}
+
+.date-range-cal-holiday strong {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-strong);
+}
+
+.date-range-cal-holiday span {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .date-range-cal-day {
+    transition: none;
+  }
+
+  .date-range-cal-day:active:not(:disabled) {
+    transform: none;
+  }
+}
