@@ -1,17 +1,22 @@
-/** Client-facing rates. */
+/**
+ * Client-facing pricing helpers.
+ *
+ * Visit rates are custom per client — do not expose invented standard dollars.
+ * Handlers set / override amounts later (LH-33 earnings, LH-14 rates).
+ */
 
-export const WALK_BASE = 25
-export const WALK_HOUR = 45
-export const PACK_HIKE = 75
-export const EXTRA_ANIMAL = 10
-export const HOUSE_SIT_NIGHT = 85
-export const HOLIDAY_DAY = 30
-export const HOLIDAY_VISIT = 20
-export const NAIL_TRIM = 20
+import {
+  RATE_PLACEHOLDER,
+  type PortalServiceId,
+} from './services'
 
-/** Flat rate per backyard scooping visit. */
-export const BACKYARD_SCOOP_PRICE = 20
+export { RATE_PLACEHOLDER }
 
-export function formatMoney(amount: number): string {
-  return `$${amount}`
+/** Display label when no per-client rate is known yet. */
+export function rateLabel(_serviceId?: PortalServiceId): string {
+  return RATE_PLACEHOLDER
 }
+
+/** Short note under the rate column. */
+export const RATE_NOTE =
+  'Your rate is set with Legacy K9 — handlers confirm or adjust before visits count toward earnings.'

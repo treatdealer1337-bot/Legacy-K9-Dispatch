@@ -1,7 +1,7 @@
 .pricing-page {
-  max-width: 720px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 20px 16px calc(36px + var(--safe-bottom));
+  padding: 20px 16px calc(108px + var(--safe-bottom));
 }
 
 .pricing-nav {
@@ -21,44 +21,45 @@
 
 .pricing-nav a {
   color: var(--accent-strong);
+  text-decoration: none;
+}
+
+.pricing-nav a:hover {
+  text-decoration: underline;
+}
+
+.pricing-nav a[aria-current='page'] {
+  color: var(--text);
+  border-bottom: 1px solid var(--accent);
 }
 
 .pricing-hero h1 {
   margin: 0 0 10px;
   font-family: var(--display);
-  font-size: clamp(1.7rem, 6vw, 2.3rem);
-  line-height: 1.15;
+  font-size: clamp(1.85rem, 6.5vw, 2.55rem);
+  line-height: 1.12;
+  font-weight: 700;
 }
 
 .pricing-hero p {
   margin: 0;
   color: var(--text-muted);
   line-height: 1.5;
-}
-
-.pricing-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.pricing-cta {
-  display: inline-grid;
-  place-items: center;
-  text-decoration: none;
-  min-width: 150px;
+  max-width: 36rem;
 }
 
 .pricing-section {
   margin-top: 28px;
 }
 
-.pricing-section h2,
-.pricing-missing h2 {
+.pricing-section h2 {
   margin: 0 0 8px;
   font-family: var(--display);
   font-size: 1.35rem;
+}
+
+.guide-head {
+  margin-bottom: 6px;
 }
 
 .section-lead {
@@ -67,125 +68,131 @@
   line-height: 1.45;
 }
 
-.offer-grid {
+.service-guide {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.guide-row {
   display: grid;
+  grid-template-columns: auto 1fr;
   gap: 12px;
-}
-
-.offer-card {
-  padding: 16px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-}
-
-.offer-card h3 {
-  margin: 4px 0 8px;
-  font-family: var(--display);
-}
-
-.offer-card p {
-  margin: 0 0 8px;
-  color: var(--text-muted);
-  line-height: 1.45;
-}
-
-.offer-price {
-  margin: 10px 0 0;
-  color: var(--accent-strong);
-  font-weight: 700;
-}
-
-.offer-price.sit {
-  color: #9ed4ae;
-}
-
-.price-table-wrap {
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-card);
-}
-
-.price-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.92rem;
-}
-
-.price-table th,
-.price-table td {
-  text-align: left;
-  padding: 12px 12px;
+  align-items: start;
+  padding: 14px 4px 14px 0;
   border-bottom: 1px solid var(--border);
-  vertical-align: top;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 
-.price-table thead th {
-  color: var(--text-dim);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+.guide-row:hover {
+  background: rgba(212, 165, 116, 0.06);
+}
+
+.guide-row.is-selected {
+  background: linear-gradient(
+    90deg,
+    rgba(212, 165, 116, 0.14),
+    transparent 70%
+  );
+}
+
+.guide-row.is-sit.is-selected {
+  background: linear-gradient(
+    90deg,
+    rgba(143, 191, 159, 0.14),
+    transparent 70%
+  );
+}
+
+.guide-check {
+  padding-top: 4px;
+}
+
+.guide-check input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.guide-body {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.guide-kicker {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  color: var(--text-dim);
 }
 
-.price-table tbody th {
+.guide-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.guide-name {
+  font-family: var(--display);
+  font-size: 1.12rem;
   font-weight: 600;
 }
 
-.price-table td:nth-child(2) {
-  white-space: nowrap;
-  color: var(--accent-strong);
+.guide-price {
+  font-size: 0.88rem;
   font-weight: 700;
+  color: var(--accent-strong);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-.price-table .sit-row td:nth-child(2) {
+.guide-row.is-sit .guide-price {
   color: #9ed4ae;
 }
 
-.example-card,
-.pricing-missing {
-  margin-top: 14px;
-  padding: 14px 16px;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: rgba(36, 30, 24, 0.7);
+.guide-desc {
+  color: var(--text-muted);
+  line-height: 1.45;
+  font-size: 0.94rem;
 }
 
-.example-card h3 {
-  margin: 0 0 8px;
-  font-family: var(--display);
-  font-size: 1.05rem;
+.guide-meta {
+  color: var(--text-dim);
+  font-size: 0.82rem;
 }
 
-.example-card ul,
-.pricing-missing ul,
+.rate-note {
+  margin: 14px 0 0;
+  color: var(--text-dim);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
 .faq-list {
   margin: 0;
   padding: 0;
-}
-
-.example-card li,
-.pricing-missing li {
-  margin: 0 0 6px;
-  color: var(--text-muted);
-  line-height: 1.4;
-}
-
-.faq-list {
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
 .faq-list div {
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
+  padding: 0;
+  border: 0;
+  background: transparent;
 }
 
 .faq-list dt {
   font-weight: 700;
   margin-bottom: 4px;
+  font-family: var(--display);
 }
 
 .faq-list dd {
@@ -194,12 +201,52 @@
   line-height: 1.45;
 }
 
-.pricing-missing {
-  border-style: dashed;
+.pricing-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px calc(12px + var(--safe-bottom));
+  background: rgba(20, 17, 14, 0.92);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  z-index: 20;
+}
+
+.pricing-sticky p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.pricing-cta {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+  min-width: 168px;
+}
+
+.pricing-cta.is-muted {
+  opacity: 0.78;
 }
 
 @media (min-width: 640px) {
-  .offer-grid {
-    grid-template-columns: 1fr 1fr;
+  .pricing-sticky {
+    left: 50%;
+    right: auto;
+    width: min(640px, 100%);
+    transform: translateX(-50%);
+    border-radius: 16px 16px 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-row {
+    transition: none;
   }
 }
