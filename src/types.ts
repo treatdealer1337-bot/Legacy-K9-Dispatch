@@ -22,14 +22,33 @@ export type VisitStatus =
 
 export type Partner = 'Chase' | 'Christina'
 
+/** Primary handler chrome: Today · Schedule · More */
 export type AppView =
-  | 'dispatch'
-  | 'my-schedule'
+  | 'today'
+  | 'schedule'
+  | 'more'
+  /** Secondary surfaces opened from More (or deep links) */
   | 'directory'
   | 'history'
   | 'actionable'
   | 'library'
   | 'earnings'
+  | 'voice'
+  | 'free-time'
+  | 'photo-backup'
+
+/** Views that live under the More tab highlight. */
+export const MORE_APP_VIEWS: readonly AppView[] = [
+  'more',
+  'directory',
+  'history',
+  'actionable',
+  'library',
+  'earnings',
+  'voice',
+  'free-time',
+  'photo-backup',
+] as const
 
 /* @future Training sessions / reminders / progress models live under `src/future/`.
  * Unused on purpose — do not mount gamified training UX yet. */

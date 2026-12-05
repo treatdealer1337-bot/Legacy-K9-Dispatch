@@ -1,0 +1,163 @@
+import type { ReactNode } from 'react'
+import type { AppView } from '../types'
+
+export type MoreDestination = Exclude<
+  AppView,
+  'today' | 'schedule' | 'more'
+>
+
+interface MoreItem {
+  id: MoreDestination
+  title: string
+  blurb: string
+  badge?: number
+  urgency?: 'urgent' | 'soon' | null
+}
+
+interface MorePanelProps {
+  pendingCount: number
+  navUrgency: 'urgent' | 'soon' | null
+  onOpen: (view: MoreDestination) => void
+}
+
+const CORE_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
+  {
+    id: 'directory',
+    title: 'Directory',
+    blurb: 'Households, contacts, windows, typical rates',
+  },
+  {
+    id: 'earnings',
+    title: 'Earnings',
+    blurb: 'Week totals and set booking rates',
+  },
+  {
+    id: 'actionable',
+    title: 'Pending',
+    blurb: 'Visits waiting for Confirm',
+  },
+]
+
+const EXTRA_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
+  {
+    id: 'voice',
+    title: 'Voice commands',
+    blurb: 'Hold-to-talk or type add / move / cancel',
+  },
+  {
+    id: 'free-time',
+    title: 'Free time',
+    blurb: 'Shared and solo gaps · optional alerts',
+  },
+  {
+    id: 'photo-backup',
+    title: 'Photo backup',
+    blurb: 'Background sync for visit photos',
+  },
+  {
+    id: 'history',
+    title: 'Activity',
+    blurb: 'Change log for this board',
+  },
+  {
+    id: 'library',
+    title: 'Library',
+    blurb: 'Staff resource catalog',
+  },
+]
+
+/**
+ * Secondary handler tools — keeps primary chrome to Today · Schedule · More.
+ */
+export function MorePanel({
+  pendingCount,
+  navUrgency,
+  onOpen,
+}: MorePanelProps) {
+  const core: MoreItem[] = CORE_ITEMS.map((item) =>
+    item.id === 'actionable'
+      ? { ...item, badge: pendingCount, urgency: navUrgency }
+      : item,
+  )
+
+  return (
+    <section className="more-panel" aria-label="More">
+      <header className="more-panel-head">
+        <h2>More</h2>
+        <p>Directory, money, and tools that stay out of the daily path.</p>
+      </header>
+
+      <ul className="more-list" aria-label="Daily tools">
+        {core.map((item) => (
+          <li key={item.id}>
+            <MoreRow item={item} onOpen={onOpen} />
+          </li>
+        ))}
+      </ul>
+
+      <p className="more-section-label">Extras</p>
+      <ul className="more-list" aria-label="Extra tools">
+        {EXTRA_ITEMS.map((item) => (
+          <li key={item.id}>
+            <MoreRow item={item} onOpen={onOpen} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function MoreRow({
+  item,
+  onOpen,
+}: {
+  item: MoreItem
+  onOpen: (view: MoreDestination) => void
+}) {
+  return (
+    <button
+      type="button"
+      className="more-row"
+      onClick={() => onOpen(item.id)}
+    >
+      <span className="more-row-text">
+        <strong>{item.title}</strong>
+        <span>{item.blurb}</span>
+      </span>
+      <span className="more-row-meta">
+        {item.badge != null && item.badge > 0 ? (
+          <span className="actionable-count-badge has-items">{item.badge}</span>
+        ) : null}
+        {item.urgency ? (
+          <span className={`actionable-urgency-pill is-${item.urgency}`}>
+            {item.urgency === 'urgent' ? 'Now' : 'Soon'}
+          </span>
+        ) : null}
+        <span className="more-row-chevron" aria-hidden="true">
+          ›
+        </span>
+      </span>
+    </button>
+  )
+}
+
+interface MoreSubHeadProps {
+  title: string
+  onBack: () => void
+  children?: ReactNode
+}
+
+/** Compact back chrome for More destinations. */
+export function MoreSubHead({ title, onBack, children }: MoreSubHeadProps) {
+  return (
+    <header className="more-subhead">
+      <button type="button" className="btn-ghost solid more-back" onClick={onBack}>
+        ← More
+      </button>
+      <div>
+        <h2>{title}</h2>
+        {children}
+      </div>
+    </header>
+  )
+}

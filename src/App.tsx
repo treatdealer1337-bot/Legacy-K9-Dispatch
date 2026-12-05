@@ -6,11 +6,14 @@ import { DirectoryPanel } from './components/DirectoryPanel'
 import { DispatchDayList } from './components/DispatchDayList'
 import { DispatchSearch } from './components/DispatchSearch'
 import { EarningsWorkspace } from './components/EarningsWorkspace'
+import { FreeTimePanel } from './components/FreeTimePanel'
 import { GenerateRoutesBar } from './components/GenerateRoutesBar'
 import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
+import { MorePanel, MoreSubHead } from './components/MorePanel'
 import { MySchedulePanel } from './components/MySchedulePanel'
-import { SecretHeart } from './components/SecretHeart'
+import { PhotoBackupPanel } from './components/PhotoBackupPanel'
+import { SchedulePendingStrip } from './components/SchedulePendingStrip'
 import { VoiceBar } from './components/VoiceBar'
 import { WeekNav } from './components/WeekNav'
 import type { ManualRescheduleResult } from './lib/manualReschedule'
@@ -68,6 +71,7 @@ import type {
   Visit,
   VoiceProposal,
 } from './types'
+import { MORE_APP_VIEWS } from './types'
 import {
   DAYS,
   checkLogistics,
@@ -171,7 +175,7 @@ export default function App() {
   const [activeDay, setActiveDay] = useState<DayId>(() => getTodayDay())
   const [todayDay, setTodayDay] = useState<DayId>(() => getTodayDay())
   const todayDateKeyRef = useRef(getEasternDateKey())
-  const [view, setView] = useState<AppView>('dispatch')
+  const [view, setView] = useState<AppView>('today')
   const [scheduleViewer, setScheduleViewer] = useState<Partner | null>(
     loadViewer,
   )
@@ -213,7 +217,7 @@ export default function App() {
     setRescheduleFlash(warnText ? `${base}. Warning: ${warnText}` : `${base}.`)
     logChange(
       'manual',
-      `${board === 'schedule' ? 'My schedule' : 'Calendar'} · ${base}${
+      `${board === 'schedule' ? 'Today' : 'Schedule'} · ${base}${
         warnText ? ` · ${warnText}` : ''
       }`,
       result.movedVisitId,
@@ -464,12 +468,18 @@ export default function App() {
     if (!item.visitId) return
     setActiveWeek(item.weekNumber)
     setActiveDay(item.day)
-    setView('dispatch')
+    setView('schedule')
     logChange(
       'dispatch',
       `Opened actionable item · ${item.title} · W${item.weekNumber} ${item.day}`,
       item.visitId,
     )
+  }
+
+  const moreActive = MORE_APP_VIEWS.includes(view)
+
+  function goMoreHome() {
+    setView('more')
   }
 
   function reportSync(err: unknown) {
@@ -957,108 +967,44 @@ export default function App() {
         </p>
       ) : null}
 
-      <nav className="view-tabs" aria-label="Views">
+      <nav className="view-tabs view-tabs-primary" aria-label="Views">
         <button
           type="button"
-          className={`day-tab${view === 'dispatch' ? ' active' : ''}`}
-          aria-pressed={view === 'dispatch'}
-          onClick={() => setView('dispatch')}
+          className={`day-tab${view === 'today' ? ' active' : ''}`}
+          aria-pressed={view === 'today'}
+          onClick={() => setView('today')}
         >
-          Calendar
+          Today
         </button>
         <button
           type="button"
-          className={`day-tab${view === 'my-schedule' ? ' active' : ''}`}
-          aria-pressed={view === 'my-schedule'}
-          onClick={() => setView('my-schedule')}
-        >
-          My schedule
-        </button>
-        <button
-          type="button"
-          className={`day-tab${view === 'directory' ? ' active' : ''}`}
-          aria-pressed={view === 'directory'}
-          onClick={() => setView('directory')}
-        >
-          Directory
-        </button>
-        <button
-          type="button"
-          className={`day-tab${view === 'earnings' ? ' active' : ''}`}
-          aria-pressed={view === 'earnings'}
-          onClick={() => setView('earnings')}
-        >
-          Earnings
-        </button>
-        <button
-          type="button"
-          className={`day-tab history-tab${view === 'history' ? ' active' : ''}`}
-          aria-pressed={view === 'history'}
-          onClick={() => setView('history')}
-        >
-          History
-        </button>
-        <button
-          type="button"
-          className={`day-tab actionable-tab${view === 'actionable' ? ' active' : ''}`}
-          aria-pressed={view === 'actionable'}
+          className={`day-tab${view === 'schedule' ? ' active' : ''}`}
+          aria-pressed={view === 'schedule'}
           aria-label={
             pendingCount > 0
-              ? `Actionable Items, ${pendingCount} pending`
-              : 'Actionable Items'
+              ? `Schedule, ${pendingCount} pending`
+              : 'Schedule'
           }
-          onClick={() => setView('actionable')}
+          onClick={() => setView('schedule')}
         >
-          <span className="actionable-tab-label">Actionable Items</span>
-          <span className="actionable-tab-badges">
-            <span
-              className={`actionable-count-badge${pendingCount > 0 ? ' has-items' : ''}`}
-            >
+          Schedule
+          {pendingCount > 0 ? (
+            <span className="actionable-count-badge has-items nav-inline-badge">
               {pendingCount}
             </span>
-            {navUrgency ? (
-              <span
-                className={`actionable-urgency-pill nav-pill is-${navUrgency}`}
-              >
-                {navUrgency === 'urgent' ? 'Now' : 'Soon'}
-              </span>
-            ) : null}
-          </span>
+          ) : null}
         </button>
         <button
           type="button"
-          className={`day-tab library-tab${view === 'library' ? ' active' : ''}`}
-          aria-pressed={view === 'library'}
-          onClick={() => setView('library')}
+          className={`day-tab${moreActive ? ' active' : ''}`}
+          aria-pressed={moreActive}
+          onClick={() => setView('more')}
         >
-          Library
+          More
         </button>
       </nav>
 
-      {view === 'directory' ? (
-        <DirectoryPanel
-          households={directory}
-          onClientRateLineChange={setClientRateLine}
-        />
-      ) : view === 'earnings' ? (
-        <EarningsWorkspace
-          visits={visits}
-          directory={directory}
-          weekNumber={activeWeek}
-        />
-      ) : view === 'history' ? (
-        <HistoryPanel entries={changeLog} />
-      ) : view === 'actionable' ? (
-        <ActionableItemsPanel
-          items={actionable.items}
-          usingPlaceholders={actionable.usingPlaceholders}
-          pendingCount={pendingCount}
-          onOpenItem={openActionableItem}
-          onApprove={confirmVisit}
-        />
-      ) : view === 'library' ? (
-        <LibraryPanel />
-      ) : view === 'my-schedule' ? (
+      {view === 'today' ? (
         <>
           <WeekNav
             activeWeek={activeWeek}
@@ -1069,6 +1015,7 @@ export default function App() {
           <MySchedulePanel
             activeWeek={activeWeek}
             activeDay={activeDay}
+            todayDay={todayDay}
             directory={directory}
             visits={visits}
             viewer={scheduleViewer}
@@ -1084,7 +1031,7 @@ export default function App() {
             rescheduleFlash={rescheduleFlash}
           />
         </>
-      ) : (
+      ) : view === 'schedule' ? (
         <>
           <WeekNav
             activeWeek={activeWeek}
@@ -1093,15 +1040,10 @@ export default function App() {
             onNextWeek={goNextWeek}
           />
 
-          <VoiceBar
-            proposal={proposal}
-            error={voiceError}
-            onParse={onParseVoice}
-            onConfirm={applyProposal}
-            onDismiss={() => {
-              setProposal(null)
-              setVoiceError(null)
-            }}
+          <SchedulePendingStrip
+            pendingCount={pendingCount}
+            urgency={navUrgency}
+            onOpenPending={() => setView('actionable')}
           />
 
           <nav className="day-tabs" aria-label="Days">
@@ -1207,9 +1149,77 @@ export default function App() {
             onSave={addVisit}
           />
         </>
-      )}
-
-      <SecretHeart />
+      ) : view === 'more' ? (
+        <MorePanel
+          pendingCount={pendingCount}
+          navUrgency={navUrgency}
+          onOpen={setView}
+        />
+      ) : view === 'directory' ? (
+        <section className="more-destination">
+          <MoreSubHead title="Directory" onBack={goMoreHome} />
+          <DirectoryPanel
+            households={directory}
+            onClientRateLineChange={setClientRateLine}
+          />
+        </section>
+      ) : view === 'earnings' ? (
+        <section className="more-destination">
+          <MoreSubHead title="Earnings" onBack={goMoreHome} />
+          <EarningsWorkspace
+            visits={visits}
+            directory={directory}
+            weekNumber={activeWeek}
+          />
+        </section>
+      ) : view === 'history' ? (
+        <section className="more-destination">
+          <MoreSubHead title="Activity" onBack={goMoreHome} />
+          <HistoryPanel entries={changeLog} />
+        </section>
+      ) : view === 'actionable' ? (
+        <section className="more-destination">
+          <MoreSubHead title="Pending" onBack={goMoreHome} />
+          <ActionableItemsPanel
+            items={actionable.items}
+            usingPlaceholders={actionable.usingPlaceholders}
+            pendingCount={pendingCount}
+            onOpenItem={openActionableItem}
+            onApprove={confirmVisit}
+          />
+        </section>
+      ) : view === 'library' ? (
+        <section className="more-destination">
+          <MoreSubHead title="Library" onBack={goMoreHome} />
+          <LibraryPanel />
+        </section>
+      ) : view === 'voice' ? (
+        <section className="more-destination" aria-label="Voice commands">
+          <MoreSubHead title="Voice commands" onBack={goMoreHome}>
+            <p>Hold-to-talk or type — propose add / move / cancel, then confirm.</p>
+          </MoreSubHead>
+          <VoiceBar
+            proposal={proposal}
+            error={voiceError}
+            onParse={onParseVoice}
+            onConfirm={applyProposal}
+            onDismiss={() => {
+              setProposal(null)
+              setVoiceError(null)
+            }}
+          />
+        </section>
+      ) : view === 'free-time' ? (
+        <FreeTimePanel
+          activeWeek={activeWeek}
+          activeDay={activeDay}
+          visits={visits}
+          viewer={scheduleViewer}
+          onBack={goMoreHome}
+        />
+      ) : view === 'photo-backup' ? (
+        <PhotoBackupPanel onBack={goMoreHome} />
+      ) : null}
     </div>
   )
 }

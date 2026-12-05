@@ -7,40 +7,33 @@ interface DayCoverageBarProps {
 }
 
 /**
- * Planning-board only: running visit count + split confirmation.
- * Does not change grab / claim controls.
+ * One-line day header for the planning board (Simplify #4).
  */
 export function DayCoverageBar({ dayLabel, coverage }: DayCoverageBarProps) {
   if (coverage.total === 0) {
     return (
-      <div className="day-coverage" aria-live="polite">
-        <p className="day-coverage-summary">
-          <strong>{dayLabel}</strong> · no visits on the board yet
-        </p>
-      </div>
+      <p className="day-coverage-line" aria-live="polite">
+        <strong>{dayLabel}</strong> · no visits yet
+      </p>
     )
   }
 
+  const openBit =
+    coverage.unassigned > 0
+      ? `${coverage.unassigned} open · ${UNASSIGNED_WALK_REMINDER}`
+      : 'fully covered'
+
   return (
-    <div className="day-coverage" aria-live="polite">
-      <p className="day-coverage-summary">
-        <strong>{dayLabel}</strong>
-        {' · '}
-        {coverage.total} walk{coverage.total === 1 ? '' : 's'} on the board
-        {' · '}
-        {coverage.assigned} grabbed
-        {' · '}
-        Chase {coverage.chase} · Christina {coverage.christina}
-      </p>
-      {coverage.fullySplit ? (
-        <p className="day-coverage-ok">
-          Schedule is fully split — every walk has someone on it.
-        </p>
-      ) : (
-        <p className="day-coverage-warn" role="status">
-          {coverage.unassigned} still open · {UNASSIGNED_WALK_REMINDER}
-        </p>
-      )}
-    </div>
+    <p className="day-coverage-line" aria-live="polite">
+      <strong>{dayLabel}</strong>
+      {' · '}
+      {coverage.assigned}/{coverage.total} grabbed
+      {' · '}
+      Chase {coverage.chase} · Christina {coverage.christina}
+      {' · '}
+      <span className={coverage.unassigned > 0 ? 'is-warn' : 'is-ok'}>
+        {openBit}
+      </span>
+    </p>
   )
 }
