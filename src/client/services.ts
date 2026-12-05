@@ -148,26 +148,6 @@ export const SITTING_SERVICE = {
     'In-home care while you are away — for dogs, cats, and other pets. Each calendar day is tracked separately. You choose 2, 3, or 4 visits per day.',
 }
 
-/** @deprecated Prefer PORTAL_SERVICES pet_sit — kept for older home copy. */
-export const DOG_SITTING_SERVICE = {
-  id: 'dog_sit' as const,
-  title: 'Dog sitting',
-  duration: 'All day · can run for weeks',
-  summary:
-    'In-home care for your dog while you are away. Each calendar day is tracked separately. You choose 2, 3, or 4 visits per day.',
-  kicker: 'Dog sitting',
-}
-
-/** @deprecated Prefer PORTAL_SERVICES pet_sit — kept for older home copy. */
-export const CAT_SITTING_SERVICE = {
-  id: 'cat_sit' as const,
-  title: 'Cat sitting',
-  duration: 'All day · can run for weeks',
-  summary:
-    'In-home care for your cat while you are away — litter, food, water, and company on your schedule. Same visit frequencies as dog sitting.',
-  kicker: 'Cat sitting',
-}
-
 export const SITTING_FREQUENCY: Record<
   SittingVisitsPerDay,
   { label: string; cadence: string; detail: string }
