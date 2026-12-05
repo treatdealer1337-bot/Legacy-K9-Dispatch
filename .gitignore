@@ -34,3 +34,4 @@ public/help/*.mp4
 .walkthrough-evidence*/
 .walkthrough-video*/
 
+.env.local

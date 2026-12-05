@@ -278,13 +278,15 @@ function labelService(visit: Visit): string {
       return 'Meet & greet'
     case 'pet_sit':
       return visit.durationMin >= 240 ? 'Pet sit stay' : 'Pet sit'
+    case 'house_sit':
+      return 'Overnight house sit'
     case 'short_visit':
-      return 'Short'
+      return 'Drop-in'
     case 'extended':
       return 'Extended'
     case 'crew':
       return 'Crew'
     default:
-      return 'Walk'
+      return 'Scheduled walk'
   }
 }

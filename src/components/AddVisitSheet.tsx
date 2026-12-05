@@ -11,6 +11,7 @@ import {
   SERVICE_TYPES,
   TIME_WINDOWS,
   resolveDuration,
+  serviceIncludesFeeding,
   sitSlotsForVisitCount,
 } from '../utils'
 
@@ -91,25 +92,31 @@ export function AddVisitSheet({
 
     const durationMin = resolveDuration(household, serviceType)
     const resolvedPrice = household.typicalPrice ?? 0
-    const sitCare: SitCare | undefined =
-      serviceType === 'pet_sit'
-        ? {
-            feeding: feeding.trim() || undefined,
-            medication: medication.trim() || undefined,
-            letOut: letOut.trim() || undefined,
-          }
-        : undefined
+    const sitCare: SitCare | undefined = serviceIncludesFeeding(serviceType)
+      ? {
+          feeding: feeding.trim() || undefined,
+          medication: medication.trim() || undefined,
+          letOut: letOut.trim() || undefined,
+        }
+      : undefined
 
-    // Day-stay sits (e.g. Amy 12–8): one long entry, not itemized visits
-    if (serviceType === 'pet_sit' && household.sitStyle === 'day_stay') {
+    // Day-stay sits (e.g. Amy 12–8) or overnight house sit: one long entry
+    if (
+      serviceType === 'house_sit' ||
+      (serviceType === 'pet_sit' && household.sitStyle === 'day_stay')
+    ) {
       onSave({
         householdId: household.id,
         timeWindow,
-        hardTime: hardTime.trim() || '12–8',
+        hardTime:
+          hardTime.trim() ||
+          (serviceType === 'house_sit' ? 'overnight' : '12–8'),
         durationMin,
         price: resolvedPrice,
         serviceType,
-        notes: notes.trim() || 'All-day stay',
+        notes:
+          notes.trim() ||
+          (serviceType === 'house_sit' ? 'Overnight house sit' : 'All-day stay'),
         sitCare,
         status: household.classification === 'core' ? 'confirmed' : 'requested',
         seriesId: `sit-${household.id}-${Date.now()}`,
@@ -201,6 +208,12 @@ export function AddVisitSheet({
             </select>
           </label>
 
+          {serviceType === 'house_sit' ? (
+            <p className="field-hint">
+              Overnight house sit — one stay entry (feeding fields included).
+            </p>
+          ) : null}
+
           {serviceType === 'pet_sit' && !dayStaySit ? (
             <label className="field">
               <span>Sit visits today (separate stretch entries)</span>
@@ -211,6 +224,22 @@ export function AddVisitSheet({
                 <option value={2}>2 visits · morning & evening</option>
                 <option value={3}>3 visits · morning, afternoon, evening</option>
                 <option value={4}>4 visits · morning through late</option>
+              </select>
+            </label>
+          ) : serviceType === 'house_sit' || dayStaySit ? (
+            <label className="field">
+              <span>Time window</span>
+              <select
+                value={timeWindow}
+                onChange={(e) =>
+                  setTimeWindow(e.target.value as TimeWindow)
+                }
+              >
+                {TIME_WINDOWS.map((w) => (
+                  <option key={w.id} value={w.id}>
+                    {w.label}
+                  </option>
+                ))}
               </select>
             </label>
           ) : (
@@ -242,7 +271,7 @@ export function AddVisitSheet({
             />
           </label>
 
-          {serviceType === 'pet_sit' ? (
+          {serviceIncludesFeeding(serviceType) ? (
             <>
               <label className="field">
                 <span>Feeding</span>

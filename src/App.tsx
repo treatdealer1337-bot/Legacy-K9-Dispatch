@@ -46,14 +46,15 @@ import {
 
 const VIEWER_KEY = 'lk9-schedule-viewer'
 
-function loadViewer(): Partner {
+/** No default assignee — handler picks Chase or Christina each time. */
+function loadViewer(): Partner | null {
   try {
     const raw = localStorage.getItem(VIEWER_KEY)
     if (raw === 'Christina' || raw === 'Chase') return raw
   } catch {
     /* ignore */
   }
-  return 'Chase'
+  return null
 }
 
 export default function App() {
@@ -67,7 +68,9 @@ export default function App() {
   const [activeWeek, setActiveWeek] = useState(CURRENT_WEEK)
   const [activeDay, setActiveDay] = useState<DayId>('fri')
   const [view, setView] = useState<AppView>('dispatch')
-  const [scheduleViewer, setScheduleViewer] = useState<Partner>(loadViewer)
+  const [scheduleViewer, setScheduleViewer] = useState<Partner | null>(
+    loadViewer,
+  )
   const [sheetOpen, setSheetOpen] = useState(false)
   const [proposal, setProposal] = useState<VoiceProposal | null>(null)
   const [voiceError, setVoiceError] = useState<string | null>(null)
@@ -170,10 +173,11 @@ export default function App() {
     return null
   }, [actionable])
 
-  function setViewer(partner: Partner) {
+  function setViewer(partner: Partner | null) {
     setScheduleViewer(partner)
     try {
-      localStorage.setItem(VIEWER_KEY, partner)
+      if (partner) localStorage.setItem(VIEWER_KEY, partner)
+      else localStorage.removeItem(VIEWER_KEY)
     } catch {
       /* ignore */
     }

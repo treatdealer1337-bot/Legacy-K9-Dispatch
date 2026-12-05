@@ -7,6 +7,7 @@ export type ServiceType =
   | 'short_visit'
   | 'extended'
   | 'pet_sit'
+  | 'house_sit'
   | 'meet_and_greet'
   | 'crew'
 

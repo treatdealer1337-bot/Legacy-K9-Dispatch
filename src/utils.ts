@@ -29,13 +29,19 @@ export const TIME_WINDOWS: { id: TimeWindow; label: string }[] = [
 ]
 
 export const SERVICE_TYPES: { id: ServiceType; label: string }[] = [
-  { id: 'walk', label: 'Walk (30)' },
-  { id: 'short_visit', label: 'Short visit (20)' },
+  { id: 'walk', label: 'Scheduled walk (30)' },
+  { id: 'short_visit', label: 'Drop-in visit (30)' },
   { id: 'extended', label: 'Extended (60)' },
   { id: 'pet_sit', label: 'Pet sit' },
+  { id: 'house_sit', label: 'Overnight house sit' },
   { id: 'meet_and_greet', label: 'Meet & greet' },
   { id: 'crew', label: 'Crew / multi-dog' },
 ]
+
+/** Feeding / sit-care fields only for pet sit and overnight house sit. */
+export function serviceIncludesFeeding(type: ServiceType): boolean {
+  return type === 'pet_sit' || type === 'house_sit'
+}
 
 /** Itemized sit slots for the stretch schedule (2–4 visits/day). */
 export function sitSlotsForVisitCount(count: number): TimeWindow[] {
@@ -44,9 +50,12 @@ export function sitSlotsForVisitCount(count: number): TimeWindow[] {
   return ['morning', 'evening']
 }
 
-/** Long on-site stay — handlers cannot be in two places at once. */
+/** Long on-site stay (Amy-style day sit or overnight house sit). */
 export function isDayStay(visit: Pick<Visit, 'serviceType' | 'durationMin'>): boolean {
-  return visit.serviceType === 'pet_sit' && visit.durationMin >= 240
+  return (
+    visit.serviceType === 'house_sit' ||
+    (visit.serviceType === 'pet_sit' && visit.durationMin >= 240)
+  )
 }
 
 export const STATUS_LABELS: Record<VisitStatus, string> = {
@@ -76,6 +85,7 @@ export const DEFAULT_DURATIONS: Record<ServiceType, number> = {
   short_visit: 30,
   extended: 30,
   pet_sit: 30,
+  house_sit: 480,
   meet_and_greet: 30,
   crew: 30,
 }
@@ -97,7 +107,9 @@ export function getIsoWeek(date = new Date()): number {
 }
 
 export function borderClass(visit: Visit): string {
-  if (visit.serviceType === 'pet_sit') return 'border-sit'
+  if (visit.serviceType === 'pet_sit' || visit.serviceType === 'house_sit') {
+    return 'border-sit'
+  }
   if (visit.serviceType === 'meet_and_greet') return 'border-meet'
   if (visit.timeWindow === 'late') return 'border-evening'
   return `border-${visit.timeWindow}`
@@ -240,14 +252,15 @@ export function checkLogistics(opts: {
       ? isDayStay(liveCandidate)
       : candidateDuration >= 240
 
+  // Amy / long-stay overlap: warn only — never hard-block a grab
   const otherStay = sameHandler.find((v) => isDayStay(v))
   if (otherStay) {
     const stayName =
       opts.directory.find((h) => h.id === otherStay.householdId)?.name ??
       'day stay'
     flags.push({
-      level: 'block',
-      message: `${handler} is on all-day sit at ${stayName} — cannot overlap another visit`,
+      level: 'warn',
+      message: `${handler} is also on all-day sit at ${stayName} — check you are not double-booked`,
     })
   } else if (stayCandidate && sameHandler.length > 0) {
     const names = sameHandler
@@ -257,8 +270,8 @@ export function checkLogistics(opts: {
       )
       .join(', ')
     flags.push({
-      level: 'block',
-      message: `All-day sit cannot overlap ${names}`,
+      level: 'warn',
+      message: `All-day sit overlaps ${names} — confirm before you go`,
     })
   }
 

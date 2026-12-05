@@ -19,8 +19,8 @@ interface MySchedulePanelProps {
   activeDay: DayId
   directory: Household[]
   visits: Visit[]
-  viewer: Partner
-  onViewerChange: (partner: Partner) => void
+  viewer: Partner | null
+  onViewerChange: (partner: Partner | null) => void
   onDayChange: (day: DayId) => void
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
@@ -58,7 +58,7 @@ export function MySchedulePanel({
     [visits, activeWeek, activeDay],
   )
   const mine = useMemo(
-    () => personalDayVisits(dayVisits, viewer),
+    () => (viewer ? personalDayVisits(dayVisits, viewer) : []),
     [dayVisits, viewer],
   )
   const openOnBoard = dayVisits.filter(
@@ -66,13 +66,17 @@ export function MySchedulePanel({
   ).length
 
   return (
-    <section className="my-schedule" aria-label={`${viewer}'s schedule`}>
+    <section
+      className="my-schedule"
+      aria-label={viewer ? `${viewer}'s schedule` : 'Pick whose schedule'}
+    >
       <header className="my-schedule-head">
         <div>
           <h2>My schedule</h2>
           <p>
-            Your grabbed walks for the day — separate from the planning board.
-            Photo and comment live here after you pick up a walk.
+            Grabbed walks for the day — separate from the planning board. Pick
+            who you are each time (no default). Photo and comment live here
+            after a walk is claimed.
           </p>
         </div>
         <div
@@ -86,9 +90,9 @@ export function MySchedulePanel({
               type="button"
               className={`viewer-btn${viewer === p ? ' active' : ''}${p === 'Christina' ? ' christina' : ''}`}
               aria-pressed={viewer === p}
-              onClick={() => onViewerChange(p)}
+              onClick={() => onViewerChange(viewer === p ? null : p)}
             >
-              {p === viewer ? `My day · ${p}` : p}
+              {p}
             </button>
           ))}
         </div>
@@ -108,45 +112,56 @@ export function MySchedulePanel({
         ))}
       </nav>
 
-      <p className="my-schedule-lead">
-        <strong>{dayLabel}</strong> · {mine.length} for {viewer}
-        {openOnBoard > 0 ? (
-          <>
-            {' · '}
-            <span className="my-schedule-open-hint">
-              {openOnBoard} still open on the board — {UNASSIGNED_WALK_REMINDER}
-            </span>
-          </>
-        ) : null}
-      </p>
-
-      {mine.length === 0 ? (
+      {!viewer ? (
         <p className="empty">
-          Nothing grabbed for {viewer} on {dayLabel}. Use Calendar to claim
-          walks, then come back here.
+          Pick Chase or Christina above to see that person’s grabbed walks for{' '}
+          {dayLabel}. Walks are claimed on Calendar first — nothing is assigned
+          by default.
         </p>
       ) : (
-        <ol className="my-schedule-list">
-          {mine.map((visit, index) => {
-            const household = byId[visit.householdId]
-            if (!household) return null
-            const next = mine[index + 1]
-              ? byId[mine[index + 1]!.householdId]
-              : null
-            return (
-              <li key={visit.id}>
-                <PersonalVisitCard
-                  visit={visit}
-                  household={household}
-                  viewer={viewer}
-                  nextName={next?.name}
-                  onSaveUpdate={onSaveUpdate}
-                  onMarkComplete={onMarkComplete}
-                />
-              </li>
-            )
-          })}
-        </ol>
+        <>
+          <p className="my-schedule-lead">
+            <strong>{dayLabel}</strong> · {mine.length} for {viewer}
+            {openOnBoard > 0 ? (
+              <>
+                {' · '}
+                <span className="my-schedule-open-hint">
+                  {openOnBoard} still open on the board —{' '}
+                  {UNASSIGNED_WALK_REMINDER}
+                </span>
+              </>
+            ) : null}
+          </p>
+
+          {mine.length === 0 ? (
+            <p className="empty">
+              Nothing grabbed for {viewer} on {dayLabel}. Use Calendar to claim
+              walks, then come back here.
+            </p>
+          ) : (
+            <ol className="my-schedule-list">
+              {mine.map((visit, index) => {
+                const household = byId[visit.householdId]
+                if (!household) return null
+                const next = mine[index + 1]
+                  ? byId[mine[index + 1]!.householdId]
+                  : null
+                return (
+                  <li key={visit.id}>
+                    <PersonalVisitCard
+                      visit={visit}
+                      household={household}
+                      viewer={viewer}
+                      nextName={next?.name}
+                      onSaveUpdate={onSaveUpdate}
+                      onMarkComplete={onMarkComplete}
+                    />
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+        </>
       )}
     </section>
   )
