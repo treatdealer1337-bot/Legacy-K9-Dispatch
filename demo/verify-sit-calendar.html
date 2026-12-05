@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sit calendar harness</title>
+    <link rel="stylesheet" href="/src/client/client.css" />
+  </head>
+  <body>
+    <div id="root" class="client-app"></div>
+    <script type="module">
+      import { createRoot } from 'react-dom/client'
+      import { createElement, useState } from 'react'
+      import { DateRangeCalendar } from '/src/client/DateRangeCalendar.tsx'
+
+      function Harness() {
+        const [start, setStart] = useState('')
+        const [end, setEnd] = useState('')
+        return createElement(
+          'section',
+          { className: 'portal-screen' },
+          createElement(
+            'div',
+            { className: 'portal-card sit-card' },
+            createElement('h2', null, 'Sit dates harness'),
+            createElement(DateRangeCalendar, {
+              start,
+              end,
+              onChange: ({ start: s, end: e }) => {
+                setStart(s)
+                setEnd(e)
+              },
+            }),
+            createElement(
+              'p',
+              { id: 'harness-values', className: 'card-lead' },
+              `start=${start || '—'} end=${end || '—'}`,
+            ),
+          ),
+        )
+      }
+
+      createRoot(document.getElementById('root')).render(createElement(Harness))
+    </script>
+  </body>
+</html>

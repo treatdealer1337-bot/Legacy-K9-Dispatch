@@ -1,4 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { DateRangeCalendar } from './DateRangeCalendar'
+import { compareDateKeys } from './dateKeys'
 import { clearDraft, loadDraft, saveDraft } from './drafts'
 import {
   HANDLER_SITTING_CHECKLIST_DEFERRED,
@@ -45,6 +47,14 @@ export function SittingIntakeScreen({
     e.preventDefault()
     if (!visitsPerDay) {
       setError('Choose 2, 3, or 4 visits per day.')
+      return
+    }
+    if ((dateStart && !dateEnd) || (!dateStart && dateEnd)) {
+      setError('Pick both a sit start and sit end on the calendar.')
+      return
+    }
+    if (dateStart && dateEnd && compareDateKeys(dateEnd, dateStart) < 0) {
+      setError('Sit end must be on or after sit start.')
       return
     }
     setBusy(true)
@@ -127,28 +137,22 @@ export function SittingIntakeScreen({
             : ''}
         </p>
         <form onSubmit={(e) => void onSubmit(e)}>
-          <div className="field-row two">
-            <label className="field">
-              <span>Sit start</span>
-              <input
-                type="date"
-                value={dateStart}
-                onChange={(e) => setDateStart(e.target.value)}
-              />
-            </label>
-            <label className="field">
-              <span>Sit end</span>
-              <input
-                type="date"
-                value={dateEnd}
-                onChange={(e) => setDateEnd(e.target.value)}
-              />
-            </label>
+          <div className="sit-dates-block">
+            <h3 className="sit-dates-title">Sit dates</h3>
+            <p className="card-lead">
+              Tap a start day, then an end day. A multi-day or multi-week sit
+              creates one tracked day for each date in this range — for dogs,
+              cats, and other pets on your profile.
+            </p>
+            <DateRangeCalendar
+              start={dateStart}
+              end={dateEnd}
+              onChange={({ start, end }) => {
+                setDateStart(start)
+                setDateEnd(end)
+              }}
+            />
           </div>
-          <p className="card-lead">
-            A multi-day or multi-week sit creates one tracked day for each date
-            in this range.
-          </p>
           <label className="field">
             <span>Notes (optional)</span>
             <textarea
