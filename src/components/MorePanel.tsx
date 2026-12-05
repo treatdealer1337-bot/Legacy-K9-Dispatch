@@ -34,7 +34,7 @@ const CORE_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
   {
     id: 'actionable',
     title: 'Pending',
-    blurb: 'Visits waiting for Confirm',
+    blurb: 'Confirm visits & portal booking requests',
   },
 ]
 
@@ -114,19 +114,25 @@ function MoreRow({
   item: MoreItem
   onOpen: (view: MoreDestination) => void
 }) {
+  const hasPending = item.badge != null && item.badge > 0
   return (
     <button
       type="button"
-      className="more-row"
+      className={`more-row${hasPending ? ' has-pending' : ''}`}
       onClick={() => onOpen(item.id)}
+      aria-label={
+        hasPending ? `${item.title}, ${item.badge} pending` : item.title
+      }
     >
       <span className="more-row-text">
         <strong>{item.title}</strong>
         <span>{item.blurb}</span>
       </span>
       <span className="more-row-meta">
-        {item.badge != null && item.badge > 0 ? (
-          <span className="actionable-count-badge has-items">{item.badge}</span>
+        {hasPending ? (
+          <span className="actionable-count-badge has-items is-glowing">
+            {item.badge}
+          </span>
         ) : null}
         {item.urgency ? (
           <span className={`actionable-urgency-pill is-${item.urgency}`}>

@@ -30,6 +30,12 @@ import {
   resolveActionableList,
 } from './lib/actionableItems'
 import { computeDayCoverage } from './lib/dayCoverage'
+import {
+  fetchRequestedPortalBookings,
+  setPortalBookingStatus,
+  type StaffPortalBooking,
+} from './lib/portalBookings'
+import { ensureStaffAuthSession } from './lib/staffPin'
 import { directory as seedDirectory } from './data/directory'
 import {
   deleteVisit as deleteVisitRemote,
@@ -204,6 +210,10 @@ export default function App() {
   const [routesFlash, setRoutesFlash] = useState<string | null>(null)
   const [routesBusy, setRoutesBusy] = useState(false)
   const [rescheduleFlash, setRescheduleFlash] = useState<string | null>(null)
+  const [portalBookings, setPortalBookings] = useState<StaffPortalBooking[]>(
+    [],
+  )
+  const [pendingBusyId, setPendingBusyId] = useState<string | null>(null)
 
   function changeDay(day: DayId) {
     setActiveDay(day)
@@ -354,6 +364,7 @@ export default function App() {
           setChangeLog(board.changeLog)
         }
         setReady(true)
+        void refreshPortalBookings()
         unsubscribe = subscribeBoard({
           onHousehold: (h) => {
             setDirectory((prev) => {
@@ -422,22 +433,30 @@ export default function App() {
     [dayVisits],
   )
   const actionable = useMemo(
-    () => resolveActionableList(visits, byId),
-    [visits, byId],
+    () => resolveActionableList(visits, byId, portalBookings),
+    [visits, byId, portalBookings],
   )
-  const pendingCount = useMemo(
-    () =>
-      actionable.usingPlaceholders ? 0 : actionable.items.length,
-    [actionable],
-  )
+  const pendingCount = actionable.pendingCount
   const navUrgency = useMemo(() => {
-    if (actionable.usingPlaceholders || actionable.items.length === 0) {
-      return null
-    }
+    if (actionable.items.length === 0) return null
     if (actionable.items.some((i) => i.urgency === 'urgent')) return 'urgent'
     if (actionable.items.some((i) => i.urgency === 'soon')) return 'soon'
     return null
   }, [actionable])
+
+  async function refreshPortalBookings() {
+    try {
+      await ensureStaffAuthSession()
+      const rows = await fetchRequestedPortalBookings()
+      setPortalBookings(rows)
+    } catch (err) {
+      console.warn(
+        'portal booking refresh failed:',
+        err instanceof Error ? err.message : err,
+      )
+      setPortalBookings([])
+    }
+  }
 
   function setViewer(partner: Partner | null) {
     setScheduleViewer(partner)
@@ -509,15 +528,70 @@ export default function App() {
   }
 
   function openActionableItem(item: ActionableItem) {
-    if (!item.visitId) return
-    setActiveWeek(item.weekNumber)
-    setActiveDay(item.day)
-    setView('schedule')
-    logChange(
-      'dispatch',
-      `Opened actionable item · ${item.title} · W${item.weekNumber} ${item.day}`,
-      item.visitId,
-    )
+    if (item.kind === 'visit' && item.visitId) {
+      setActiveWeek(item.weekNumber)
+      setActiveDay(item.day)
+      logChange(
+        'dispatch',
+        `Opened pending visit · ${item.title} · W${item.weekNumber} ${item.day}`,
+        item.visitId,
+      )
+      return
+    }
+    if (item.kind === 'portal_booking' && item.bookingId) {
+      logChange(
+        'dispatch',
+        `Opened portal booking request · ${item.title}`,
+      )
+    }
+  }
+
+  async function confirmPendingItem(item: ActionableItem) {
+    if (item.kind === 'visit' && item.visitId) {
+      confirmVisit(item.visitId)
+      return
+    }
+    if (item.kind === 'portal_booking' && item.bookingId) {
+      setPendingBusyId(item.id)
+      try {
+        await setPortalBookingStatus(item.bookingId, 'confirmed')
+        setPortalBookings((prev) =>
+          prev.filter((b) => b.id !== item.bookingId),
+        )
+        logChange(
+          'dispatch',
+          `Confirmed portal booking · ${item.title}`,
+        )
+      } catch (err) {
+        reportSync(err)
+      } finally {
+        setPendingBusyId(null)
+      }
+    }
+  }
+
+  async function rejectPendingItem(item: ActionableItem) {
+    if (item.kind === 'visit' && item.visitId) {
+      cancelVisit(item.visitId, 'dispatch')
+      return
+    }
+    if (item.kind === 'portal_booking' && item.bookingId) {
+      setPendingBusyId(item.id)
+      try {
+        await setPortalBookingStatus(item.bookingId, 'cancelled')
+        setPortalBookings((prev) =>
+          prev.filter((b) => b.id !== item.bookingId),
+        )
+        logChange(
+          'dispatch',
+          `Rejected portal booking · ${item.title}`,
+        )
+      } catch (err) {
+        reportSync(err)
+      } finally {
+        setPendingBusyId(null)
+      }
+    }
   }
 
   const moreActive = MORE_APP_VIEWS.includes(view)
@@ -525,6 +599,13 @@ export default function App() {
   function goMoreHome() {
     setView('more')
   }
+
+  useEffect(() => {
+    if (!ready) return
+    if (view === 'actionable' || view === 'more') {
+      void refreshPortalBookings()
+    }
+  }, [ready, view])
 
   function reportSync(err: unknown) {
     const message =
@@ -1033,18 +1114,26 @@ export default function App() {
         >
           Schedule
           {pendingCount > 0 ? (
-            <span className="actionable-count-badge has-items nav-inline-badge">
+            <span className="actionable-count-badge has-items is-glowing nav-inline-badge">
               {pendingCount}
             </span>
           ) : null}
         </button>
         <button
           type="button"
-          className={`day-tab${moreActive ? ' active' : ''}`}
+          className={`day-tab${moreActive ? ' active' : ''}${pendingCount > 0 ? ' has-pending' : ''}`}
           aria-pressed={moreActive}
+          aria-label={
+            pendingCount > 0 ? `More, ${pendingCount} pending` : 'More'
+          }
           onClick={() => setView('more')}
         >
           More
+          {pendingCount > 0 ? (
+            <span className="actionable-count-badge has-items is-glowing nav-inline-badge">
+              {pendingCount}
+            </span>
+          ) : null}
         </button>
       </nav>
 
@@ -1228,10 +1317,11 @@ export default function App() {
           <MoreSubHead title="Pending" onBack={goMoreHome} />
           <ActionableItemsPanel
             items={actionable.items}
-            usingPlaceholders={actionable.usingPlaceholders}
             pendingCount={pendingCount}
             onOpenItem={openActionableItem}
-            onApprove={confirmVisit}
+            onConfirm={(item) => void confirmPendingItem(item)}
+            onReject={(item) => void rejectPendingItem(item)}
+            busyId={pendingBusyId}
           />
         </section>
       ) : view === 'library' ? (

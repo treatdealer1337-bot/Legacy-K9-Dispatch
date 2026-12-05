@@ -1,14 +1,20 @@
 import { CURRENT_WEEK, getTodayDay } from '../data/weeks'
 import type { DayId, Household, Visit } from '../types'
 import { DAYS } from '../utils'
+import type { StaffPortalBooking } from './portalBookings'
 
 /** Urgency for time-sensitive badge / pill coloring */
 export type ActionableUrgency = 'urgent' | 'soon' | 'normal'
 
+export type ActionableKind = 'visit' | 'portal_booking'
+
 export interface ActionableItem {
   id: string
-  /** Visit id when sourced from dispatch board; null for placeholders */
+  kind: ActionableKind
+  /** Visit id when sourced from dispatch board */
   visitId: string | null
+  /** Portal booking id when sourced from client portal requests */
+  bookingId: string | null
   title: string
   subtitle: string
   statusLabel: string
@@ -16,9 +22,7 @@ export interface ActionableItem {
   day: DayId
   timeWindow: string
   urgency: ActionableUrgency
-  /** True when this row is illustrative scaffolding, not live board data */
-  placeholder?: boolean
-  sourceNote?: string
+  notes?: string | null
 }
 
 const DAY_ORDER: Record<DayId, number> = {
@@ -60,13 +64,12 @@ export function urgencyLabel(urgency: ActionableUrgency): string {
   }
 }
 
-function toItem(
-  visit: Visit,
-  householdName: string,
-): ActionableItem {
+function toVisitItem(visit: Visit, householdName: string): ActionableItem {
   return {
-    id: visit.id,
+    id: `visit:${visit.id}`,
+    kind: 'visit',
     visitId: visit.id,
+    bookingId: null,
     title: householdName,
     subtitle: `W${visit.weekNumber} · ${dayLabel(visit.day)} · ${visit.timeWindow}${
       visit.hardTime ? ` · ${visit.hardTime}` : ''
@@ -76,29 +79,104 @@ function toItem(
     day: visit.day,
     timeWindow: visit.timeWindow,
     urgency: urgencyForVisit(visit),
+    notes: visit.notes,
+  }
+}
+
+function parseBookingDay(isoDate: string | null): DayId {
+  if (!isoDate) return getTodayDay()
+  // date_start is a calendar date — interpret as Eastern weekday when possible
+  const d = new Date(`${isoDate}T12:00:00`)
+  if (Number.isNaN(d.getTime())) return getTodayDay()
+  const weekday = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    weekday: 'short',
+  }).format(d)
+  const map: Record<string, DayId> = {
+    Mon: 'mon',
+    Tue: 'tue',
+    Wed: 'wed',
+    Thu: 'thu',
+    Fri: 'fri',
+    Sat: 'sat',
+    Sun: 'sun',
+  }
+  return map[weekday] ?? getTodayDay()
+}
+
+function urgencyForBooking(booking: StaffPortalBooking): ActionableUrgency {
+  if (!booking.dateStart) return 'soon'
+  const start = new Date(`${booking.dateStart}T12:00:00`)
+  if (Number.isNaN(start.getTime())) return 'soon'
+  const todayKey = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date())
+  if (booking.dateStart < todayKey) return 'urgent'
+  if (booking.dateStart === todayKey) return 'urgent'
+  const tomorrow = new Date()
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  const tomorrowKey = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(tomorrow)
+  if (booking.dateStart === tomorrowKey) return 'soon'
+  return 'normal'
+}
+
+function formatBookingDates(booking: StaffPortalBooking): string {
+  if (booking.dateStart && booking.dateEnd && booking.dateEnd !== booking.dateStart) {
+    return `${booking.dateStart} → ${booking.dateEnd}`
+  }
+  if (booking.dateStart) return booking.dateStart
+  return 'Dates TBD'
+}
+
+export function toPortalBookingItem(
+  booking: StaffPortalBooking,
+): ActionableItem {
+  return {
+    id: `booking:${booking.id}`,
+    kind: 'portal_booking',
+    visitId: null,
+    bookingId: booking.id,
+    title: booking.clientName,
+    subtitle: `Portal · ${booking.serviceLabel} · ${formatBookingDates(booking)}`,
+    statusLabel: 'Booking request',
+    weekNumber: CURRENT_WEEK,
+    day: parseBookingDay(booking.dateStart),
+    timeWindow: 'morning',
+    urgency: urgencyForBooking(booking),
+    notes: booking.notes,
   }
 }
 
 /**
  * Pending / unapproved work from the shared dispatch board.
- * Source today: visits with status `pending` or `requested` (voice/manual adds
+ * Source: visits with status `pending` or `requested` (voice/manual adds
  * that still need Confirm visit).
  */
-export function collectActionableItems(
+export function collectVisitActionableItems(
   visits: Visit[],
   directoryById: Record<string, Household>,
 ): ActionableItem[] {
   return visits
     .filter(isPendingUnapproved)
     .map((v) =>
-      toItem(v, directoryById[v.householdId]?.name ?? v.householdId),
+      toVisitItem(v, directoryById[v.householdId]?.name ?? v.householdId),
     )
-    .sort((a, b) => {
-      const u = urgencyRank(a.urgency) - urgencyRank(b.urgency)
-      if (u !== 0) return u
-      if (a.weekNumber !== b.weekNumber) return a.weekNumber - b.weekNumber
-      return DAY_ORDER[a.day] - DAY_ORDER[b.day]
-    })
+}
+
+export function collectPortalBookingItems(
+  bookings: StaffPortalBooking[],
+): ActionableItem[] {
+  return bookings
+    .filter((b) => b.status === 'requested')
+    .map(toPortalBookingItem)
 }
 
 function urgencyRank(u: ActionableUrgency): number {
@@ -107,62 +185,31 @@ function urgencyRank(u: ActionableUrgency): number {
   return 2
 }
 
-/**
- * Shown when the live board has no pending/requested visits yet.
- * Documents the shape and the real sources that should feed this queue.
- */
-export function placeholderActionableItems(): ActionableItem[] {
-  return [
-    {
-      id: 'placeholder-dispatch-confirm',
-      visitId: null,
-      title: 'Dispatch visit awaiting confirm',
-      subtitle: 'W47 · Fri · afternoon',
-      statusLabel: 'Pending confirm',
-      weekNumber: CURRENT_WEEK,
-      day: getTodayDay(),
-      timeWindow: 'afternoon',
-      urgency: 'urgent',
-      placeholder: true,
-      sourceNote:
-        'Live source: shared `visits` rows with status pending/requested (voice or + add).',
-    },
-    {
-      id: 'placeholder-portal-booking',
-      visitId: null,
-      title: 'Client portal booking request',
-      subtitle: 'Portal · walk / sit request',
-      statusLabel: 'Unapproved',
-      weekNumber: CURRENT_WEEK,
-      day: getTodayDay(),
-      timeWindow: 'morning',
-      urgency: 'soon',
-      placeholder: true,
-      sourceNote:
-        'Needed: staff feed of `portal_bookings` where status = requested (not wired into dispatch yet).',
-    },
-    {
-      id: 'placeholder-portal-intake',
-      visitId: null,
-      title: 'K9 portal intake for review',
-      subtitle: 'Walk temperament / sitting dates',
-      statusLabel: 'Review',
-      weekNumber: CURRENT_WEEK,
-      day: getTodayDay(),
-      timeWindow: 'evening',
-      urgency: 'normal',
-      placeholder: true,
-      sourceNote:
-        'Needed: staff queue over `portal_walk_intakes` / `portal_sitting_intakes` completed_at set, not yet staff-approved.',
-    },
-  ]
+function sortActionable(items: ActionableItem[]): ActionableItem[] {
+  return [...items].sort((a, b) => {
+    const u = urgencyRank(a.urgency) - urgencyRank(b.urgency)
+    if (u !== 0) return u
+    if (a.kind !== b.kind) {
+      // Visits first, then portal booking requests
+      return a.kind === 'visit' ? -1 : 1
+    }
+    if (a.weekNumber !== b.weekNumber) return a.weekNumber - b.weekNumber
+    return DAY_ORDER[a.day] - DAY_ORDER[b.day]
+  })
 }
 
+/**
+ * Combined Pending queue: dispatch visits awaiting confirm + portal booking
+ * requests. No placeholder scaffolding — empty means clear.
+ */
 export function resolveActionableList(
   visits: Visit[],
   directoryById: Record<string, Household>,
-): { items: ActionableItem[]; usingPlaceholders: boolean } {
-  const live = collectActionableItems(visits, directoryById)
-  if (live.length > 0) return { items: live, usingPlaceholders: false }
-  return { items: placeholderActionableItems(), usingPlaceholders: true }
+  portalBookings: StaffPortalBooking[] = [],
+): { items: ActionableItem[]; pendingCount: number } {
+  const items = sortActionable([
+    ...collectVisitActionableItems(visits, directoryById),
+    ...collectPortalBookingItems(portalBookings),
+  ])
+  return { items, pendingCount: items.length }
 }

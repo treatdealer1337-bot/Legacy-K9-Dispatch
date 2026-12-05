@@ -41,10 +41,36 @@ export function clearStaffUnlock(): void {
 }
 
 /**
+ * Ensure an authenticated session so `claim_staff_access` / portal RLS can run.
+ * Dispatch board itself still works as anon; this is for portal booking feed.
+ */
+export async function ensureStaffAuthSession(): Promise<void> {
+  const { data } = await supabase.auth.getSession()
+  if (data.session) return
+  const { error } = await supabase.auth.signInAnonymously()
+  if (error) {
+    console.warn('staff anonymous session unavailable:', error.message)
+  }
+}
+
+/** Best-effort staff grant for portal_bookings RLS after a valid PIN. */
+export async function claimStaffPortalAccess(pin: string): Promise<void> {
+  try {
+    await ensureStaffAuthSession()
+    await supabase.rpc('claim_staff_access', { pin: pin.trim() })
+  } catch (err) {
+    console.warn(
+      'claim_staff_access skipped:',
+      err instanceof Error ? err.message : err,
+    )
+  }
+}
+
+/**
  * Verify a staff PIN.
  * 1) Supabase RPC `verify_app_pin` (existing remote helper; PIN stays server-side)
  * 2) Optional `VITE_STAFF_PIN` equality fallback
- * On RPC success, best-effort `claim_staff_access` for portal RLS helpers.
+ * On success, best-effort anonymous session + `claim_staff_access` for portal RLS.
  */
 export async function verifyStaffPin(pin: string): Promise<{
   ok: boolean
@@ -64,11 +90,7 @@ export async function verifyStaffPin(pin: string): Promise<{
     if (!error) {
       rpcAnswered = true
       if (data === true) {
-        try {
-          await supabase.rpc('claim_staff_access', { pin: trimmed })
-        } catch {
-          /* optional grant for portal RLS — board itself uses anon policies */
-        }
+        await claimStaffPortalAccess(trimmed)
         return { ok: true, via: 'rpc' }
       }
     }
@@ -78,6 +100,7 @@ export async function verifyStaffPin(pin: string): Promise<{
 
   const expected = staffPinEnvFallback()
   if (expected && trimmed === expected) {
+    await claimStaffPortalAccess(trimmed)
     return { ok: true, via: 'env' }
   }
 
