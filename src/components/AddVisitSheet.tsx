@@ -7,6 +7,7 @@ import type {
   SitCare,
   TimeWindow,
 } from '../types'
+import { hardTimeForSlot } from '../lib/walkWindows'
 import {
   SERVICE_TYPES,
   TIME_WINDOWS,
@@ -72,8 +73,17 @@ export function AddVisitSheet({
     if (household.sitStyle === 'day_stay') {
       setHardTime((prev) => prev || '12–8')
       setTimeWindow('afternoon')
+      return
     }
+    const fromWindow = hardTimeForSlot(household, timeWindow)
+    if (fromWindow) setHardTime(fromWindow)
   }, [householdId]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!household || household.sitStyle === 'day_stay') return
+    const fromWindow = hardTimeForSlot(household, timeWindow)
+    if (fromWindow) setHardTime(fromWindow)
+  }, [timeWindow, householdId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return
@@ -147,7 +157,10 @@ export function AddVisitSheet({
       onSave({
         householdId: household.id,
         timeWindow,
-        hardTime: hardTime.trim() || undefined,
+        hardTime:
+          hardTime.trim() ||
+          hardTimeForSlot(household, timeWindow) ||
+          undefined,
         durationMin,
         price: resolvedPrice,
         serviceType,

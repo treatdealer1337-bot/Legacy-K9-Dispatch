@@ -1,5 +1,9 @@
 import type { DayId, TimeWindow, Visit, VisitStatus } from '../types'
 import { directory } from './directory'
+import {
+  buildRecurringWeekVisits,
+  NEXT_WEEK,
+} from '../lib/walkWindows'
 import { resolveDuration } from '../utils'
 
 type SeedRow = {
@@ -72,6 +76,14 @@ export const k9BadgeDemoRequestedVisits: Visit[] =
           },
         ])
       : []
+
+const mollyHousehold = directory.find((h) => h.id === 'hh-molly')!
+
+/** Week 48 — Molly hard walk windows (morning / afternoon / evening × 7 days). */
+export const mollyNextWeekVisits: Visit[] = buildRecurringWeekVisits(
+  mollyHousehold,
+  NEXT_WEEK,
+)
 
 /** Week 47 schedule — bones only; price stored, duration = 30 unless client says otherwise */
 export const seedVisits: Visit[] = [
@@ -344,6 +356,9 @@ export const seedVisits: Visit[] = [
       status: open,
     },
   ]),
+
+  // Next week: Molly’s three hard daily walk windows (7 × morning/afternoon/evening)
+  ...mollyNextWeekVisits,
 ]
 
 const k9BadgeDemoVisitIds = new Set(

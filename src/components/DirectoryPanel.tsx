@@ -62,6 +62,22 @@ export function DirectoryPanel({ households }: DirectoryPanelProps) {
                 Recurring slots: {hh.recurringSlots.join(', ')}
               </p>
             ) : null}
+            {hh.walkWindows
+              ? (
+                  <p className="dir-meta">
+                    <span className="dir-label">Walk windows</span>{' '}
+                    {(
+                      ['morning', 'afternoon', 'evening', 'late'] as const
+                    )
+                      .filter((slot) => hh.walkWindows?.[slot])
+                      .map((slot) => {
+                        const w = hh.walkWindows![slot]!
+                        return `${slot} ${w.start}–${w.end}${w.hard ? ' (hard)' : ''}`
+                      })
+                      .join(' · ')}
+                  </p>
+                )
+              : null}
             {hh.handlerRestrictions.length > 0 ? (
               <p className="dir-warn">
                 Restricted: {hh.handlerRestrictions.join(', ')}

@@ -68,6 +68,19 @@ export interface Address {
   verifiedBy?: Partner
 }
 
+/** Clock care window for a recurring slot — hard windows pin route order. */
+export interface WalkWindow {
+  /** Display start, e.g. "8:00 AM" */
+  start: string
+  /** Display end, e.g. "9:00 AM" */
+  end: string
+  /**
+   * When true, visits in this slot are hard constraints for route building
+   * (pinned; free stops must fit around the window).
+   */
+  hard: boolean
+}
+
 export interface Household {
   id: string
   /** Display label, e.g. "Molly" or "Drogo & Mia" */
@@ -94,6 +107,11 @@ export interface Household {
   handlerRestrictions: Partner[]
   /** Core recurring pattern: separate calendar entries per slot */
   recurringSlots?: TimeWindow[]
+  /**
+   * Per-slot clock windows. Hard windows become `Visit.hardTime` ranges
+   * and are treated as hard constraints when generating routes.
+   */
+  walkWindows?: Partial<Record<TimeWindow, WalkWindow>>
   /**
    * How pet sits land on the stretch schedule.
    * `visits` (default) = itemized morning/afternoon/evening entries.

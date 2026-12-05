@@ -1,4 +1,5 @@
 import type { Household } from '../types'
+import { MOLLY_WALK_WINDOWS } from '../lib/walkWindows'
 import { archiveHouseholds } from './archiveHouseholds'
 import { mapsPlaceholderHouseholds } from './mapsPlaceholders'
 
@@ -25,7 +26,9 @@ const week47Households: Household[] = [
     defaultService: 'short_visit',
     handlerRestrictions: [],
     recurringSlots: ['morning', 'afternoon', 'evening'],
-    notes: '',
+    walkWindows: MOLLY_WALK_WINDOWS,
+    notes:
+      'Three hard daily walk windows: Morning 8:00–9:00 AM, Afternoon 2:00–4:00 PM, Evening 8:00–9:00 PM.',
   },
   {
     id: 'hh-milo-marley',
