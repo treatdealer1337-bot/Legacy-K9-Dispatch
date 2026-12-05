@@ -2108,6 +2108,11 @@ button {
   color: var(--success);
 }
 
+.generate-routes-flash-conflict {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .drive-snapshot,
 .upcoming-dirs {
   margin: 0 0 12px;
