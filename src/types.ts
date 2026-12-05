@@ -23,6 +23,7 @@ export type Partner = 'Chase' | 'Christina'
 
 export type AppView =
   | 'dispatch'
+  | 'my-schedule'
   | 'directory'
   | 'history'
   | 'actionable'
@@ -106,6 +107,15 @@ export interface CancellationLog {
   reason?: string
 }
 
+/** Care update from personal schedule (not the planning board). */
+export interface HandlerVisitUpdate {
+  comment?: string
+  photoUrl?: string
+  photoIds?: string[]
+  at: string
+  by: Partner
+}
+
 export interface Visit {
   id: string
   /** Business week number (e.g. 47) — calendar shows one week at a time */
@@ -127,6 +137,8 @@ export interface Visit {
   cancellation?: CancellationLog
   /** Links individual sit visits across a multi-day / multi-visit job */
   seriesId?: string
+  /** Personal-schedule photo + comment — never edited on the grab board */
+  handlerUpdate?: HandlerVisitUpdate
 }
 
 export interface NewVisitInput {

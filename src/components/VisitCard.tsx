@@ -1,3 +1,4 @@
+import { UNASSIGNED_WALK_REMINDER } from '../lib/dayCoverage'
 import type { Household, LogisticsFlag, Partner, Visit } from '../types'
 import { STATUS_LABELS, borderClass, petNames } from '../utils'
 
@@ -98,6 +99,15 @@ export function VisitCard({
         </div>
 
         {visit.notes ? <p className="job-notes">{visit.notes}</p> : null}
+
+        {!canceled &&
+        !done &&
+        visit.claimedBy.length === 0 &&
+        (visit.status === 'confirmed' ||
+          visit.status === 'pending' ||
+          visit.status === 'requested') ? (
+          <p className="unassigned-reminder">{UNASSIGNED_WALK_REMINDER}</p>
+        ) : null}
 
         {visit.sitCare ? (
           <div className="sit-care">
