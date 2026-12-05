@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   UNASSIGNED_WALK_REMINDER,
+  groupPersonalSchedule,
   personalDayVisits,
 } from '../lib/dayCoverage'
 import {
@@ -47,6 +48,7 @@ import type {
   HandlerVisitUpdate,
   Household,
   Partner,
+  Pet,
   Visit,
 } from '../types'
 import { DAYS, TIME_WINDOWS, borderClass, formatDuration } from '../utils'
@@ -71,6 +73,25 @@ function formatAddress(hh: Household): string {
   return parts.length ? parts.join(', ') : 'Address coming soon'
 }
 
+function formatPetLabel(pet: Pet): string {
+  return pet.nickname ? `${pet.name} (${pet.nickname})` : pet.name
+}
+
+function householdPetLine(household: Household): string | null {
+  if (household.pets.length === 0) return null
+  if (household.pets.length === 1) {
+    const pet = household.pets[0]
+    // Owner-named household (e.g. Mali) still shows the dog + nickname
+    if (
+      pet.nickname ||
+      pet.name.toLowerCase() !== household.name.toLowerCase()
+    ) {
+      return formatPetLabel(pet)
+    }
+    return null
+  }
+  return household.pets.map(formatPetLabel).join(' · ')
+}
 
 function galleryUrlsFromUpdate(
   update: HandlerVisitUpdate | undefined,
@@ -124,6 +145,7 @@ export function MySchedulePanel({
     () => (viewer ? personalDayVisits(dayVisits, viewer) : []),
     [dayVisits, viewer],
   )
+  const blocks = useMemo(() => groupPersonalSchedule(mine), [mine])
   const freeTime = useMemo(
     () => computeDayFreeTime(dayVisits, prefs.homeCareBufferMin),
     [dayVisits, prefs.homeCareBufferMin],
@@ -251,9 +273,10 @@ export function MySchedulePanel({
           <p>
             Grabbed walks for the day — separate from the planning board. Pick
             who you are each time (no default). Photo and comment live here
-            after a walk is claimed. Free gaps (after home-care buffer) are
-            listed so you can meet up. Export day for a field pack with
-            addresses and a photo gallery.
+            after a walk is claimed. Sit stretches (morning / afternoon /
+            evening) stay grouped as one client. Free gaps (after home-care
+            buffer) are listed so you can meet up. Export day for a field pack
+            with addresses and a photo gallery.
           </p>
         </div>
         <div
@@ -446,40 +469,114 @@ export function MySchedulePanel({
               </div>
 
               <ol className="my-schedule-list">
-                {mine.map((visit, index) => {
-                  const household = byId[visit.householdId]
+                {blocks.map((block) => {
+                  if (block.kind === 'single') {
+                    const visit = block.visit
+                    const index = mine.findIndex((v) => v.id === visit.id)
+                    const household = byId[visit.householdId]
+                    if (!household) return null
+                    const leg = snapshot.find(
+                      (l) =>
+                        l.fromVisitId === visit.id &&
+                        l.toVisitId !== HOME.id &&
+                        !l.sameStop,
+                    )
+                    const returnLeg =
+                      index === mine.length - 1
+                        ? snapshot.find(
+                            (l) =>
+                              l.fromVisitId === visit.id &&
+                              l.toVisitId === HOME.id,
+                          )
+                        : undefined
+                    const fromHome =
+                      index === 0
+                        ? snapshot.find((l) => l.fromVisitId === HOME.id)
+                        : undefined
+                    return (
+                      <li key={visit.id}>
+                        <PersonalVisitCard
+                          visit={visit}
+                          household={household}
+                          viewer={viewer}
+                          legLabel={leg?.label ?? returnLeg?.label}
+                          nextName={leg?.toName ?? returnLeg?.toName}
+                          fromHomeLabel={fromHome?.label}
+                          showAddress
+                          onSaveUpdate={onSaveUpdate}
+                          onMarkComplete={onMarkComplete}
+                        />
+                      </li>
+                    )
+                  }
+
+                  const household = byId[block.visits[0]?.householdId]
                   if (!household) return null
-                  const leg = snapshot.find(
-                    (l) =>
-                      l.fromVisitId === visit.id &&
-                      l.toVisitId !== HOME.id &&
-                      !l.sameStop,
-                  )
-                  const returnLeg =
-                    index === mine.length - 1
-                      ? snapshot.find(
-                          (l) =>
-                            l.fromVisitId === visit.id &&
-                            l.toVisitId === HOME.id,
-                        )
-                      : undefined
-                  const fromHome =
-                    index === 0
-                      ? snapshot.find((l) => l.fromVisitId === HOME.id)
-                      : undefined
+                  const petLine = householdPetLine(household)
+                  const windows = block.visits
+                    .map(
+                      (v) =>
+                        TIME_WINDOWS.find((w) => w.id === v.timeWindow)
+                          ?.label ?? v.timeWindow,
+                    )
+                    .join(' · ')
                   return (
-                    <li key={visit.id}>
-                      <PersonalVisitCard
-                        visit={visit}
-                        household={household}
-                        viewer={viewer}
-                        legLabel={leg?.label ?? returnLeg?.label}
-                        nextName={leg?.toName ?? returnLeg?.toName}
-                        fromHomeLabel={fromHome?.label}
-                        showAddress
-                        onSaveUpdate={onSaveUpdate}
-                        onMarkComplete={onMarkComplete}
-                      />
+                    <li key={block.seriesId} className="personal-series">
+                      <header className="personal-series-head">
+                        <div>
+                          <p className="personal-window">
+                            Sit stretch · {windows}
+                          </p>
+                          <h3>{household.name}</h3>
+                          {petLine ? (
+                            <p className="pet-list">{petLine}</p>
+                          ) : null}
+                        </div>
+                        <p className="personal-series-count">
+                          {block.visits.length} visits · one client
+                        </p>
+                      </header>
+                      <p className="personal-address">
+                        {formatAddress(household)}
+                      </p>
+                      <ol className="personal-series-list">
+                        {block.visits.map((visit) => {
+                          const index = mine.findIndex((v) => v.id === visit.id)
+                          const leg = snapshot.find(
+                            (l) =>
+                              l.fromVisitId === visit.id &&
+                              l.toVisitId !== HOME.id &&
+                              !l.sameStop,
+                          )
+                          const returnLeg =
+                            index === mine.length - 1
+                              ? snapshot.find(
+                                  (l) =>
+                                    l.fromVisitId === visit.id &&
+                                    l.toVisitId === HOME.id,
+                                )
+                              : undefined
+                          const fromHome =
+                            index === 0
+                              ? snapshot.find((l) => l.fromVisitId === HOME.id)
+                              : undefined
+                          return (
+                            <li key={visit.id}>
+                              <PersonalVisitCard
+                                visit={visit}
+                                household={household}
+                                viewer={viewer}
+                                legLabel={leg?.label ?? returnLeg?.label}
+                                nextName={leg?.toName ?? returnLeg?.toName}
+                                fromHomeLabel={fromHome?.label}
+                                nested
+                                onSaveUpdate={onSaveUpdate}
+                                onMarkComplete={onMarkComplete}
+                              />
+                            </li>
+                          )
+                        })}
+                      </ol>
                     </li>
                   )
                 })}
@@ -725,6 +822,7 @@ function PersonalVisitCard({
   fromHomeLabel,
   showAddress,
   stopIndex,
+  nested = false,
   exported = false,
   onSaveUpdate,
   onMarkComplete,
@@ -737,6 +835,7 @@ function PersonalVisitCard({
   fromHomeLabel?: string
   showAddress?: boolean
   stopIndex?: number
+  nested?: boolean
   exported?: boolean
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
@@ -839,9 +938,11 @@ function PersonalVisitCard({
     }
   }
 
+  const petLine = nested ? null : householdPetLine(household)
+
   return (
     <article
-      className={`personal-card ${borderClass(visit)}${done ? ' is-done' : ''}${exported ? ' exported-card' : ''}`}
+      className={`personal-card ${borderClass(visit)}${done ? ' is-done' : ''}${nested ? ' is-nested' : ''}${exported ? ' exported-card' : ''}`}
     >
       <div className="personal-card-top">
         <div>
@@ -852,10 +953,11 @@ function PersonalVisitCard({
             {' · '}
             {formatDuration(visit.durationMin)}
           </p>
-          <h3>{household.name}</h3>
-          {household.pets.length > 0 ? (
+          {nested ? null : <h3>{household.name}</h3>}
+          {petLine ? <p className="pet-list">{petLine}</p> : null}
+          {!petLine && !nested && household.pets.length > 1 ? (
             <p className="pet-list">
-              {household.pets.map((p) => p.name).join(' · ')}
+              {household.pets.map(formatPetLabel).join(' · ')}
             </p>
           ) : null}
         </div>

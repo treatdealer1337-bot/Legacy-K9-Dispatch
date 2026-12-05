@@ -222,8 +222,12 @@ export function AddVisitSheet({
                 onChange={(e) => setSitVisits(Number(e.target.value))}
               >
                 <option value={2}>2 visits · morning & evening</option>
-                <option value={3}>3 visits · morning, afternoon, evening</option>
-                <option value={4}>4 visits · morning through late</option>
+                <option value={3}>
+                  3 visits · morning, afternoon, evening (default stretch)
+                </option>
+                <option value={4}>
+                  4 visits · add late as needed
+                </option>
               </select>
             </label>
           ) : serviceType === 'house_sit' || dayStaySit ? (
