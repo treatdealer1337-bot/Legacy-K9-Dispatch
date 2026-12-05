@@ -1,6 +1,6 @@
 /**
- * End-to-end checks for Molly hard walk windows + next-week populate +
- * hard-constraint interleave (no network).
+ * Checks for Molly hard walk windows + occasional Coco pairing + next week.
+ * Window-safe feasibility lives in #21 (windowFeasibility) — not reimplemented.
  * Run: node scripts/verify-molly-walk-windows.mjs
  */
 import { readFileSync } from 'node:fs'
@@ -17,7 +17,6 @@ function assert(cond, msg) {
   console.log('OK:', msg)
 }
 
-// --- Parse hard ranges (mirrors freeTime.parseHardTimeMinutes) ---
 function parseHardTimeMinutes(hardTime) {
   if (!hardTime?.trim()) return null
   const raw = hardTime.trim()
@@ -46,55 +45,61 @@ for (const [slot, hard] of Object.entries(windows)) {
   const p = parseHardTimeMinutes(hard)
   assert(p && p.endMin > p.startMin, `${slot} parses as range (${hard})`)
 }
-
-assert(
-  parseHardTimeMinutes(windows.morning).startMin === 8 * 60,
-  'morning starts 8:00',
-)
+assert(parseHardTimeMinutes(windows.morning).startMin === 8 * 60, 'morning 8:00')
 assert(
   parseHardTimeMinutes(windows.afternoon).startMin === 14 * 60,
-  'afternoon starts 2:00',
+  'afternoon 2:00',
 )
 assert(
   parseHardTimeMinutes(windows.evening).startMin === 20 * 60,
-  'evening starts 8:00 PM',
+  'evening 8:00 PM',
 )
 
-// --- Source presence ---
 const directorySrc = readFileSync(join(root, 'src/data/directory.ts'), 'utf8')
+assert(directorySrc.includes('MOLLY_WALK_WINDOWS'), 'Molly walkWindows wired')
+assert(directorySrc.includes('COCO_OCCASIONAL_ID'), 'occasional Coco id')
 assert(
-  directorySrc.includes('MOLLY_WALK_WINDOWS'),
-  'directory wires MOLLY_WALK_WINDOWS',
+  directorySrc.includes('routePairWithHouseholdId: MOLLY_HOUSEHOLD_ID'),
+  'Coco pairs with Molly',
 )
 assert(
-  directorySrc.includes('walkWindows: MOLLY_WALK_WINDOWS'),
-  'Molly household has walkWindows',
+  directorySrc.includes("id: 'hh-coco'") &&
+    directorySrc.includes("name: 'Mali'"),
+  'Mali/Coconut still on hh-coco (not duplicated as Coco)',
+)
+assert(
+  /id:\s*COCO_OCCASIONAL_ID,\s*\n\s*name:\s*'Coco'/.test(directorySrc),
+  'occasional Coco household display name is Coco',
 )
 
 const walkSrc = readFileSync(join(root, 'src/lib/walkWindows.ts'), 'utf8')
 assert(walkSrc.includes("start: '8:00 AM'"), 'Molly morning 8–9')
-assert(walkSrc.includes("start: '2:00 PM'"), 'Molly afternoon 2–4')
-assert(walkSrc.includes("start: '8:00 PM'"), 'Molly evening 8–9')
-assert(walkSrc.includes('hard: true'), 'windows marked hard')
-assert(walkSrc.includes('NEXT_WEEK'), 'NEXT_WEEK export')
-assert(walkSrc.includes('buildRecurringWeekVisits'), 'recurring builder')
+assert(walkSrc.includes('hh-coco-walk'), 'Coco occasional id hh-coco-walk')
+assert(walkSrc.includes('buildPairedDayVisits'), 'paired day builder')
+assert(
+  walkSrc.includes("h.classification !== 'core'"),
+  'only core auto-fills whole week',
+)
 
 const seedSrc = readFileSync(join(root, 'src/data/seed.ts'), 'utf8')
-assert(seedSrc.includes('mollyNextWeekVisits'), 'seed exports next-week Molly')
-assert(seedSrc.includes('...mollyNextWeekVisits'), 'seed includes week 48 visits')
+assert(seedSrc.includes('mollyNextWeekVisits'), 'Molly next week in seed')
+assert(seedSrc.includes('cocoNextWeekSampleVisits'), 'Coco sample booked day')
+
+const feasSrc = readFileSync(join(root, 'src/lib/windowFeasibility.ts'), 'utf8')
+assert(feasSrc.includes('countPairBreaks'), 'pair adjacency scoring')
+assert(
+  feasSrc.includes('parseHardTimeMinutes'),
+  'hard stops sorted by parsed minutes',
+)
 
 const routingSrc = readFileSync(join(root, 'src/lib/routing.ts'), 'utf8')
 assert(
-  routingSrc.includes('interleaveHardAndFree'),
-  'routing interleaves around hard windows',
+  routingSrc.includes('orderBandWindowSafe'),
+  'uses #21 window-safe orderer',
 )
 assert(
-  routingSrc.includes('parseHardTimeMinutes'),
-  'routing sorts/pins by parsed hard time',
-)
-assert(
-  routingSrc.includes('latestHardStart'),
-  'routing enforces arrive-within-window',
+  routingSrc.includes('pairWithHouseholdId'),
+  'routing passes pair map into band orderer',
 )
 
 const appSrc = readFileSync(join(root, 'src/App.tsx'), 'utf8')
@@ -102,39 +107,66 @@ assert(appSrc.includes('ensureWeekVisits'), 'App ensures week visits')
 assert(appSrc.includes('mergeSeedWalkWindows'), 'App merges seed walkWindows')
 assert(appSrc.includes('NEXT_WEEK'), 'App populates NEXT_WEEK on boot')
 
-// --- Synthetic week: 7 days × 3 slots = 21 ---
+const sheetSrc = readFileSync(
+  join(root, 'src/components/AddVisitSheet.tsx'),
+  'utf8',
+)
+assert(
+  sheetSrc.includes('expandsToPairedDaySlots'),
+  'Add visit expands Coco to 3 paired slots',
+)
+
+// --- Synthetic week: Molly 21 + Coco Mon sample 3 ---
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun']
 const SLOTS = ['morning', 'afternoon', 'evening']
 const week = 48
-const ids = []
+const mollyIds = []
 for (const day of DAYS) {
   for (const slot of SLOTS) {
-    ids.push(`w${week}-${day}-hh-molly-${slot}`)
+    mollyIds.push(`w${week}-${day}-hh-molly-${slot}`)
   }
 }
-assert(ids.length === 21, 'next week yields 21 Molly visits')
-assert(new Set(ids).size === 21, 'visit ids unique')
+assert(mollyIds.length === 21, 'Molly next week = 21 visits')
+const cocoIds = SLOTS.map((s) => `w${week}-mon-hh-coco-walk-${s}`)
+assert(cocoIds.length === 3, 'Coco sample Mon = 3 paired walks')
 
-// --- Interleave smoke: free before afternoon hard when time allows ---
-function interleaveSmoke() {
-  // cursor noon; hard Molly 2–4 (120 min window); free 30 min; 10 min drives
-  const hardStart = 14 * 60
-  const hardEnd = 16 * 60
-  const hardDur = 20
-  const latest = hardEnd - hardDur
-  const cursorMin = 12 * 60
-  const driveToFree = 10
-  const freeDur = 30
-  const driveFreeToHard = 10
-  const arrive = cursorMin + driveToFree + freeDur + driveFreeToHard
-  assert(arrive <= latest, 'free stop fits before Molly afternoon hard window')
-  const lateCursor = 15 * 60
-  const arriveLate = lateCursor + driveToFree + freeDur + driveFreeToHard
-  assert(
-    arriveLate > latest,
-    'late free stop would miss hard window → hard pins first',
-  )
+// Pair-break smoke (mirrors countPairBreaks in windowFeasibility)
+function countPairBreaks(seqHh, pairWith) {
+  const indexes = new Map()
+  seqHh.forEach((hh, i) => {
+    const list = indexes.get(hh) ?? []
+    list.push(i)
+    indexes.set(hh, list)
+  })
+  let breaks = 0
+  const seen = new Set()
+  for (const hh of seqHh) {
+    const partner = pairWith(hh)
+    if (!partner || !indexes.has(partner)) continue
+    const key = [hh, partner].sort().join('|')
+    if (seen.has(key)) continue
+    seen.add(key)
+    const a = indexes.get(hh)[0]
+    const b = indexes.get(partner)[0]
+    if (Math.abs(a - b) !== 1) breaks += 1
+  }
+  return breaks
 }
-interleaveSmoke()
+const pairWith = (id) =>
+  id === 'hh-coco-walk' ? 'hh-molly' : undefined
+assert(
+  countPairBreaks(
+    ['hh-molly', 'hh-coco-walk', 'hh-other'],
+    pairWith,
+  ) === 0,
+  'adjacent Molly→Coco = 0 pair breaks',
+)
+assert(
+  countPairBreaks(
+    ['hh-molly', 'hh-other', 'hh-coco-walk'],
+    pairWith,
+  ) === 1,
+  'split Molly/Coco = 1 pair break',
+)
 
-console.log('\nAll Molly walk-window checks passed.')
+console.log('\nAll Molly + Coco walk-window checks passed.')

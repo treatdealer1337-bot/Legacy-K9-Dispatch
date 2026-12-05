@@ -1,5 +1,6 @@
 /**
- * One-shot: upsert Molly walkWindows + Week 48 hard walk visits.
+ * One-shot: upsert Molly walkWindows + Week 48 hard walks, plus occasional
+ * Coco (hh-coco-walk, ≠ Mali hh-coco) with a Monday paired sample day.
  *
  * Usage: node --env-file=.env.local scripts/migrate-molly-walk-windows.mjs
  */
@@ -57,6 +58,32 @@ async function main() {
   if (hhErr) throw hhErr
   console.log('Upserted hh-molly walkWindows (hard morning/afternoon/evening)')
 
+  const coco = {
+    id: 'hh-coco-walk',
+    name: 'Coco',
+    pets: [{ id: 'pet-coco-walk', name: 'Coco' }],
+    ownerName: '',
+    contactName: 'Coco',
+    address: { line1: 'TBD', city: 'Woodbridge', state: 'VA' },
+    classification: 'occasional',
+    customDurationMin: 30,
+    typicalPrice: 20,
+    defaultService: 'walk',
+    handlerRestrictions: [],
+    recurringSlots: ['morning', 'afternoon', 'evening'],
+    walkWindows: MOLLY_WALK_WINDOWS,
+    routePairWithHouseholdId: 'hh-molly',
+    notes:
+      'Occasional — three walks/day when booked, paired with Molly (same hard windows). Not Mali/Coconut (hh-coco). Address TBD.',
+  }
+  const { error: cocoErr } = await supabase.from('households').upsert({
+    id: coco.id,
+    payload: coco,
+    updated_at: new Date().toISOString(),
+  })
+  if (cocoErr) throw cocoErr
+  console.log('Upserted hh-coco-walk (occasional Coco ≠ Mali hh-coco)')
+
   const visits = []
   for (const day of DAYS) {
     for (const slot of SLOTS) {
@@ -85,23 +112,60 @@ async function main() {
     }
   }
 
+  // Sample booked Monday for occasional Coco (paired bands)
+  for (const slot of SLOTS) {
+    const id = `w${WEEK}-mon-hh-coco-walk-${slot}`
+    const visit = {
+      id,
+      weekNumber: WEEK,
+      householdId: 'hh-coco-walk',
+      day: 'mon',
+      timeWindow: slot,
+      hardTime: formatHard(slot),
+      durationMin: 30,
+      price: 20,
+      serviceType: 'walk',
+      status: 'confirmed',
+      claimedBy: [],
+      notes: `Paired with Molly · ${slot} · ${formatHard(slot)}`,
+    }
+    visits.push({
+      id,
+      week_number: WEEK,
+      day: 'mon',
+      payload: visit,
+      updated_at: new Date().toISOString(),
+    })
+  }
+
   const { error: vErr } = await supabase.from('visits').upsert(visits)
   if (vErr) throw vErr
-  console.log(`Upserted ${visits.length} Week ${WEEK} Molly hard-window visits`)
+  console.log(
+    `Upserted ${visits.length} Week ${WEEK} visits (Molly 21 + Coco Mon 3)`,
+  )
 
   const { data: check, error: cErr } = await supabase
     .from('visits')
     .select('id, payload')
     .eq('week_number', WEEK)
-    .like('id', `w${WEEK}-%-hh-molly-%`)
   if (cErr) throw cErr
-  const hard = (check ?? []).filter((r) => r.payload?.hardTime)
+  const molly = (check ?? []).filter((r) =>
+    r.id.startsWith(`w${WEEK}-`) && r.payload?.householdId === 'hh-molly',
+  )
+  const cocoRows = (check ?? []).filter(
+    (r) => r.payload?.householdId === 'hh-coco-walk',
+  )
+  const mali = await supabase
+    .from('households')
+    .select('id, payload')
+    .eq('id', 'hh-coco')
+    .maybeSingle()
   console.log(
-    `Verify: week ${WEEK} Molly rows=${check?.length ?? 0}, with hardTime=${hard.length}`,
+    `Verify: Molly W${WEEK}=${molly.length}, Coco-walk=${cocoRows.length}, Mali hh-coco name=${mali.data?.payload?.name ?? 'missing'}`,
   )
   for (const slot of SLOTS) {
-    const sample = hard.find((r) => r.payload?.timeWindow === slot)
-    console.log(' ', slot, sample?.payload?.hardTime ?? 'MISSING')
+    const sample = molly.find((r) => r.payload?.timeWindow === slot)
+    console.log(' Molly', slot, sample?.payload?.hardTime ?? 'MISSING')
   }
 }
 

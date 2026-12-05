@@ -78,6 +78,14 @@ export function DirectoryPanel({ households }: DirectoryPanelProps) {
                   </p>
                 )
               : null}
+            {hh.routePairWithHouseholdId ? (
+              <p className="dir-meta">
+                <span className="dir-label">Route pair</span>{' '}
+                {households.find((x) => x.id === hh.routePairWithHouseholdId)
+                  ?.name ?? hh.routePairWithHouseholdId}{' '}
+                (same-band when booked)
+              </p>
+            ) : null}
             {hh.handlerRestrictions.length > 0 ? (
               <p className="dir-warn">
                 Restricted: {hh.handlerRestrictions.join(', ')}

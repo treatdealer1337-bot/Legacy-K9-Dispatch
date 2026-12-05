@@ -368,6 +368,32 @@ function twoOptNeighbors(route: Visit[]): Visit[][] {
  * Order one time-window band so hard appointments + soft bounds are met
  * given road travel times. Returns conflicts when no sequence fits.
  */
+/** Count how many route-pair households in this band are not adjacent. */
+export function countPairBreaks(
+  seq: Visit[],
+  pairWithHouseholdId: (householdId: string) => string | undefined,
+): number {
+  const indexes = new Map<string, number[]>()
+  seq.forEach((v, i) => {
+    const list = indexes.get(v.householdId) ?? []
+    list.push(i)
+    indexes.set(v.householdId, list)
+  })
+  let breaks = 0
+  const seen = new Set<string>()
+  for (const v of seq) {
+    const partner = pairWithHouseholdId(v.householdId)
+    if (!partner || !indexes.has(partner)) continue
+    const key = [v.householdId, partner].sort().join('|')
+    if (seen.has(key)) continue
+    seen.add(key)
+    const a = indexes.get(v.householdId)![0]!
+    const b = indexes.get(partner)![0]!
+    if (Math.abs(a - b) !== 1) breaks += 1
+  }
+  return breaks
+}
+
 export function orderBandWindowSafe(opts: {
   band: Visit[]
   visitPointIndex: Map<string, number>
@@ -375,6 +401,8 @@ export function orderBandWindowSafe(opts: {
   startPointIdx: number
   clockMin: MinuteOfDay
   householdLabel: (visit: Visit) => string
+  /** Optional: householdId → paired householdId for adjacency preference. */
+  pairWithHouseholdId?: (householdId: string) => string | undefined
 }): BandFeasibleOrder {
   const {
     band,
@@ -415,14 +443,21 @@ export function orderBandWindowSafe(opts: {
     }
   }
 
+  const pairWith = opts.pairWithHouseholdId ?? (() => undefined)
+
   const stays = band.filter((v) => isDayStay(v))
   const hard = band
     .filter((v) => !isDayStay(v) && Boolean(v.hardTime?.trim()))
-    .sort(
-      (a, b) =>
-        (a.hardTime ?? '').localeCompare(b.hardTime ?? '') ||
-        a.id.localeCompare(b.id),
-    )
+    .sort((a, b) => {
+      const as = parseHardTimeMinutes(a.hardTime)?.startMin ?? 0
+      const bs = parseHardTimeMinutes(b.hardTime)?.startMin ?? 0
+      if (as !== bs) return as - bs
+      // Prefer pair target (Molly) before paired client (Coco) when same window
+      const aIsTarget = pairWith(b.householdId) === a.householdId
+      const bIsTarget = pairWith(a.householdId) === b.householdId
+      if (aIsTarget !== bIsTarget) return aIsTarget ? -1 : 1
+      return a.id.localeCompare(b.id)
+    })
   const freeAll = band.filter((v) => !isDayStay(v) && !v.hardTime?.trim())
   const freeGeo = freeAll.filter((v) => visitPointIndex.has(v.id))
   const freeUngeo = freeAll
@@ -504,7 +539,11 @@ export function orderBandWindowSafe(opts: {
   )
   candidates.push([...hard, ...legacyNn, ...freeUngeo, ...stays])
 
-  let bestFeasible: { seq: Visit[]; ev: SequenceEval } | null = null
+  let bestFeasible: {
+    seq: Visit[]
+    ev: SequenceEval
+    pairBreaks: number
+  } | null = null
   let bestInfeasible: { seq: Visit[]; ev: SequenceEval } | null = null
 
   const seen = new Set<string>()
@@ -513,12 +552,15 @@ export function orderBandWindowSafe(opts: {
     if (seen.has(key)) continue
     seen.add(key)
     const ev = score(seq)
+    const pairBreaks = countPairBreaks(seq, pairWith)
     if (ev.ok) {
       if (
         !bestFeasible ||
-        ev.totalDriveMin < bestFeasible.ev.totalDriveMin
+        pairBreaks < bestFeasible.pairBreaks ||
+        (pairBreaks === bestFeasible.pairBreaks &&
+          ev.totalDriveMin < bestFeasible.ev.totalDriveMin)
       ) {
-        bestFeasible = { seq, ev }
+        bestFeasible = { seq, ev, pairBreaks }
       }
     } else if (
       !bestInfeasible ||

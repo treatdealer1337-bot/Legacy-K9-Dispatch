@@ -71,22 +71,34 @@ function loadViewer(): Partner | null {
   return null
 }
 
-/** Copy hard walkWindows from seed directory onto live household payloads. */
+/** Copy hard walkWindows / route pairs from seed onto live household payloads. */
 function mergeSeedWalkWindows(dir: Household[]): Household[] {
   const seedById = Object.fromEntries(seedDirectory.map((h) => [h.id, h]))
-  return dir.map((h) => {
+  const merged = dir.map((h) => {
     const seed = seedById[h.id]
-    if (!seed?.walkWindows) return h
+    if (!seed) return h
+    if (!seed.walkWindows && !seed.routePairWithHouseholdId) return h
     return {
       ...h,
-      walkWindows: seed.walkWindows,
+      walkWindows: seed.walkWindows ?? h.walkWindows,
+      routePairWithHouseholdId:
+        seed.routePairWithHouseholdId ?? h.routePairWithHouseholdId,
       recurringSlots: seed.recurringSlots ?? h.recurringSlots,
       notes:
-        h.notes?.includes('hard daily walk') || h.notes?.includes('Hard window')
+        h.notes?.includes('hard daily walk') ||
+        h.notes?.includes('Hard window') ||
+        h.notes?.includes('Occasional — three walks')
           ? h.notes
           : seed.notes || h.notes,
     }
   })
+  // Ensure seed-only households (occasional Coco) exist on the live board
+  for (const seed of seedDirectory) {
+    if (merged.some((h) => h.id === seed.id)) continue
+    if (!seed.walkWindows && !seed.routePairWithHouseholdId) continue
+    merged.push(seed)
+  }
+  return merged
 }
 
 function ensureWeekVisits(

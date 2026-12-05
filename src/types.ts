@@ -113,6 +113,11 @@ export interface Household {
    */
   walkWindows?: Partial<Record<TimeWindow, WalkWindow>>
   /**
+   * When set, route generation prefers keeping this household adjacent to
+   * the paired household inside the same time band (e.g. Coco ↔ Molly).
+   */
+  routePairWithHouseholdId?: string
+  /**
    * How pet sits land on the stretch schedule.
    * `visits` (default) = itemized morning/afternoon/evening entries.
    * `day_stay` = one long on-site block (e.g. Amy 12–8).

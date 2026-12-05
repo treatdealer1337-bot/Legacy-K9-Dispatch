@@ -1,7 +1,9 @@
 import type { DayId, TimeWindow, Visit, VisitStatus } from '../types'
 import { directory } from './directory'
 import {
+  buildPairedDayVisits,
   buildRecurringWeekVisits,
+  COCO_OCCASIONAL_ID,
   NEXT_WEEK,
 } from '../lib/walkWindows'
 import { resolveDuration } from '../utils'
@@ -78,11 +80,22 @@ export const k9BadgeDemoRequestedVisits: Visit[] =
       : []
 
 const mollyHousehold = directory.find((h) => h.id === 'hh-molly')!
+const cocoOccasional = directory.find((h) => h.id === COCO_OCCASIONAL_ID)!
 
 /** Week 48 — Molly hard walk windows (morning / afternoon / evening × 7 days). */
 export const mollyNextWeekVisits: Visit[] = buildRecurringWeekVisits(
   mollyHousehold,
   NEXT_WEEK,
+)
+
+/**
+ * Week 48 sample booked day for occasional Coco (Mon) — three walks paired
+ * with Molly’s bands. Other days stay empty until booked.
+ */
+export const cocoNextWeekSampleVisits: Visit[] = buildPairedDayVisits(
+  cocoOccasional,
+  NEXT_WEEK,
+  'mon',
 )
 
 /** Week 47 schedule — bones only; price stored, duration = 30 unless client says otherwise */
@@ -359,6 +372,8 @@ export const seedVisits: Visit[] = [
 
   // Next week: Molly’s three hard daily walk windows (7 × morning/afternoon/evening)
   ...mollyNextWeekVisits,
+  // Next week sample: occasional Coco booked Monday (paired with Molly)
+  ...cocoNextWeekSampleVisits,
 ]
 
 const k9BadgeDemoVisitIds = new Set(

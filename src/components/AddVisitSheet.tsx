@@ -7,7 +7,10 @@ import type {
   SitCare,
   TimeWindow,
 } from '../types'
-import { hardTimeForSlot } from '../lib/walkWindows'
+import {
+  expandsToPairedDaySlots,
+  hardTimeForSlot,
+} from '../lib/walkWindows'
 import {
   SERVICE_TYPES,
   TIME_WINDOWS,
@@ -150,6 +153,36 @@ export function AddVisitSheet({
           notes: notes.trim() || undefined,
           sitCare,
           status: household.classification === 'core' ? 'confirmed' : 'requested',
+          seriesId,
+        })
+      }
+    } else if (expandsToPairedDaySlots(household)) {
+      // Occasional Coco: booking a day → three walks paired with Molly’s bands
+      const slots = household.recurringSlots ?? [
+        'morning',
+        'afternoon',
+        'evening',
+      ]
+      const seriesId = `pair-${household.id}-${Date.now()}`
+      for (const slot of slots) {
+        onSave({
+          householdId: household.id,
+          timeWindow: slot,
+          hardTime:
+            hardTimeForSlot(household, slot) ||
+            hardTime.trim() ||
+            undefined,
+          durationMin,
+          price: resolvedPrice,
+          serviceType,
+          notes:
+            notes.trim() ||
+            `Paired with Molly · ${slot}${
+              hardTimeForSlot(household, slot)
+                ? ` · ${hardTimeForSlot(household, slot)}`
+                : ''
+            }`,
+          status: 'requested',
           seriesId,
         })
       }

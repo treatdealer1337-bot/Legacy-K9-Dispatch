@@ -15,6 +15,15 @@ export const MOLLY_WALK_WINDOWS: Partial<Record<TimeWindow, WalkWindow>> = {
   evening: { start: '8:00 PM', end: '9:00 PM', hard: true },
 }
 
+/**
+ * Occasional Coco — NOT Mali / Coconut (`hh-coco`).
+ * Same hard windows as Molly; when booked, three walks pair band-for-band.
+ */
+export const COCO_OCCASIONAL_ID = 'hh-coco-walk'
+export const MOLLY_HOUSEHOLD_ID = 'hh-molly'
+/** Mali / Coconut pet-sit client — keep separate from occasional Coco. */
+export const MALI_COCONUT_ID = 'hh-coco'
+
 /** Next business week relative to the live board (Week 47 → 48). */
 export const NEXT_WEEK = CURRENT_WEEK + 1
 
@@ -80,14 +89,67 @@ export function buildRecurringWeekVisits(
   return out
 }
 
-/** Households that should auto-populate hard walk windows onto a week. */
+/**
+ * Core clients with hard walk windows auto-fill a whole week (Molly).
+ * Occasional clients (Coco) only expand on booked days — not here.
+ */
 export function householdsWithHardWalkWindows(
   directory: Household[],
 ): Household[] {
   return directory.filter((h) => {
+    if (h.classification !== 'core') return false
     if (!h.recurringSlots?.length || !h.walkWindows) return false
     return h.recurringSlots.some((s) => h.walkWindows?.[s]?.hard)
   })
+}
+
+/**
+ * Build the three same-band walks for an occasional paired client on one day
+ * (Coco morning/afternoon/evening alongside Molly’s hard windows).
+ */
+export function buildPairedDayVisits(
+  household: Household,
+  weekNumber: number,
+  day: DayId,
+): Visit[] {
+  const slots =
+    household.recurringSlots?.length
+      ? household.recurringSlots
+      : (['morning', 'afternoon', 'evening'] as TimeWindow[])
+  const serviceType = household.defaultService
+  const durationMin = resolveDuration(household, serviceType)
+  const price = household.typicalPrice ?? 0
+  return slots.map((slot) => ({
+    id: visitIdForRecurring(weekNumber, day, household.id, slot),
+    weekNumber,
+    householdId: household.id,
+    day,
+    timeWindow: slot,
+    hardTime: hardTimeForSlot(household, slot),
+    durationMin,
+    price,
+    serviceType,
+    status: 'confirmed' as const,
+    claimedBy: [] as Visit['claimedBy'],
+    notes: household.routePairWithHouseholdId
+      ? `Paired with Molly · ${slot}${
+          hardTimeForSlot(household, slot)
+            ? ` · ${hardTimeForSlot(household, slot)}`
+            : ''
+        }`
+      : hardTimeForSlot(household, slot)
+        ? `Hard window ${hardTimeForSlot(household, slot)}`
+        : undefined,
+  }))
+}
+
+/** True when booking this household should expand to all recurring slots. */
+export function expandsToPairedDaySlots(household: Household | undefined): boolean {
+  return Boolean(
+    household?.routePairWithHouseholdId &&
+      household.recurringSlots &&
+      household.recurringSlots.length > 1,
+  )
 }
 
 /**

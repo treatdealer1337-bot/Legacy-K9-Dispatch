@@ -332,6 +332,8 @@ export async function optimizeHandlerRoute(
   const byId = Object.fromEntries(directory.map((h) => [h.id, h]))
   const householdLabel = (v: Visit) =>
     byId[v.householdId]?.name ?? v.householdId
+  const pairWithHouseholdId = (householdId: string) =>
+    byId[householdId]?.routePairWithHouseholdId
 
   // Collect all points we need for a shared matrix (Home + every geocoded stop)
   const points: LatLng[] = [homeCoords()]
@@ -377,6 +379,7 @@ export async function optimizeHandlerRoute(
       startPointIdx: startIdx,
       clockMin: bandClock,
       householdLabel,
+      pairWithHouseholdId,
     })
 
     if (!result.feasible) {
