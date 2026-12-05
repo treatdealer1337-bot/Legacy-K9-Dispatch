@@ -1229,16 +1229,52 @@ a.pricing-link {
   background: rgba(255, 255, 255, 0.03);
 }
 
+.library-item-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .library-item strong {
   font-family: var(--display);
   font-size: 0.98rem;
   font-weight: 600;
 }
 
-.library-item span {
+.library-item-author {
+  margin: 0;
+  color: var(--accent-strong);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.library-author-credit {
+  color: var(--text-dim);
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+.library-item-author-note {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.library-item-blurb {
   color: var(--text-muted);
   font-size: 0.88rem;
   line-height: 1.4;
+}
+
+.library-item-link {
+  margin-top: 4px;
+  color: var(--accent-strong);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .muted-center.soft {
