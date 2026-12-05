@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { HelpTroubleControl } from './HelpTroubleControl'
 import { clientSupabase } from './supabase'
 
 interface AuthScreenProps {
@@ -150,6 +151,13 @@ export function AuthScreen({ onAuthed }: AuthScreenProps) {
             </button>
           </div>
         </form>
+
+        <HelpTroubleControl
+          placement="auth"
+          signedIn={false}
+          contactEmail={email}
+          contextError={error}
+        />
       </div>
     </section>
   )

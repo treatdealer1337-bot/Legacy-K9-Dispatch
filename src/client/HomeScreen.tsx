@@ -20,6 +20,7 @@ import {
   speciesLabel,
   type PetSpecies,
 } from './species'
+import { HelpTroubleControl } from './HelpTroubleControl'
 import { clientSupabase } from './supabase'
 
 interface HomeScreenProps {
@@ -367,6 +368,13 @@ export function HomeScreen({
           Edit profile
         </button>
       </div>
+
+      <HelpTroubleControl
+        placement="home"
+        signedIn
+        contactEmail={email ?? ''}
+        reporterName={home.client?.full_name ?? ''}
+      />
     </section>
   )
 }
