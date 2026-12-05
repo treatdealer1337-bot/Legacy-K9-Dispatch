@@ -1,4 +1,4 @@
-import { CURRENT_WEEK, TODAY_DAY } from '../data/weeks'
+import { CURRENT_WEEK, getTodayDay } from '../data/weeks'
 import type { DayId, Household, Visit } from '../types'
 import { DAYS } from '../utils'
 
@@ -42,7 +42,7 @@ export function isPendingUnapproved(visit: Visit): boolean {
 export function urgencyForVisit(visit: Visit): ActionableUrgency {
   if (visit.weekNumber < CURRENT_WEEK) return 'urgent'
   if (visit.weekNumber > CURRENT_WEEK) return 'soon'
-  const today = DAY_ORDER[TODAY_DAY]
+  const today = DAY_ORDER[getTodayDay()]
   const day = DAY_ORDER[visit.day]
   if (day <= today) return 'urgent'
   if (day === today + 1) return 'soon'
@@ -120,7 +120,7 @@ export function placeholderActionableItems(): ActionableItem[] {
       subtitle: 'W47 · Fri · afternoon',
       statusLabel: 'Pending confirm',
       weekNumber: CURRENT_WEEK,
-      day: TODAY_DAY,
+      day: getTodayDay(),
       timeWindow: 'afternoon',
       urgency: 'urgent',
       placeholder: true,
@@ -134,7 +134,7 @@ export function placeholderActionableItems(): ActionableItem[] {
       subtitle: 'Portal · walk / sit request',
       statusLabel: 'Unapproved',
       weekNumber: CURRENT_WEEK,
-      day: TODAY_DAY,
+      day: getTodayDay(),
       timeWindow: 'morning',
       urgency: 'soon',
       placeholder: true,
@@ -148,7 +148,7 @@ export function placeholderActionableItems(): ActionableItem[] {
       subtitle: 'Walk temperament / sitting dates',
       statusLabel: 'Review',
       weekNumber: CURRENT_WEEK,
-      day: TODAY_DAY,
+      day: getTodayDay(),
       timeWindow: 'evening',
       urgency: 'normal',
       placeholder: true,
