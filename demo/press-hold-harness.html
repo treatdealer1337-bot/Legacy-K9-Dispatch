@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Press-hold reorder harness</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 16px;
+        background: #121820;
+        color: #eee;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+        max-width: 360px;
+      }
+      li {
+        padding: 16px;
+        border: 1px solid #3a5f7a;
+        border-radius: 12px;
+        background: #1a2430;
+        touch-action: pan-y;
+      }
+      li.is-dragging {
+        opacity: 0.7;
+        outline: 2px solid #4f9cff;
+      }
+      li.is-drop-target {
+        box-shadow: 0 0 0 2px #4f9cff;
+      }
+      #log {
+        margin-top: 12px;
+        font-size: 14px;
+        color: #f0b35a;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Press-hold harness</h1>
+    <p>Hold ~420ms, then drag. Scroll cancels before arm.</p>
+    <ol id="list" aria-label="Harness stops">
+      <li data-id="a">Alfie · morning</li>
+      <li data-id="b">Molly · morning</li>
+      <li data-id="c">Scotti · afternoon</li>
+    </ol>
+    <p id="log">idle</p>
+    <script>
+      const HOLD_MS = 420
+      const CANCEL_MOVE_PX = 10
+      const list = document.getElementById('list')
+      const log = document.getElementById('log')
+      let ids = [...list.querySelectorAll('li')].map((el) => el.dataset.id)
+      let start = null
+      let dragging = false
+      let overIndex = null
+      let timer = null
+
+      function render(order) {
+        ids = order
+        const nodes = [...list.children]
+        const byId = Object.fromEntries(nodes.map((n) => [n.dataset.id, n]))
+        list.replaceChildren(...order.map((id) => byId[id]))
+      }
+
+      function hitIndex(y) {
+        let best = null
+        ;[...list.children].forEach((el, i) => {
+          const r = el.getBoundingClientRect()
+          const d = Math.abs(y - (r.top + r.height / 2))
+          if (!best || d < best.d) best = { i, d }
+        })
+        return best?.i ?? null
+      }
+
+      function clearTimer() {
+        if (timer != null) {
+          clearTimeout(timer)
+          timer = null
+        }
+      }
+
+      list.addEventListener('pointerdown', (e) => {
+        const li = e.target.closest('li')
+        if (!li || e.button !== 0) return
+        const index = [...list.children].indexOf(li)
+        start = {
+          id: li.dataset.id,
+          index,
+          x: e.clientX,
+          y: e.clientY,
+          pointerId: e.pointerId,
+        }
+        log.textContent = 'arming…'
+        clearTimer()
+        timer = setTimeout(() => {
+          if (!start) return
+          dragging = true
+          overIndex = start.index
+          li.classList.add('is-dragging')
+          try {
+            li.setPointerCapture(e.pointerId)
+          } catch {}
+          log.textContent = 'dragging ' + start.id
+        }, HOLD_MS)
+      })
+
+      list.addEventListener('pointermove', (e) => {
+        if (!start) return
+        const dx = e.clientX - start.x
+        const dy = e.clientY - start.y
+        if (!dragging) {
+          if (Math.hypot(dx, dy) > CANCEL_MOVE_PX) {
+            clearTimer()
+            start = null
+            log.textContent = 'scroll cancel'
+          }
+          return
+        }
+        e.preventDefault()
+        const next = hitIndex(e.clientY)
+        ;[...list.children].forEach((el, i) => {
+          el.classList.toggle('is-drop-target', i === next && el.dataset.id !== start.id)
+        })
+        overIndex = next
+      })
+
+      function end(e) {
+        clearTimer()
+        const from = start?.index
+        const to = overIndex
+        const id = start?.id
+        ;[...list.children].forEach((el) =>
+          el.classList.remove('is-dragging', 'is-drop-target'),
+        )
+        if (dragging && id != null) {
+          try {
+            e.currentTarget
+              .querySelector(`[data-id="${id}"]`)
+              ?.releasePointerCapture(e.pointerId)
+          } catch {}
+        }
+        const was = dragging
+        dragging = false
+        start = null
+        overIndex = null
+        if (was && from != null && to != null && from !== to) {
+          const next = [...ids]
+          const [item] = next.splice(from, 1)
+          next.splice(to, 0, item)
+          render(next)
+          log.textContent = 'reordered: ' + next.join(',')
+        } else if (!was) {
+          log.textContent = log.textContent === 'scroll cancel' ? 'scroll cancel' : 'idle'
+        }
+      }
+
+      list.addEventListener('pointerup', end)
+      list.addEventListener('pointercancel', end)
+      list.addEventListener('contextmenu', (e) => e.preventDefault())
+    </script>
+  </body>
+</html>

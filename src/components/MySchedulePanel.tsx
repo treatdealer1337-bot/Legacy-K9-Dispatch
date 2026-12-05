@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { usePressHoldReorder } from '../hooks/usePressHoldReorder'
 import {
   UNASSIGNED_WALK_REMINDER,
   groupPersonalSchedule,
   personalDayVisits,
 } from '../lib/dayCoverage'
+import {
+  applyPersonalReorder,
+  type ManualRescheduleResult,
+} from '../lib/manualReschedule'
 import {
   computeDayFreeTime,
   DEFAULT_HOME_CARE_BUFFER_MIN,
@@ -63,6 +68,8 @@ interface MySchedulePanelProps {
   onDayChange: (day: DayId) => void
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
+  onManualReschedule?: (result: ManualRescheduleResult) => void
+  rescheduleFlash?: string | null
 }
 
 function formatAddress(hh: Household): string {
@@ -118,6 +125,8 @@ export function MySchedulePanel({
   onDayChange,
   onSaveUpdate,
   onMarkComplete,
+  onManualReschedule,
+  rescheduleFlash,
 }: MySchedulePanelProps) {
   const [exported, setExported] = useState(false)
   const byId = useMemo(
@@ -145,7 +154,23 @@ export function MySchedulePanel({
     () => (viewer ? personalDayVisits(dayVisits, viewer) : []),
     [dayVisits, viewer],
   )
+  const mineIds = useMemo(() => mine.map((v) => v.id), [mine])
   const blocks = useMemo(() => groupPersonalSchedule(mine), [mine])
+  const reorder = usePressHoldReorder({
+    itemIds: mineIds,
+    disabled: !viewer || !onManualReschedule || mine.length < 2,
+    onReorder: (fromIndex, toIndex) => {
+      if (!viewer || !onManualReschedule) return
+      const result = applyPersonalReorder({
+        ordered: mine,
+        fromIndex,
+        toIndex,
+        partner: viewer,
+        directory,
+      })
+      if (result) onManualReschedule(result)
+    },
+  })
   const freeTime = useMemo(
     () => computeDayFreeTime(dayVisits, prefs.homeCareBufferMin),
     [dayVisits, prefs.homeCareBufferMin],
@@ -274,9 +299,11 @@ export function MySchedulePanel({
             Grabbed walks for the day — separate from the planning board. Pick
             who you are each time (no default). Photo and comment live here
             after a walk is claimed. Sit stretches (morning / afternoon /
-            evening) stay grouped as one client. Free gaps (after home-care
-            buffer) are listed so you can meet up. Export day for a field pack
-            with addresses and a photo gallery.
+            evening) stay grouped as one client. Press and hold a walk, then
+            drag to a new spot — route order updates; window / tight-drive
+            warnings stay warn-only. Free gaps (after home-care buffer) are
+            listed so you can meet up. Export day for a field pack with
+            addresses and a photo gallery.
           </p>
         </div>
         <div
@@ -468,13 +495,34 @@ export function MySchedulePanel({
                 </p>
               </div>
 
-              <ol className="my-schedule-list">
+              {rescheduleFlash ? (
+                <p className="reschedule-flash" role="status">
+                  {rescheduleFlash}
+                </p>
+              ) : null}
+              {reorder.draggingId || reorder.armed ? (
+                <p className="reschedule-hint is-live" aria-live="polite">
+                  {reorder.draggingId
+                    ? 'Drag to a new stop — release to lock order'
+                    : 'Hold a moment longer…'}
+                </p>
+              ) : mine.length > 1 ? (
+                <p className="reschedule-hint">
+                  Press and hold a walk, then drag to reschedule. Scroll still
+                  works until the hold catches.
+                </p>
+              ) : null}
+
+              <ol
+                className={`my-schedule-list ${reorder.listClassName}`}
+                aria-label={`${viewer}'s stops — press and hold to reorder`}
+              >
                 {blocks.map((block) => {
                   if (block.kind === 'single') {
                     const visit = block.visit
                     const index = mine.findIndex((v) => v.id === visit.id)
                     const household = byId[visit.householdId]
-                    if (!household) return null
+                    if (!household || index < 0) return null
                     const leg = snapshot.find(
                       (l) =>
                         l.fromVisitId === visit.id &&
@@ -493,8 +541,9 @@ export function MySchedulePanel({
                       index === 0
                         ? snapshot.find((l) => l.fromVisitId === HOME.id)
                         : undefined
+                    const itemProps = reorder.getItemProps(visit.id, index)
                     return (
-                      <li key={visit.id}>
+                      <li key={visit.id} {...itemProps}>
                         <PersonalVisitCard
                           visit={visit}
                           household={household}
@@ -542,6 +591,7 @@ export function MySchedulePanel({
                       <ol className="personal-series-list">
                         {block.visits.map((visit) => {
                           const index = mine.findIndex((v) => v.id === visit.id)
+                          if (index < 0) return null
                           const leg = snapshot.find(
                             (l) =>
                               l.fromVisitId === visit.id &&
@@ -560,8 +610,12 @@ export function MySchedulePanel({
                             index === 0
                               ? snapshot.find((l) => l.fromVisitId === HOME.id)
                               : undefined
+                          const itemProps = reorder.getItemProps(
+                            visit.id,
+                            index,
+                          )
                           return (
-                            <li key={visit.id}>
+                            <li key={visit.id} {...itemProps}>
                               <PersonalVisitCard
                                 visit={visit}
                                 household={household}
