@@ -81,7 +81,10 @@ export interface Household {
   classification: ClientClass
   /** Established custom duration in minutes — never replaced by a default */
   customDurationMin?: number
-  /** Usual visit price in dollars (schedule numbers are price, not time) */
+  /**
+   * Opaque per-client rate for future earnings export (LH-13/LH-14).
+   * Custom — never show as standard pricing in dispatch UI.
+   */
   typicalPrice?: number
   defaultService: ServiceType
   /** Partners who must NOT be assigned */
@@ -126,7 +129,10 @@ export interface Visit {
   hardTime?: string
   /** Estimated time on site (minutes) — separate from price */
   durationMin: number
-  /** Visit price in dollars — the number from the schedule list */
+  /**
+   * Opaque stored rate (custom per client). Do not render in dispatch UI;
+   * weekly earnings/tax export is LH-13/LH-14 once Chase supplies all rates.
+   */
   price: number
   serviceType: ServiceType
   status: VisitStatus
