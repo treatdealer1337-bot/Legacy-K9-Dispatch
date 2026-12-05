@@ -610,15 +610,210 @@ button {
 
 .view-tabs {
   display: grid;
-  grid-template-columns: 1.15fr 1.15fr 0.85fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 14px;
 }
 
-.view-tabs .history-tab {
-  font-size: 0.72rem;
-  min-height: 36px;
+.view-tabs .history-tab,
+.view-tabs .actionable-tab {
+  font-size: 0.68rem;
+  min-height: 40px;
   opacity: 0.92;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 2px;
+  line-height: 1.15;
+}
+
+.actionable-tab-label {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.actionable-tab-badges {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.actionable-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.15rem;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+}
+
+.actionable-count-badge.has-items {
+  color: # Immediate018;
+  background: #ffb454;
+  border-color: #ff9a2e;
+}
+
+.actionable-urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.actionable-urgency-pill.is-urgent,
+.actionable-urgency-pill.nav-pill.is-urgent {
+  color: #ffd5d0;
+  background: rgba(220, 70, 55, 0.22);
+  border-color: rgba(230, 90, 70, 0.55);
+}
+
+.actionable-urgency-pill.is-soon,
+.actionable-urgency-pill.nav-pill.is-soon {
+  color: #ffe2b0;
+  background: rgba(230, 160, 50, 0.2);
+  border-color: rgba(240, 170, 60, 0.5);
+}
+
+.actionable-urgency-pill.is-normal {
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--border);
+}
+
+.actionable-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.actionable-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actionable-count-chip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.actionable-placeholder-note {
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(240, 170, 60, 0.45);
+  background: rgba(240, 170, 60, 0.08);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.actionable-placeholder-note code {
+  font-size: 0.78rem;
+  color: #ffd39a;
+}
+
+.actionable-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.actionable-card {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.actionable-card:disabled {
+  cursor: default;
+  opacity: 0.95;
+}
+
+.actionable-card.is-placeholder {
+  border-style: dashed;
+}
+
+.actionable-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.actionable-card-top h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.actionable-subtitle {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.actionable-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.actionable-placeholder-tag,
+.actionable-open-hint {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.actionable-source {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+@media (max-width: 420px) {
+  .view-tabs {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .pet-list {

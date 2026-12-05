@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -7,6 +8,10 @@ import { VisitCard } from './components/VisitCard'
 import { VoiceBar } from './components/VoiceBar'
 import { WeekNav } from './components/WeekNav'
 import { CURRENT_WEEK, isTodayInWeek, weekLabel } from './data/weeks'
+import {
+  type ActionableItem,
+  resolveActionableList,
+} from './lib/actionableItems'
 import {
   insertChangeLog,
   loadBoard,
@@ -115,6 +120,36 @@ export default function App() {
       ),
     [visits, activeWeek, activeDay],
   )
+
+  const actionable = useMemo(
+    () => resolveActionableList(visits, byId),
+    [visits, byId],
+  )
+  const pendingCount = useMemo(
+    () =>
+      actionable.usingPlaceholders ? 0 : actionable.items.length,
+    [actionable],
+  )
+  const navUrgency = useMemo(() => {
+    if (actionable.usingPlaceholders || actionable.items.length === 0) {
+      return null
+    }
+    if (actionable.items.some((i) => i.urgency === 'urgent')) return 'urgent'
+    if (actionable.items.some((i) => i.urgency === 'soon')) return 'soon'
+    return null
+  }, [actionable])
+
+  function openActionableItem(item: ActionableItem) {
+    if (!item.visitId) return
+    setActiveWeek(item.weekNumber)
+    setActiveDay(item.day)
+    setView('dispatch')
+    logChange(
+      'dispatch',
+      `Opened actionable item · ${item.title} · W${item.weekNumber} ${item.day}`,
+      item.visitId,
+    )
+  }
 
   function reportSync(err: unknown) {
     const message =
@@ -400,8 +435,8 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div>
-          <p className="eyebrow">Shared dispatch</p>
-          <h1>Legacy Canine Handling Dispatch</h1>
+          <p className="eyebrow">Shared K9 dispatch</p>
+          <h1>Legacy K9 Handling Dispatch</h1>
         </div>
         <div className="week-badge" aria-label={weekLabel(activeWeek)}>
           <span>Week</span>
@@ -443,12 +478,46 @@ export default function App() {
         >
           History
         </button>
+        <button
+          type="button"
+          className={`day-tab actionable-tab${view === 'actionable' ? ' active' : ''}`}
+          aria-pressed={view === 'actionable'}
+          aria-label={
+            pendingCount > 0
+              ? `Actionable Items, ${pendingCount} pending`
+              : 'Actionable Items'
+          }
+          onClick={() => setView('actionable')}
+        >
+          <span className="actionable-tab-label">Actionable Items</span>
+          <span className="actionable-tab-badges">
+            <span
+              className={`actionable-count-badge${pendingCount > 0 ? ' has-items' : ''}`}
+            >
+              {pendingCount}
+            </span>
+            {navUrgency ? (
+              <span
+                className={`actionable-urgency-pill nav-pill is-${navUrgency}`}
+              >
+                {navUrgency === 'urgent' ? 'Now' : 'Soon'}
+              </span>
+            ) : null}
+          </span>
+        </button>
       </nav>
 
       {view === 'directory' ? (
         <DirectoryPanel households={directory} />
       ) : view === 'history' ? (
         <HistoryPanel entries={changeLog} />
+      ) : view === 'actionable' ? (
+        <ActionableItemsPanel
+          items={actionable.items}
+          usingPlaceholders={actionable.usingPlaceholders}
+          pendingCount={pendingCount}
+          onOpenItem={openActionableItem}
+        />
       ) : (
         <>
           <WeekNav

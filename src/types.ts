@@ -21,7 +21,7 @@ export type VisitStatus =
 
 export type Partner = 'Chase' | 'Christina'
 
-export type AppView = 'dispatch' | 'directory' | 'history'
+export type AppView = 'dispatch' | 'directory' | 'history' | 'actionable'
 
 /** Who / what produced a calendar change */
 export type ChangeSource =
