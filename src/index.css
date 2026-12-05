@@ -2036,3 +2036,139 @@ button {
   font-size: 0.75rem;
   color: var(--text-dim);
 }
+
+.free-time {
+  margin: 0 0 16px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.free-time-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.free-time-lead {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.free-time-prefs-btn {
+  flex-shrink: 0;
+}
+
+.free-time-prefs {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.free-time-pref {
+  display: grid;
+  gap: 4px;
+  font-size: 0.84rem;
+}
+
+.free-time-pref input[type='number'] {
+  width: 6rem;
+  min-height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  padding: 0 10px;
+}
+
+.free-time-pref-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.35;
+}
+
+.free-time-pref-hint code {
+  font-size: 0.72rem;
+}
+
+.free-time-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.free-time-flash {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: #7dcea0;
+}
+
+.free-time-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.free-time-list.solo {
+  margin-top: 8px;
+}
+
+.free-slot {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.free-slot.shared {
+  border-color: rgba(125, 206, 160, 0.45);
+  background: rgba(125, 206, 160, 0.1);
+}
+
+.free-slot.solo {
+  border-color: rgba(79, 156, 255, 0.35);
+  background: rgba(79, 156, 255, 0.08);
+}
+
+.free-slot strong {
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.free-slot span {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.free-slot em {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.free-time-empty {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.free-time-empty.dim {
+  color: var(--text-dim);
+}
