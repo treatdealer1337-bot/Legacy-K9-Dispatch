@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { directoryRateCardStats } from '../lib/clientRates'
 import {
   EARNINGS_PERIODS,
   RATE_PLACEHOLDER,
@@ -56,11 +57,12 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
     [visits, expenses, period],
   )
 
-  const missingRates = useMemo(
-    () =>
-      directory.filter((h) => h.typicalPriceStatus !== 'set').length,
+  const rateCardStats = useMemo(
+    () => directoryRateCardStats(directory),
     [directory],
   )
+  const missingRates = rateCardStats.clientsMissingDefault
+  const incompleteCards = rateCardStats.clientsIncompleteCard
   const tbdBookings = useMemo(
     () =>
       visits.filter(
@@ -78,9 +80,10 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
       <p className="directory-lead">
         Handler earnings use the same service IDs as the portal pricing guide
         (`short_visit`, `walk`, `extended`, `pet_sit`, `house_sit`, add-ons).
-        Rates stay custom — bookings show {RATE_PLACEHOLDER} until you override.
-        Gross only counts handler-set amounts; net subtracts overhead. Tax export
-        (LH-13) still waits on Chase’s full rate card.
+        Rates stay custom — Directory holds a modular per-client rate card
+        (empty / {RATE_PLACEHOLDER} until Chase’s spreadsheet). Bookings inherit
+        set lines only; gross ignores TBD. Tax export (LH-13) waits on the full
+        card.
       </p>
 
       <div
@@ -261,21 +264,24 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
         )}
       </div>
 
-      {missingRates > 0 || tbdBookings > 0 ? (
+      {missingRates > 0 || incompleteCards > 0 || tbdBookings > 0 ? (
         <p className="earnings-flag" role="status">
           {tbdBookings > 0
             ? `${tbdBookings} booking${tbdBookings === 1 ? '' : 's'} still ${RATE_PLACEHOLDER}. `
             : ''}
           {missingRates > 0
-            ? `${missingRates} client${missingRates === 1 ? '' : 's'} still need a typical rate in Directory. `
+            ? `${missingRates} client${missingRates === 1 ? '' : 's'} still need a default-service rate. `
             : ''}
-          Weekly tax export (LH-13) waits until Chase supplies the full custom
-          rate card (LH-14).
+          {incompleteCards > 0
+            ? `${incompleteCards} rate card${incompleteCards === 1 ? '' : 's'} still have TBD service lines. `
+            : ''}
+          Weekly tax / earnings export waits until Chase’s spreadsheet fills the
+          modular cards — no hardcoded rates.
         </p>
       ) : (
         <p className="earnings-flag is-ok" role="status">
-          Handler overrides are set on directory clients — LH-13 tax export can
-          proceed once Chase confirms the full rate card.
+          Directory rate cards are complete — LH-13 tax export can proceed once
+          Chase confirms the spreadsheet amounts.
         </p>
       )}
     </section>

@@ -7,6 +7,7 @@ import type {
 } from '../types'
 import { DAYS, resolveDuration } from '../utils'
 import { CURRENT_WEEK } from '../data/weeks'
+import { inheritVisitPrice } from './clientRates'
 
 /** Molly’s standing hard walk windows (Legacy K9). */
 export const MOLLY_WALK_WINDOWS: Partial<Record<TimeWindow, WalkWindow>> = {
@@ -63,8 +64,7 @@ export function buildRecurringWeekVisits(
 
   const serviceType = household.defaultService
   const durationMin = resolveDuration(household, serviceType)
-  const rateSet = household.typicalPriceStatus === 'set'
-  const price = rateSet ? (household.typicalPrice ?? 0) : 0
+  const inherited = inheritVisitPrice(household, serviceType)
   const out: Visit[] = []
 
   for (const day of DAYS.map((d) => d.id)) {
@@ -77,9 +77,9 @@ export function buildRecurringWeekVisits(
         timeWindow: slot,
         hardTime: hardTimeForSlot(household, slot),
         durationMin,
-        price,
-        priceStatus: rateSet ? 'set' : 'tbd',
-        serviceId: serviceType,
+        price: inherited.price,
+        priceStatus: inherited.priceStatus,
+        serviceId: inherited.serviceId,
         serviceType,
         status: 'confirmed',
         claimedBy: [],
@@ -121,8 +121,7 @@ export function buildPairedDayVisits(
       : (['morning', 'afternoon', 'evening'] as TimeWindow[])
   const serviceType = household.defaultService
   const durationMin = resolveDuration(household, serviceType)
-  const rateSet = household.typicalPriceStatus === 'set'
-  const price = rateSet ? (household.typicalPrice ?? 0) : 0
+  const inherited = inheritVisitPrice(household, serviceType)
   return slots.map((slot) => ({
     id: visitIdForRecurring(weekNumber, day, household.id, slot),
     weekNumber,
@@ -131,9 +130,9 @@ export function buildPairedDayVisits(
     timeWindow: slot,
     hardTime: hardTimeForSlot(household, slot),
     durationMin,
-    price,
-    priceStatus: rateSet ? ('set' as const) : ('tbd' as const),
-    serviceId: serviceType,
+    price: inherited.price,
+    priceStatus: inherited.priceStatus,
+    serviceId: inherited.serviceId,
     serviceType,
     status: 'confirmed' as const,
     claimedBy: [] as Visit['claimedBy'],
