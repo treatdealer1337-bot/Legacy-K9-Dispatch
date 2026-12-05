@@ -1,17 +1,21 @@
 /**
- * Rate-card seam for weekly tax export (LH-13 / LH-14).
+ * Rate-card seam for weekly tax export (LH-13 / LH-14 / LH-37).
  *
- * Chase will supply a spreadsheet of custom client rates. Until that lands,
- * this module stays incomplete on purpose — no invented dollar amounts.
+ * Custom rates only — no invented dollar amounts. Wire Chase’s income
+ * foundation via `loadRateCardFromSpreadsheet`.
  */
 
 import type { Visit } from '../../types'
+import type { Household } from '../../types'
+import {
+  buildIncomeFoundationRateCard,
+  type DerivedClientRates,
+} from '../incomeCsv'
 import type { RateCardLookup } from './types'
 
 /**
- * Placeholder until the spreadsheet is ingested.
- * Replace / wrap this with a real lookup; keep `isComplete()` false until
- * every required custom rate is present.
+ * Placeholder until the spreadsheet / income CSV is ingested.
+ * Keep `isComplete()` false — no invented pricing.
  */
 export class IncompleteRateCard implements RateCardLookup {
   isComplete(): boolean {
@@ -27,17 +31,41 @@ export class IncompleteRateCard implements RateCardLookup {
   }
 }
 
-/** Singleton incomplete card used by the scaffold. */
+/** Singleton incomplete card used when income foundation is not loaded. */
 export const incompleteRateCard: RateCardLookup = new IncompleteRateCard()
 
+export type SpreadsheetRateSource = {
+  kind: 'income_foundation'
+  derived: DerivedClientRates[]
+  directory: Household[]
+}
+
 /**
- * Future entry point: load Chase’s spreadsheet-derived rates.
- * Intentionally unimplemented — do not hard-code a rate table here.
+ * Load Chase’s spreadsheet-derived rates (income foundation CSV).
+ * Throws on unknown source shapes — never silently invents a rate table.
  */
 export function loadRateCardFromSpreadsheet(
-  _source: unknown,
+  source: SpreadsheetRateSource | DerivedClientRates[] | unknown,
+  directory?: Household[],
 ): RateCardLookup {
+  if (
+    source &&
+    typeof source === 'object' &&
+    'kind' in source &&
+    (source as SpreadsheetRateSource).kind === 'income_foundation'
+  ) {
+    const s = source as SpreadsheetRateSource
+    return buildIncomeFoundationRateCard(s.derived, s.directory)
+  }
+
+  if (Array.isArray(source) && directory) {
+    return buildIncomeFoundationRateCard(
+      source as DerivedClientRates[],
+      directory,
+    )
+  }
+
   throw new Error(
-    'loadRateCardFromSpreadsheet: not implemented — wire after Chase’s rates spreadsheet arrives (LH-14).',
+    'loadRateCardFromSpreadsheet: expected income foundation source { kind: "income_foundation", derived, directory } (LH-37).',
   )
 }

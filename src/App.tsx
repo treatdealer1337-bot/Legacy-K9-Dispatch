@@ -47,6 +47,9 @@ import {
   withClientServiceRate,
 } from './lib/clientRates'
 import { driveMinutesByVisitId } from './lib/earnings'
+import { loadIncomeFoundationOntoDirectory } from './lib/incomeCsv/loadFoundation'
+import type { RateCardLookup } from './lib/taxExport'
+import { incompleteRateCard } from './lib/taxExport'
 import {
   HOME,
   buildDriveSnapshot,
@@ -169,6 +172,9 @@ export default function App() {
   const [syncError, setSyncError] = useState<string | null>(null)
   const [directory, setDirectory] = useState<Household[]>([])
   const [visits, setVisits] = useState<Visit[]>([])
+  const [incomeHistoryVisits, setIncomeHistoryVisits] = useState<Visit[]>([])
+  const [incomeRateCard, setIncomeRateCard] =
+    useState<RateCardLookup>(incompleteRateCard)
   const [changeLog, setChangeLog] = useState<ChangeLogEntry[]>([])
   const [unseenIds, setUnseenIds] = useState<Set<string>>(() => new Set())
   const [activeWeek, setActiveWeek] = useState(CURRENT_WEEK)
@@ -276,8 +282,11 @@ export default function App() {
         const board = await loadBoard()
         if (cancelled) return
         const patchedDir = mergeSeedWalkWindows(board.directory)
-        setDirectory(patchedDir)
-        for (const h of patchedDir) {
+        const income = loadIncomeFoundationOntoDirectory(patchedDir)
+        setDirectory(income.directory)
+        setIncomeHistoryVisits(income.historyVisits)
+        setIncomeRateCard(income.rates)
+        for (const h of income.directory) {
           const before = board.directory.find((x) => x.id === h.id)
           if (!before) {
             void upsertHousehold(h).catch(reportSync)
@@ -286,12 +295,19 @@ export default function App() {
           const windowsChanged =
             JSON.stringify(before.walkWindows) !==
             JSON.stringify(h.walkWindows)
+          const ratesChanged =
+            JSON.stringify(before.visitRates ?? null) !==
+            JSON.stringify(h.visitRates ?? null)
           const cocoFixed = needsCocoIdentityFix(before)
-          if (windowsChanged || cocoFixed) {
+          if (windowsChanged || ratesChanged || cocoFixed) {
             void upsertHousehold(h).catch(reportSync)
           }
         }
-        const withNext = ensureWeekVisits(patchedDir, board.visits, NEXT_WEEK)
+        const withNext = ensureWeekVisits(
+          income.directory,
+          board.visits,
+          NEXT_WEEK,
+        )
         setVisits(withNext.visits)
         for (const v of withNext.added) {
           void upsertVisit(v).catch(reportSync)
@@ -1168,6 +1184,8 @@ export default function App() {
           <MoreSubHead title="Earnings" onBack={goMoreHome} />
           <EarningsWorkspace
             visits={visits}
+            incomeHistoryVisits={incomeHistoryVisits}
+            rateCard={incomeRateCard}
             directory={directory}
             weekNumber={activeWeek}
           />

@@ -1,0 +1,923 @@
+{
+  "summary": {
+    "sourceLabel": "legacy_k9_income_foundation (2).csv",
+    "rowCount": 1443,
+    "failureCount": 0,
+    "clientCount": 59,
+    "matchedHouseholds": 57,
+    "unmatchedClients": [
+      "Abby",
+      "Drogo"
+    ],
+    "rateConflictClients": [
+      "Alfie",
+      "Aqua",
+      "Bo's Pups",
+      "Butter/Noodle",
+      "Charlie/Hobbes",
+      "Chazzio",
+      "Cosmo/Romulus",
+      "Dodie",
+      "Drogo",
+      "Drogo/Mia",
+      "Duke/Boyan",
+      "Frank",
+      "Ginger",
+      "Loki/Thor",
+      "Luna/Maple",
+      "Mac",
+      "Macy",
+      "Millie/Karma",
+      "Milo/Marley",
+      "Molly",
+      "Neville's Crew",
+      "Raquel's Crew",
+      "Raspberry",
+      "Rufus/Oliver",
+      "Sadie",
+      "Sam/Jackson/Flint",
+      "Scotti",
+      "Shyla"
+    ],
+    "dateStart": "2026-06-15",
+    "dateEnd": "2026-12-04",
+    "walkRows": 1299,
+    "petSittingRows": 144,
+    "holidayRows": 1,
+    "totalGross": 50802
+  },
+  "failures": [],
+  "derivedClients": [
+    {
+      "client": "Abby",
+      "householdId": "hh-income-abby",
+      "matchNote": "unmatched; stub",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 14
+        }
+      }
+    },
+    {
+      "client": "Alfie",
+      "householdId": "hh-alfie",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25,
+            45,
+            50
+          ],
+          "samples": 64
+        }
+      }
+    },
+    {
+      "client": "Annie",
+      "householdId": "hh-annie",
+      "services": {
+        "walk": {
+          "amount": 55,
+          "spread": [
+            55
+          ],
+          "samples": 3
+        }
+      }
+    },
+    {
+      "client": "Aqua",
+      "householdId": "hh-aqua",
+      "services": {
+        "walk": {
+          "amount": 68,
+          "spread": [
+            25,
+            43,
+            45,
+            68
+          ],
+          "samples": 10
+        }
+      }
+    },
+    {
+      "client": "Axel/Truman",
+      "householdId": "hh-axel-truman",
+      "services": {
+        "pet_sit": {
+          "amount": 108,
+          "spread": [
+            108
+          ],
+          "samples": 1
+        }
+      }
+    },
+    {
+      "client": "Bo's Pups",
+      "householdId": "hh-bo-s-pups",
+      "matchNote": "alias",
+      "services": {
+        "walk": {
+          "amount": 50,
+          "spread": [
+            50
+          ],
+          "samples": 29
+        },
+        "pet_sit": {
+          "amount": 150,
+          "spread": [
+            100,
+            150
+          ],
+          "samples": 17
+        }
+      }
+    },
+    {
+      "client": "Butter/Noodle",
+      "householdId": "hh-butter-noodle",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            15,
+            35
+          ],
+          "samples": 22
+        }
+      }
+    },
+    {
+      "client": "Cali",
+      "householdId": "hh-cali",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20
+          ],
+          "samples": 12
+        }
+      }
+    },
+    {
+      "client": "Charlie/Hobbes",
+      "householdId": "hh-charlie-hobbes",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35
+          ],
+          "samples": 30
+        },
+        "pet_sit": {
+          "amount": 105,
+          "spread": [
+            105,
+            110
+          ],
+          "samples": 11
+        }
+      }
+    },
+    {
+      "client": "Chazzio",
+      "householdId": "hh-chazzio",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            20,
+            25,
+            45
+          ],
+          "samples": 6
+        }
+      }
+    },
+    {
+      "client": "Clutch",
+      "householdId": "hh-clutch",
+      "services": {
+        "pet_sit": {
+          "amount": 100,
+          "spread": [
+            100
+          ],
+          "samples": 8
+        }
+      }
+    },
+    {
+      "client": "Cosmo/Romulus",
+      "householdId": "hh-cosmo-romulus",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35,
+            65
+          ],
+          "samples": 4
+        }
+      }
+    },
+    {
+      "client": "Dakota",
+      "householdId": "hh-dakota",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 30
+        }
+      }
+    },
+    {
+      "client": "Darla",
+      "householdId": "hh-darla",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 37
+        }
+      }
+    },
+    {
+      "client": "Dodie",
+      "householdId": "hh-dodie",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20,
+            25
+          ],
+          "samples": 2
+        }
+      }
+    },
+    {
+      "client": "Doug",
+      "householdId": "hh-doug",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20
+          ],
+          "samples": 49
+        }
+      }
+    },
+    {
+      "client": "Drogo",
+      "householdId": "hh-income-drogo",
+      "matchNote": "unmatched; stub",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25,
+            45
+          ],
+          "samples": 34
+        }
+      }
+    },
+    {
+      "client": "Drogo/Mia",
+      "householdId": "hh-drogo-mia",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35,
+            55
+          ],
+          "samples": 69
+        }
+      }
+    },
+    {
+      "client": "Duke/Boyan",
+      "householdId": "hh-duke-boyan",
+      "services": {
+        "walk": {
+          "amount": 40,
+          "spread": [
+            35,
+            40,
+            50
+          ],
+          "samples": 16
+        }
+      }
+    },
+    {
+      "client": "Fancy",
+      "householdId": "hh-fancy",
+      "services": {
+        "walk": {
+          "amount": 15,
+          "spread": [
+            15
+          ],
+          "samples": 1
+        }
+      }
+    },
+    {
+      "client": "Frank",
+      "householdId": "hh-frank",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25,
+            30
+          ],
+          "samples": 4
+        }
+      }
+    },
+    {
+      "client": "Ginger",
+      "householdId": "hh-ginger",
+      "services": {
+        "pet_sit": {
+          "amount": 85,
+          "spread": [
+            85,
+            110
+          ],
+          "samples": 11
+        }
+      }
+    },
+    {
+      "client": "Gunner",
+      "householdId": "hh-gunner",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20
+          ],
+          "samples": 2
+        }
+      }
+    },
+    {
+      "client": "Gus and crew",
+      "householdId": "hh-gus-and-crew",
+      "services": {
+        "pet_sit": {
+          "amount": 105,
+          "spread": [
+            105
+          ],
+          "samples": 2
+        }
+      }
+    },
+    {
+      "client": "Junior",
+      "householdId": "hh-junior",
+      "services": {
+        "pet_sit": {
+          "amount": 85,
+          "spread": [
+            85
+          ],
+          "samples": 8
+        },
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 10
+        }
+      }
+    },
+    {
+      "client": "Kaia/Karma",
+      "householdId": "hh-kaia-karma",
+      "services": {
+        "walk": {
+          "amount": 30,
+          "spread": [
+            30
+          ],
+          "samples": 1
+        }
+      }
+    },
+    {
+      "client": "Loki/Thor",
+      "householdId": "hh-loki-thor",
+      "services": {
+        "pet_sit": {
+          "amount": 100,
+          "spread": [
+            100,
+            110,
+            140,
+            160,
+            180
+          ],
+          "samples": 23
+        },
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35
+          ],
+          "samples": 4
+        }
+      }
+    },
+    {
+      "client": "Loki/Zion",
+      "householdId": "hh-loki-zion",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35
+          ],
+          "samples": 5
+        }
+      }
+    },
+    {
+      "client": "Luna",
+      "householdId": "hh-luna",
+      "services": {
+        "pet_sit": {
+          "amount": 75,
+          "spread": [
+            75
+          ],
+          "samples": 4
+        }
+      }
+    },
+    {
+      "client": "Luna/Maple",
+      "householdId": "hh-luna-maple",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35,
+            55
+          ],
+          "samples": 3
+        }
+      }
+    },
+    {
+      "client": "Luna/River",
+      "householdId": "hh-luna-river",
+      "services": {
+        "walk": {
+          "amount": 28,
+          "spread": [
+            28
+          ],
+          "samples": 1
+        }
+      }
+    },
+    {
+      "client": "Mac",
+      "householdId": "hh-mac",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20,
+            45
+          ],
+          "samples": 13
+        }
+      }
+    },
+    {
+      "client": "Macy",
+      "householdId": "hh-maps-macy-allan",
+      "matchNote": "alias",
+      "services": {
+        "pet_sit": {
+          "amount": 85,
+          "spread": [
+            85,
+            110
+          ],
+          "samples": 10
+        }
+      }
+    },
+    {
+      "client": "Maggie",
+      "householdId": "hh-maggie",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 2
+        }
+      }
+    },
+    {
+      "client": "Major",
+      "householdId": "hh-major",
+      "services": {
+        "walk": {
+          "amount": 52,
+          "spread": [
+            52
+          ],
+          "samples": 1
+        }
+      }
+    },
+    {
+      "client": "Meeche",
+      "householdId": "hh-meeche",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20
+          ],
+          "samples": 4
+        }
+      }
+    },
+    {
+      "client": "Millie/Karma",
+      "householdId": "hh-millie-karma",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            25,
+            35
+          ],
+          "samples": 24
+        },
+        "pet_sit": {
+          "amount": 110,
+          "spread": [
+            70,
+            110
+          ],
+          "samples": 15
+        }
+      }
+    },
+    {
+      "client": "Milo/Marley",
+      "householdId": "hh-milo-marley",
+      "services": {
+        "walk": {
+          "amount": 44,
+          "spread": [
+            44,
+            64
+          ],
+          "samples": 6
+        }
+      }
+    },
+    {
+      "client": "Molly",
+      "householdId": "hh-molly",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20,
+            50,
+            120
+          ],
+          "samples": 518
+        }
+      }
+    },
+    {
+      "client": "Neville's Crew",
+      "householdId": "hh-neville",
+      "matchNote": "ambiguous",
+      "services": {
+        "walk": {
+          "amount": 50,
+          "spread": [
+            50,
+            55
+          ],
+          "samples": 8
+        },
+        "pet_sit": {
+          "amount": 140,
+          "spread": [
+            70,
+            140,
+            150
+          ],
+          "samples": 6
+        }
+      }
+    },
+    {
+      "client": "Neville/Bill/Dora/Bernice",
+      "householdId": "hh-neville-bill-dora-bernice",
+      "services": {
+        "pet_sit": {
+          "amount": 170,
+          "spread": [
+            170
+          ],
+          "samples": 4
+        }
+      }
+    },
+    {
+      "client": "Nico/Evee/Rohkee",
+      "householdId": "hh-nico",
+      "matchNote": "alias",
+      "services": {
+        "pet_sit": {
+          "amount": 165,
+          "spread": [
+            165
+          ],
+          "samples": 3
+        }
+      }
+    },
+    {
+      "client": "Raquel's Crew",
+      "householdId": "hh-raquel-s-crew",
+      "matchNote": "alias",
+      "services": {
+        "walk": {
+          "amount": 45,
+          "spread": [
+            30,
+            45
+          ],
+          "samples": 41
+        }
+      }
+    },
+    {
+      "client": "Raspberry",
+      "householdId": "hh-raspberry",
+      "services": {
+        "walk": {
+          "amount": 45,
+          "spread": [
+            25,
+            45
+          ],
+          "samples": 5
+        }
+      }
+    },
+    {
+      "client": "Rocco",
+      "householdId": "hh-rocco",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 49
+        }
+      }
+    },
+    {
+      "client": "Rufus/Oliver",
+      "householdId": "hh-rufus-oliver",
+      "services": {
+        "walk": {
+          "amount": 28,
+          "spread": [
+            28,
+            48
+          ],
+          "samples": 7
+        }
+      }
+    },
+    {
+      "client": "Sadie",
+      "householdId": "hh-sadie",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25,
+            30
+          ],
+          "samples": 2
+        }
+      }
+    },
+    {
+      "client": "Sam/Jackson",
+      "householdId": "hh-sam-jackson",
+      "services": {
+        "pet_sit": {
+          "amount": 110,
+          "spread": [
+            110
+          ],
+          "samples": 3
+        },
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35
+          ],
+          "samples": 1
+        }
+      }
+    },
+    {
+      "client": "Sam/Jackson/Flint",
+      "householdId": "hh-sam-jackson-flint",
+      "services": {
+        "pet_sit": {
+          "amount": 150,
+          "spread": [
+            75,
+            150
+          ],
+          "samples": 3
+        }
+      }
+    },
+    {
+      "client": "Scotti",
+      "householdId": "hh-scotti",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20,
+            25
+          ],
+          "samples": 23
+        }
+      }
+    },
+    {
+      "client": "Shyla",
+      "householdId": "hh-shyla",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20,
+            25
+          ],
+          "samples": 46
+        }
+      }
+    },
+    {
+      "client": "Stella/Dexter",
+      "householdId": "hh-stella-dexter",
+      "services": {
+        "pet_sit": {
+          "amount": 110,
+          "spread": [
+            110
+          ],
+          "samples": 6
+        },
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35
+          ],
+          "samples": 3
+        }
+      }
+    },
+    {
+      "client": "Thor",
+      "householdId": "hh-thor",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 6
+        }
+      }
+    },
+    {
+      "client": "Thor/Nellie",
+      "householdId": "hh-thor-nellie",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35
+          ],
+          "samples": 6
+        }
+      }
+    },
+    {
+      "client": "Vito",
+      "householdId": "hh-vito",
+      "services": {
+        "pet_sit": {
+          "amount": 85,
+          "spread": [
+            85
+          ],
+          "samples": 8
+        }
+      }
+    },
+    {
+      "client": "Willow",
+      "householdId": "hh-willow",
+      "services": {
+        "walk": {
+          "amount": 20,
+          "spread": [
+            20
+          ],
+          "samples": 1
+        }
+      }
+    },
+    {
+      "client": "Wini",
+      "householdId": "hh-wini",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 2
+        }
+      }
+    },
+    {
+      "client": "Wini/Willow",
+      "householdId": "hh-winnie-willow",
+      "matchNote": "wini→winnie",
+      "services": {
+        "walk": {
+          "amount": 35,
+          "spread": [
+            35
+          ],
+          "samples": 63
+        }
+      }
+    },
+    {
+      "client": "Zoey",
+      "householdId": "hh-zoey",
+      "services": {
+        "walk": {
+          "amount": 25,
+          "spread": [
+            25
+          ],
+          "samples": 6
+        }
+      }
+    }
+  ]
+}
