@@ -28,6 +28,11 @@ interface AddVisitSheetProps {
   onSave: (input: NewVisitInput) => void
 }
 
+type WizardStep = 'client' | 'service' | 'when'
+
+/**
+ * Add booking as a short wizard: client → service → when.
+ */
 export function AddVisitSheet({
   open,
   dayLabel,
@@ -37,11 +42,11 @@ export function AddVisitSheet({
 }: AddVisitSheetProps) {
   const titleId = useId()
   const bookable = useMemo(
-    () =>
-      [...directory].sort((a, b) => a.name.localeCompare(b.name)),
+    () => [...directory].sort((a, b) => a.name.localeCompare(b.name)),
     [directory],
   )
 
+  const [step, setStep] = useState<WizardStep>('client')
   const [householdId, setHouseholdId] = useState(bookable[0]?.id ?? '')
   const [timeWindow, setTimeWindow] = useState<TimeWindow>('morning')
   const [hardTime, setHardTime] = useState('')
@@ -59,6 +64,7 @@ export function AddVisitSheet({
   useEffect(() => {
     if (!open) return
     const first = bookable[0]
+    setStep('client')
     setHouseholdId(first?.id ?? '')
     setTimeWindow('morning')
     setHardTime('')
@@ -99,8 +105,7 @@ export function AddVisitSheet({
 
   if (!open) return null
 
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault()
+  function commitSave() {
     if (!household) return
 
     const durationMin = resolveDuration(household, serviceType)
@@ -113,7 +118,6 @@ export function AddVisitSheet({
         }
       : undefined
 
-    // Day-stay sits (e.g. Amy 12–8) or overnight house sit: one long entry
     if (
       serviceType === 'house_sit' ||
       (serviceType === 'pet_sit' && household.sitStyle === 'day_stay')
@@ -138,7 +142,6 @@ export function AddVisitSheet({
       return
     }
 
-    // Pet sitting: create individual required visits (2–4), not one block
     if (serviceType === 'pet_sit') {
       const slots = sitSlotsForVisitCount(sitVisits)
       const seriesId = `sit-${household.id}-${Date.now()}`
@@ -157,7 +160,6 @@ export function AddVisitSheet({
         })
       }
     } else if (expandsToPairedDaySlots(household)) {
-      // Occasional Coco: booking a day → three walks paired with Molly’s bands
       const slots = household.recurringSlots ?? [
         'morning',
         'afternoon',
@@ -204,6 +206,24 @@ export function AddVisitSheet({
     onClose()
   }
 
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (step === 'client') {
+      if (!household) return
+      setStep('service')
+      return
+    }
+    if (step === 'service') {
+      setStep('when')
+      return
+    }
+    commitSave()
+  }
+
+  const stepIndex = step === 'client' ? 1 : step === 'service' ? 2 : 3
+  const stepTitle =
+    step === 'client' ? 'Who?' : step === 'service' ? 'What?' : 'When?'
+
   return (
     <div className="sheet-root" role="presentation">
       <button
@@ -221,151 +241,180 @@ export function AddVisitSheet({
         <div className="sheet-handle" aria-hidden="true" />
         <header className="sheet-header">
           <h2 id={titleId}>Add booking</h2>
-          <p>Adds to {dayLabel}</p>
+          <p>
+            {dayLabel} · step {stepIndex} of 3 · {stepTitle}
+          </p>
+          <div className="wizard-steps" aria-hidden="true">
+            <span className={stepIndex >= 1 ? 'is-on' : ''} />
+            <span className={stepIndex >= 2 ? 'is-on' : ''} />
+            <span className={stepIndex >= 3 ? 'is-on' : ''} />
+          </div>
         </header>
 
         <form className="sheet-form" onSubmit={handleSubmit}>
-          <label className="field">
-            <span>Household</span>
-            <select
-              value={householdId}
-              onChange={(e) => setHouseholdId(e.target.value)}
-              required
-            >
-              {bookable.map((h) => (
-                <option key={h.id} value={h.id}>
-                  {h.name} ({h.classification})
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="field">
-            <span>Service</span>
-            <select
-              value={serviceType}
-              onChange={(e) => setServiceType(e.target.value as ServiceType)}
-            >
-              {SERVICE_TYPES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          {serviceType === 'house_sit' ? (
-            <p className="field-hint">
-              Overnight house sit — one stay entry (feeding fields included).
-            </p>
+          {step === 'client' ? (
+            <label className="field">
+              <span>Household</span>
+              <select
+                value={householdId}
+                onChange={(e) => setHouseholdId(e.target.value)}
+                required
+                autoFocus
+              >
+                {bookable.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name} ({h.classification})
+                  </option>
+                ))}
+              </select>
+            </label>
           ) : null}
 
-          {serviceType === 'pet_sit' && !dayStaySit ? (
-            <label className="field">
-              <span>Sit visits today (separate stretch entries)</span>
-              <select
-                value={sitVisits}
-                onChange={(e) => setSitVisits(Number(e.target.value))}
-              >
-                <option value={2}>2 visits · morning & evening</option>
-                <option value={3}>
-                  3 visits · morning, afternoon, evening (default stretch)
-                </option>
-                <option value={4}>
-                  4 visits · add late as needed
-                </option>
-              </select>
-            </label>
-          ) : serviceType === 'house_sit' || dayStaySit ? (
-            <label className="field">
-              <span>Time window</span>
-              <select
-                value={timeWindow}
-                onChange={(e) =>
-                  setTimeWindow(e.target.value as TimeWindow)
-                }
-              >
-                {TIME_WINDOWS.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <label className="field">
-              <span>Time window</span>
-              <select
-                value={timeWindow}
-                onChange={(e) =>
-                  setTimeWindow(e.target.value as TimeWindow)
-                }
-              >
-                {TIME_WINDOWS.map((w) => (
-                  <option key={w.id} value={w.id}>
-                    {w.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-
-          <label className="field">
-            <span>
-              {dayStaySit ? 'Stay window' : 'Hard time (optional)'}
-            </span>
-            <input
-              value={hardTime}
-              onChange={(e) => setHardTime(e.target.value)}
-              placeholder={dayStaySit ? '12–8' : '2:00 PM'}
-            />
-          </label>
-
-          {serviceIncludesFeeding(serviceType) ? (
+          {step === 'service' ? (
             <>
+              <p className="field-hint">
+                For <strong>{household?.name ?? 'client'}</strong>
+              </p>
               <label className="field">
-                <span>Feeding</span>
+                <span>Service</span>
+                <select
+                  value={serviceType}
+                  onChange={(e) =>
+                    setServiceType(e.target.value as ServiceType)
+                  }
+                  autoFocus
+                >
+                  {SERVICE_TYPES.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {serviceType === 'house_sit' ? (
+                <p className="field-hint">
+                  Overnight house sit — one stay entry (feeding next).
+                </p>
+              ) : null}
+
+              {serviceType === 'pet_sit' && !dayStaySit ? (
+                <label className="field">
+                  <span>Sit visits today</span>
+                  <select
+                    value={sitVisits}
+                    onChange={(e) => setSitVisits(Number(e.target.value))}
+                  >
+                    <option value={2}>2 · morning & evening</option>
+                    <option value={3}>3 · morning, afternoon, evening</option>
+                    <option value={4}>4 · add late as needed</option>
+                  </select>
+                </label>
+              ) : null}
+
+              {serviceIncludesFeeding(serviceType) ? (
+                <>
+                  <label className="field">
+                    <span>Feeding</span>
+                    <input
+                      value={feeding}
+                      onChange={(e) => setFeeding(e.target.value)}
+                      placeholder="1 cup at dinner"
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Medication</span>
+                    <input
+                      value={medication}
+                      onChange={(e) => setMedication(e.target.value)}
+                      placeholder="None"
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Let-out</span>
+                    <input
+                      value={letOut}
+                      onChange={(e) => setLetOut(e.target.value)}
+                      placeholder="Yard break after meal"
+                    />
+                  </label>
+                </>
+              ) : null}
+            </>
+          ) : null}
+
+          {step === 'when' ? (
+            <>
+              <p className="field-hint">
+                {household?.name} ·{' '}
+                {SERVICE_TYPES.find((t) => t.id === serviceType)?.label ??
+                  serviceType}
+              </p>
+
+              {!(serviceType === 'pet_sit' && !dayStaySit) ? (
+                <label className="field">
+                  <span>Time window</span>
+                  <select
+                    value={timeWindow}
+                    onChange={(e) =>
+                      setTimeWindow(e.target.value as TimeWindow)
+                    }
+                    autoFocus
+                  >
+                    {TIME_WINDOWS.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <p className="field-hint">
+                  Sit creates {sitVisits} stretch entries from the visit count.
+                </p>
+              )}
+
+              <label className="field">
+                <span>
+                  {dayStaySit ? 'Stay window' : 'Hard time (optional)'}
+                </span>
                 <input
-                  value={feeding}
-                  onChange={(e) => setFeeding(e.target.value)}
-                  placeholder="1 cup at dinner"
+                  value={hardTime}
+                  onChange={(e) => setHardTime(e.target.value)}
+                  placeholder={dayStaySit ? '12–8' : '2:00 PM'}
                 />
               </label>
+
               <label className="field">
-                <span>Medication</span>
-                <input
-                  value={medication}
-                  onChange={(e) => setMedication(e.target.value)}
-                  placeholder="None"
-                />
-              </label>
-              <label className="field">
-                <span>Let-out</span>
-                <input
-                  value={letOut}
-                  onChange={(e) => setLetOut(e.target.value)}
-                  placeholder="Yard break after meal"
+                <span>Notes</span>
+                <textarea
+                  rows={3}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Gate code, meds, let-out timing…"
                 />
               </label>
             </>
           ) : null}
 
-          <label className="field">
-            <span>Notes</span>
-            <textarea
-              rows={3}
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              placeholder="Gate code, meds, let-out timing…"
-            />
-          </label>
-
           <div className="sheet-actions">
-            <button type="button" className="btn-ghost" onClick={onClose}>
-              Cancel
-            </button>
+            {step === 'client' ? (
+              <button type="button" className="btn-ghost" onClick={onClose}>
+                Cancel
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() =>
+                  setStep(step === 'when' ? 'service' : 'client')
+                }
+              >
+                Back
+              </button>
+            )}
             <button type="submit" className="btn-primary">
-              Save booking
+              {step === 'when' ? 'Save booking' : 'Continue'}
             </button>
           </div>
         </form>

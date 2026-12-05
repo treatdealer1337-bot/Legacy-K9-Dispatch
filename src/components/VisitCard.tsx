@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { UNASSIGNED_WALK_REMINDER } from '../lib/dayCoverage'
 import { serviceLabelForVisit } from '../lib/earnings'
 import type { Household, LogisticsFlag, Partner, Visit } from '../types'
@@ -48,6 +49,19 @@ export function VisitCard({
     visit.serviceType === 'meet_and_greet' ||
     visit.serviceType === 'crew' ||
     household.pets.length >= 4
+  const [bothMenuOpen, setBothMenuOpen] = useState(false)
+  const bothMenuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!bothMenuOpen) return
+    const onDoc = (e: MouseEvent) => {
+      if (!bothMenuRef.current?.contains(e.target as Node)) {
+        setBothMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onDoc)
+    return () => document.removeEventListener('mousedown', onDoc)
+  }, [bothMenuOpen])
 
   return (
     <article
@@ -254,20 +268,41 @@ export function VisitCard({
           onClick={() => onClaim(visit.id, 'Christina')}
         />
         {bothAllowed ? (
-          <button
-            type="button"
-            className={`grab-btn both-btn${bothOn ? ' claimed' : ''}`}
-            disabled={canceled || done}
-            aria-pressed={bothOn}
-            title={
-              dualHint
-                ? 'Assign both handlers (meet-and-greet / multi-dog)'
-                : 'Assign both handlers'
-            }
-            onClick={() => onClaimBoth(visit.id)}
-          >
-            {bothOn ? 'Both on' : 'Both'}
-          </button>
+          <div className="claim-more" ref={bothMenuRef}>
+            <button
+              type="button"
+              className={`grab-btn claim-more-btn${bothOn ? ' claimed' : ''}`}
+              disabled={canceled || done}
+              aria-expanded={bothMenuOpen}
+              aria-haspopup="menu"
+              title="More claim options"
+              onClick={() => setBothMenuOpen((o) => !o)}
+            >
+              ···
+            </button>
+            {bothMenuOpen ? (
+              <div className="claim-overflow" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className={`grab-btn both-btn${bothOn ? ' claimed' : ''}`}
+                  disabled={canceled || done}
+                  aria-pressed={bothOn}
+                  title={
+                    dualHint
+                      ? 'Assign both handlers (meet-and-greet / multi-dog)'
+                      : 'Assign both handlers'
+                  }
+                  onClick={() => {
+                    onClaimBoth(visit.id)
+                    setBothMenuOpen(false)
+                  }}
+                >
+                  {bothOn ? 'Both on' : 'Both handlers'}
+                </button>
+              </div>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </article>

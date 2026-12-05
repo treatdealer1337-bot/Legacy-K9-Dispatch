@@ -42,6 +42,7 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
     loadOverheadExpenses(),
   )
   const [showAdd, setShowAdd] = useState(false)
+  const [showAdvanced, setShowAdvanced] = useState(false)
 
   const byId = useMemo(
     () => Object.fromEntries(directory.map((h) => [h.id, h])),
@@ -78,48 +79,13 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
   return (
     <section className="earnings-panel" aria-label="Handler earnings">
       <p className="directory-lead">
-        Handler earnings use the same service IDs as the portal pricing guide
-        (`short_visit`, `walk`, `extended`, `pet_sit`, `house_sit`, add-ons).
-        Rates stay custom — Directory holds a modular per-client rate card
-        (empty / {RATE_PLACEHOLDER} until Chase’s spreadsheet). Bookings inherit
-        set lines only; gross ignores TBD. Weekly tax CSV lives on the Tax
-        export tab — gated until the full card is filled.
+        Simple week earnings from bookings you set. Rates stay custom —{' '}
+        {RATE_PLACEHOLDER} until override. Tax export stays on its own tab.
       </p>
-
-      <div
-        className="earnings-period-tabs"
-        role="tablist"
-        aria-label="Earnings period"
-      >
-        {EARNINGS_PERIODS.map((p) => (
-          <button
-            key={p.id}
-            type="button"
-            role="tab"
-            aria-selected={period === p.id}
-            className={`day-tab${period === p.id ? ' active' : ''}`}
-            onClick={() => setPeriod(p.id)}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
 
       <p className="earnings-range-label">{totals.range.label}</p>
 
-      <div className="earnings-headline" aria-live="polite">
-        <div className="earnings-stat is-hero">
-          <p className="earnings-stat-label">Net $/hr</p>
-          <p className="earnings-stat-value">
-            {formatPerHour(totals.netPerHour)}
-          </p>
-          <p className="earnings-stat-sub">
-            Gross {formatPerHour(totals.grossPerHour)}
-            {totals.driveMinTracked > 0
-              ? ' · includes tracked drive time'
-              : ' · walk/visit time'}
-          </p>
-        </div>
+      <div className="earnings-headline earnings-headline-simple" aria-live="polite">
         <div className="earnings-stat">
           <p className="earnings-stat-label">Gross</p>
           <p className="earnings-stat-value">
@@ -131,109 +97,27 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
           </p>
         </div>
         <div className="earnings-stat">
-          <p className="earnings-stat-label">Overhead</p>
-          <p className="earnings-stat-value">
-            {formatMoneyExact(totals.overhead)}
-          </p>
-          <p className="earnings-stat-sub">Same period</p>
-        </div>
-        <div className="earnings-stat">
           <p className="earnings-stat-label">Net</p>
           <p className="earnings-stat-value is-net">
             {formatMoneyExact(totals.net)}
           </p>
           <p className="earnings-stat-sub">
             {formatDuration(totals.billableMin)} billable
+            {totals.overhead > 0
+              ? ` · −${formatMoneyExact(totals.overhead)} overhead`
+              : ''}
           </p>
         </div>
       </div>
 
-      <div className="earnings-trend" aria-label="Earnings per hour trend">
-        <h3>$/hr trend</h3>
-        <SimpleTrend points={trend} />
-      </div>
-
       <div className="earnings-section">
-        <div className="earnings-section-head">
-          <h3>Overhead</h3>
-          <button
-            type="button"
-            className="mini-btn confirm-emphasis"
-            onClick={() => setShowAdd((o) => !o)}
-          >
-            {showAdd ? 'Close' : 'Add expense'}
-          </button>
-        </div>
+        <h3>Set bookings this week</h3>
         <p className="earnings-section-lead">
-          Fuel, supplies, insurance, subscriptions — one-time or recurring.
-          Optional receipt stays on this device.
-        </p>
-        {showAdd ? (
-          <OverheadForm
-            onCancel={() => setShowAdd(false)}
-            onSave={(expense) => {
-              refreshExpenses(upsertOverheadExpense(expense, expenses))
-              setShowAdd(false)
-            }}
-          />
-        ) : null}
-        {expenses.length === 0 ? (
-          <p className="empty">No overhead logged yet.</p>
-        ) : (
-          <ul className="overhead-list">
-            {expenses.map((expense) => (
-              <li key={expense.id} className="overhead-card">
-                <div className="overhead-top">
-                  <div>
-                    <h4>{expense.label}</h4>
-                    <p className="overhead-meta">
-                      {OVERHEAD_CATEGORY_LABELS[expense.category]} ·{' '}
-                      {expense.kind === 'recurring'
-                        ? `Recurring ${expense.recurrence ?? 'monthly'}`
-                        : 'One-time'}{' '}
-                      · {expense.date}
-                    </p>
-                  </div>
-                  <strong>{formatMoneyExact(expense.amount)}</strong>
-                </div>
-                {expense.notes ? (
-                  <p className="overhead-notes">{expense.notes}</p>
-                ) : null}
-                {expense.receiptDataUrl ? (
-                  <a
-                    className="overhead-receipt"
-                    href={expense.receiptDataUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    View receipt
-                  </a>
-                ) : null}
-                <button
-                  type="button"
-                  className="mini-btn danger"
-                  onClick={() =>
-                    refreshExpenses(deleteOverheadExpense(expense.id, expenses))
-                  }
-                >
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <div className="earnings-section">
-        <h3>Bookings with set rates in period</h3>
-        <p className="earnings-section-lead">
-          Only overrides you save count here. Unset bookings stay{' '}
-          {RATE_PLACEHOLDER} on Calendar / My schedule and are excluded from
-          gross until set. Complimentary is $0 after save.
+          Only amounts you save count. Unset stays {RATE_PLACEHOLDER}.
         </p>
         {totals.chargedVisits.length === 0 ? (
           <p className="empty">
-            No handler-set booking rates in this period
+            No set booking rates in this period
             {tbdBookings > 0
               ? ` · ${tbdBookings} still ${RATE_PLACEHOLDER}`
               : ''}
@@ -273,17 +157,118 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
             ? `${missingRates} client${missingRates === 1 ? '' : 's'} still need a default-service rate. `
             : ''}
           {incompleteCards > 0
-            ? `${incompleteCards} rate card${incompleteCards === 1 ? '' : 's'} still have TBD service lines. `
+            ? `${incompleteCards} rate card${incompleteCards === 1 ? '' : 's'} still have TBD lines. `
             : ''}
-          Open Tax export for the weekly CSV shell — still gated until Chase’s
-          spreadsheet fills the modular cards (no hardcoded rates).
         </p>
-      ) : (
-        <p className="earnings-flag is-ok" role="status">
-          Directory rate cards are complete — Tax export CSV still waits on
-          Chase confirming spreadsheet amounts before dollars fill in.
-        </p>
-      )}
+      ) : null}
+
+      <button
+        type="button"
+        className="btn-ghost solid earnings-advanced-toggle"
+        aria-expanded={showAdvanced}
+        onClick={() => setShowAdvanced((o) => !o)}
+      >
+        {showAdvanced ? 'Hide advanced' : 'More periods · overhead · trend'}
+      </button>
+
+      {showAdvanced ? (
+        <div className="earnings-advanced">
+          <div
+            className="earnings-period-tabs"
+            role="tablist"
+            aria-label="Earnings period"
+          >
+            {EARNINGS_PERIODS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                role="tab"
+                aria-selected={period === p.id}
+                className={`day-tab${period === p.id ? ' active' : ''}`}
+                onClick={() => setPeriod(p.id)}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="earnings-headline" aria-live="polite">
+            <div className="earnings-stat is-hero">
+              <p className="earnings-stat-label">Net $/hr</p>
+              <p className="earnings-stat-value">
+                {formatPerHour(totals.netPerHour)}
+              </p>
+            </div>
+            <div className="earnings-stat">
+              <p className="earnings-stat-label">Overhead</p>
+              <p className="earnings-stat-value">
+                {formatMoneyExact(totals.overhead)}
+              </p>
+            </div>
+          </div>
+
+          <div className="earnings-trend" aria-label="Earnings per hour trend">
+            <h3>$/hr trend</h3>
+            <SimpleTrend points={trend} />
+          </div>
+
+          <div className="earnings-section">
+            <div className="earnings-section-head">
+              <h3>Overhead</h3>
+              <button
+                type="button"
+                className="mini-btn confirm-emphasis"
+                onClick={() => setShowAdd((o) => !o)}
+              >
+                {showAdd ? 'Close' : 'Add expense'}
+              </button>
+            </div>
+            {showAdd ? (
+              <OverheadForm
+                onCancel={() => setShowAdd(false)}
+                onSave={(expense) => {
+                  refreshExpenses(upsertOverheadExpense(expense, expenses))
+                  setShowAdd(false)
+                }}
+              />
+            ) : null}
+            {expenses.length === 0 ? (
+              <p className="empty">No overhead logged yet.</p>
+            ) : (
+              <ul className="overhead-list">
+                {expenses.map((expense) => (
+                  <li key={expense.id} className="overhead-card">
+                    <div className="overhead-top">
+                      <div>
+                        <h4>{expense.label}</h4>
+                        <p className="overhead-meta">
+                          {OVERHEAD_CATEGORY_LABELS[expense.category]} ·{' '}
+                          {expense.kind === 'recurring'
+                            ? `Recurring ${expense.recurrence ?? 'monthly'}`
+                            : 'One-time'}{' '}
+                          · {expense.date}
+                        </p>
+                      </div>
+                      <strong>{formatMoneyExact(expense.amount)}</strong>
+                    </div>
+                    <button
+                      type="button"
+                      className="mini-btn danger"
+                      onClick={() =>
+                        refreshExpenses(
+                          deleteOverheadExpense(expense.id, expenses),
+                        )
+                      }
+                    >
+                      Remove
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      ) : null}
     </section>
   )
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { usePressHoldReorder } from '../hooks/usePressHoldReorder'
+import { isTodayInWeek } from '../data/weeks'
 import {
   UNASSIGNED_WALK_REMINDER,
   groupPersonalSchedule,
@@ -9,18 +10,6 @@ import {
   applyPersonalReorder,
   type ManualRescheduleResult,
 } from '../lib/manualReschedule'
-import {
-  computeDayFreeTime,
-  DEFAULT_HOME_CARE_BUFFER_MIN,
-  formatInterval,
-  slotsForPartner,
-  type DayFreeTime,
-} from '../lib/freeTime'
-import {
-  buildFreeTimeNotices,
-  dispatchFreeTimeNotifications,
-  ensureNotificationPermission,
-} from '../lib/freeTimeNotify'
 import {
   HOME,
   HOME_ADDRESS,
@@ -32,27 +21,14 @@ import {
   type DriveLeg,
   type TravelProvider,
 } from '../lib/routing'
-import {
-  loadScheduleNotifyPrefs,
-  saveHomeCareBufferMin,
-  saveNotifySharedFree,
-  saveNotifySoloFree,
-  type ScheduleNotifyPrefs,
-} from '../lib/schedulePrefs'
 import { supabase } from '../lib/supabase'
 import {
-  backupVisitPhotos,
   displayUrl,
-  formatBackupCadenceLabel,
   isSecurePhotoContext,
   listVisitPhotos,
-  loadVisitPhotoBackupPrefs,
   maybeRunVisitPhotoBackup,
   photoPermissionHint,
   saveVisitPhoto,
-  saveVisitPhotoBackupCadence,
-  type VisitPhotoBackupCadence,
-  type VisitPhotoBackupPrefs,
   type VisitPhotoRecord,
 } from '../lib/visitPhotos'
 import type {
@@ -70,6 +46,7 @@ import { PriceOverrideControl } from './PriceOverrideControl'
 interface MySchedulePanelProps {
   activeWeek: number
   activeDay: DayId
+  todayDay: DayId
   directory: Household[]
   visits: Visit[]
   viewer: Partner | null
@@ -100,12 +77,8 @@ function householdPetLine(household: Household): string | null {
   if (household.pets.length === 1) {
     const pet = household.pets[0]
     const label = household.name.toLowerCase()
-    // Prefer display name (e.g. Coco); skip subtitle when nickname matches it
     if (pet.nickname?.toLowerCase() === label) return null
-    if (
-      pet.nickname ||
-      pet.name.toLowerCase() !== label
-    ) {
+    if (pet.nickname || pet.name.toLowerCase() !== label) {
       return formatPetLabel(pet)
     }
     return null
@@ -127,9 +100,15 @@ function providerLabel(provider: TravelProvider | null): string {
   return 'Drive times'
 }
 
+/**
+ * Today / field day — claimed stops, complete + photos + notes, directions.
+ * Export-day mode merged in (addresses always on stops). Free time / photo
+ * backup live under More.
+ */
 export function MySchedulePanel({
   activeWeek,
   activeDay,
+  todayDay,
   directory,
   visits,
   viewer,
@@ -142,20 +121,11 @@ export function MySchedulePanel({
   onManualReschedule,
   rescheduleFlash,
 }: MySchedulePanelProps) {
-  const [exported, setExported] = useState(false)
   const byId = useMemo(
     () => Object.fromEntries(directory.map((h) => [h.id, h])),
     [directory],
   )
   const dayLabel = DAYS.find((d) => d.id === activeDay)?.label ?? activeDay
-  const [prefs, setPrefs] = useState<ScheduleNotifyPrefs>(
-    loadScheduleNotifyPrefs,
-  )
-  const [prefsOpen, setPrefsOpen] = useState(false)
-  const [notifyFlash, setNotifyFlash] = useState<string | null>(null)
-  const [permState, setPermState] = useState<string>(() =>
-    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported',
-  )
 
   const dayVisits = useMemo(
     () =>
@@ -185,14 +155,6 @@ export function MySchedulePanel({
       if (result) onManualReschedule(result)
     },
   })
-  const freeTime = useMemo(
-    () => computeDayFreeTime(dayVisits, prefs.homeCareBufferMin),
-    [dayVisits, prefs.homeCareBufferMin],
-  )
-  const viewerSlots = useMemo(
-    () => (viewer ? slotsForPartner(freeTime, viewer) : []),
-    [freeTime, viewer],
-  )
   const openOnBoard = dayVisits.filter(
     (v) => v.status !== 'canceled' && v.claimedBy.length === 0,
   ).length
@@ -201,11 +163,6 @@ export function MySchedulePanel({
     null,
   )
   const [snapLoading, setSnapLoading] = useState(false)
-  const [photoBackupPrefs, setPhotoBackupPrefs] =
-    useState<VisitPhotoBackupPrefs>(() => loadVisitPhotoBackupPrefs())
-  const [photoBackupOpen, setPhotoBackupOpen] = useState(false)
-  const [photoBackupFlash, setPhotoBackupFlash] = useState<string | null>(null)
-  const [photoBackupBusy, setPhotoBackupBusy] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -227,142 +184,17 @@ export function MySchedulePanel({
     }
   }, [mine, directory])
 
+  // Silent background backup when enabled in More
+  useEffect(() => {
+    void maybeRunVisitPhotoBackup(supabase)
+  }, [activeDay, activeWeek])
+
   const remaining = useMemo(
     () => mine.filter((v) => v.status !== 'completed'),
     [mine],
   )
   const upcomingDests = remaining.slice(0, 2)
   const visibleLegs = snapshot.filter((l) => !l.sameStop)
-
-  useEffect(() => {
-    const notices = buildFreeTimeNotices(
-      activeWeek,
-      activeDay,
-      freeTime,
-      prefs,
-    )
-    const fired = dispatchFreeTimeNotifications(notices)
-    if (fired.length > 0) {
-      const shared = fired.filter((n) => n.kind === 'shared').length
-      const solo = fired.length - shared
-      const bits: string[] = []
-      if (shared) bits.push(`${shared} shared meetup alert${shared === 1 ? '' : 's'}`)
-      if (solo) bits.push(`${solo} solo free alert${solo === 1 ? '' : 's'}`)
-      setNotifyFlash(`Notified: ${bits.join(' · ')}`)
-    }
-  }, [activeWeek, activeDay, freeTime, prefs])
-
-  function updatePrefs(next: ScheduleNotifyPrefs) {
-    setPrefs(next)
-  }
-
-  async function enableBrowserNotifications() {
-    const result = await ensureNotificationPermission()
-    setPermState(result)
-    if (result === 'granted') {
-      setNotifyFlash('Browser notifications on for free-time alerts.')
-      const notices = buildFreeTimeNotices(
-        activeWeek,
-        activeDay,
-        freeTime,
-        prefs,
-      )
-      dispatchFreeTimeNotifications(notices)
-    } else if (result === 'denied') {
-      setNotifyFlash('Notifications blocked in the browser — use in-app free time below.')
-    } else if (result === 'unsupported') {
-      setNotifyFlash('This browser does not support notifications.')
-    }
-  }
-
-  useEffect(() => {
-    setExported(false)
-  }, [activeDay, activeWeek, viewer])
-
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      const result = await maybeRunVisitPhotoBackup(supabase)
-      if (cancelled || !result.ran) return
-      setPhotoBackupPrefs(loadVisitPhotoBackupPrefs())
-      if (result.uploaded > 0) {
-        setPhotoBackupFlash(
-          `Arami backup uploaded ${result.uploaded} photo${result.uploaded === 1 ? '' : 's'} (${formatBackupCadenceLabel(photoBackupPrefs.cadence).toLowerCase()} cadence).`,
-        )
-      } else if (result.attempted === 0) {
-        setPhotoBackupFlash(
-          `Arami backup checked — nothing pending (${formatBackupCadenceLabel(photoBackupPrefs.cadence).toLowerCase()}).`,
-        )
-      } else if (result.failed > 0) {
-        setPhotoBackupFlash(
-          `Arami backup attempted ${result.attempted}; ${result.failed} still local (visit-photos storage may need the anon migration).`,
-        )
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [photoBackupPrefs.cadence])
-
-  async function runPhotoBackupNow() {
-    setPhotoBackupBusy(true)
-    setPhotoBackupFlash(null)
-    try {
-      const result = await backupVisitPhotos(supabase, { force: true })
-      setPhotoBackupPrefs(loadVisitPhotoBackupPrefs())
-      if (result.uploaded > 0) {
-        setPhotoBackupFlash(
-          `Backed up ${result.uploaded} photo${result.uploaded === 1 ? '' : 's'} to Arami (visit-photos).`,
-        )
-      } else if (result.attempted === 0) {
-        setPhotoBackupFlash('All visit photos already backed up (or none saved yet).')
-      } else {
-        setPhotoBackupFlash(
-          `Backup ran; ${result.failed} photo${result.failed === 1 ? '' : 's'} stayed local — visit-photos cloud may be closed.`,
-        )
-      }
-    } catch (err) {
-      setPhotoBackupFlash(
-        err instanceof Error ? err.message : 'Arami backup failed',
-      )
-    } finally {
-      setPhotoBackupBusy(false)
-    }
-  }
-
-  function onPhotoBackupCadence(cadence: VisitPhotoBackupCadence) {
-    saveVisitPhotoBackupCadence(cadence)
-    setPhotoBackupPrefs(loadVisitPhotoBackupPrefs())
-  }
-
-  if (exported && viewer) {
-    return (
-      <ExportedScheduleView
-        dayLabel={dayLabel}
-        viewer={viewer}
-        visits={mine}
-        byId={byId}
-        snapshotLabels={Object.fromEntries(
-          snapshot
-            .filter((leg) => !leg.sameStop && leg.toVisitId !== HOME.id)
-            .map((leg) => [leg.fromVisitId, leg.label]),
-        )}
-        nextNames={Object.fromEntries(
-          snapshot
-            .filter((leg) => !leg.sameStop && leg.toVisitId !== HOME.id)
-            .map((leg) => [leg.fromVisitId, leg.toName]),
-        )}
-        fromHomeLabel={
-          snapshot.find((leg) => leg.fromVisitId === HOME.id)?.label
-        }
-        onClose={() => setExported(false)}
-        onSaveUpdate={onSaveUpdate}
-        onMarkComplete={onMarkComplete}
-        onPriceChange={onPriceChange}
-        onClientRateChange={onClientRateChange}
-      />
-    )
-  }
 
   return (
     <section
@@ -371,16 +203,11 @@ export function MySchedulePanel({
     >
       <header className="my-schedule-head">
         <div>
-          <h2>My schedule</h2>
+          <h2>Today</h2>
           <p>
-            Grabbed walks for the day — separate from the planning board. Pick
-            who you are each time (no default). Photo and comment live here
-            after a walk is claimed. Sit stretches (morning / afternoon /
-            evening) stay grouped as one client. Press and hold a walk, then
-            drag to a new spot — route order updates; window / tight-drive
-            warnings stay warn-only. Free gaps (after home-care buffer) are
-            listed so you can meet up. Export day for a field pack with
-            addresses and a photo gallery.
+            Your claimed stops for the day — complete with notes and photos,
+            reorder the route, get directions. Addresses stay on each stop.
+            Pick who you are each time (no default).
           </p>
         </div>
         <div
@@ -403,49 +230,29 @@ export function MySchedulePanel({
       </header>
 
       <nav className="day-tabs" aria-label="Schedule days">
-        {DAYS.map((day) => (
-          <button
-            key={day.id}
-            type="button"
-            className={`day-tab${activeDay === day.id ? ' active' : ''}`}
-            aria-pressed={activeDay === day.id}
-            onClick={() => onDayChange(day.id)}
-          >
-            {day.label}
-          </button>
-        ))}
+        {DAYS.map((day) => {
+          const isToday = isTodayInWeek(activeWeek, day.id, todayDay)
+          return (
+            <button
+              key={day.id}
+              type="button"
+              className={`day-tab${activeDay === day.id ? ' active' : ''}${isToday ? ' is-today' : ''}`}
+              aria-pressed={activeDay === day.id}
+              aria-current={isToday ? 'date' : undefined}
+              onClick={() => onDayChange(day.id)}
+            >
+              {day.label}
+              {isToday ? <span className="today-dot">Today</span> : null}
+            </button>
+          )
+        })}
       </nav>
-
-      <FreeTimeSection
-        dayLabel={dayLabel}
-        freeTime={freeTime}
-        viewer={viewer}
-        viewerSlots={viewerSlots}
-        prefs={prefs}
-        prefsOpen={prefsOpen}
-        permState={permState}
-        notifyFlash={notifyFlash}
-        onTogglePrefs={() => setPrefsOpen((o) => !o)}
-        onBufferChange={(minutes) => {
-          const homeCareBufferMin = saveHomeCareBufferMin(minutes)
-          updatePrefs({ ...prefs, homeCareBufferMin })
-        }}
-        onSharedChange={(on) => {
-          saveNotifySharedFree(on)
-          updatePrefs({ ...prefs, notifySharedFree: on })
-        }}
-        onSoloChange={(on) => {
-          saveNotifySoloFree(on)
-          updatePrefs({ ...prefs, notifySoloFree: on })
-        }}
-        onEnableNotifications={() => void enableBrowserNotifications()}
-      />
 
       {!viewer ? (
         <p className="empty">
           Pick Chase or Christina above to see that person’s grabbed walks for{' '}
-          {dayLabel}. Walks are claimed on Calendar first — nothing is assigned
-          by default. Shared free windows above still show for meetup planning.
+          {dayLabel}. Claim walks on Schedule first — nothing is assigned by
+          default.
         </p>
       ) : (
         <>
@@ -462,89 +269,12 @@ export function MySchedulePanel({
                 </>
               ) : null}
             </p>
-            <div className="my-schedule-toolbar-actions">
-              <button
-                type="button"
-                className="btn-ghost solid"
-                aria-expanded={photoBackupOpen}
-                onClick={() => setPhotoBackupOpen((o) => !o)}
-              >
-                {photoBackupOpen ? 'Hide photo backup' : 'Photo backup'}
-              </button>
-              <button
-                type="button"
-                className="btn-primary export-day-btn"
-                disabled={mine.length === 0}
-                onClick={() => setExported(true)}
-              >
-                Export day
-              </button>
-            </div>
           </div>
-
-          {photoBackupOpen ? (
-            <div
-              className="visit-photo-backup-prefs"
-              aria-label="Visit photo Arami backup"
-            >
-              <p className="free-time-pref-hint">
-                Take photo and Choose from gallery stay on this phone
-                (IndexedDB) only. Arami sync uploads to the{' '}
-                <code>visit-photos</code> directory on the cadence below — not
-                the portal <code>pet-photos</code> library, and not on each
-                capture.
-              </p>
-              <label className="free-time-pref">
-                <span>Arami backup cadence</span>
-                <select
-                  value={photoBackupPrefs.cadence}
-                  onChange={(e) =>
-                    onPhotoBackupCadence(
-                      e.target.value as VisitPhotoBackupCadence,
-                    )
-                  }
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                </select>
-              </label>
-              <p className="free-time-pref-hint">
-                Stored on this device (
-                <code>lk9-visit-photo-backup-cadence</code>
-                ). Last run:{' '}
-                {photoBackupPrefs.lastBackupAt
-                  ? new Date(photoBackupPrefs.lastBackupAt).toLocaleString(
-                      undefined,
-                      { timeZone: 'America/New_York' },
-                    ) + ' ET'
-                  : 'never'}
-                .
-              </p>
-              <button
-                type="button"
-                className="btn-primary"
-                disabled={photoBackupBusy}
-                onClick={() => void runPhotoBackupNow()}
-              >
-                {photoBackupBusy ? 'Backing up…' : 'Backup now'}
-              </button>
-              {photoBackupFlash ? (
-                <p className="personal-flash" role="status">
-                  {photoBackupFlash}
-                </p>
-              ) : null}
-            </div>
-          ) : photoBackupFlash ? (
-            <p className="personal-flash" role="status">
-              {photoBackupFlash}
-            </p>
-          ) : null}
 
           {mine.length === 0 ? (
             <p className="empty">
-              Nothing grabbed for {viewer} on {dayLabel}. Open calendar gaps
-              count as free time (minus the {prefs.homeCareBufferMin}-min
-              home-care buffer). Use Calendar to claim walks when needed.
+              Nothing grabbed for {viewer} on {dayLabel}. Use Schedule to claim
+              walks when needed.
             </p>
           ) : (
             <>
@@ -696,7 +426,7 @@ export function MySchedulePanel({
                           legLabel={leg?.label ?? returnLeg?.label}
                           nextName={leg?.toName ?? returnLeg?.toName}
                           fromHomeLabel={fromHome?.label}
-                          showAddress
+                          stopIndex={index + 1}
                           onSaveUpdate={onSaveUpdate}
                           onMarkComplete={onMarkComplete}
                           onPriceChange={onPriceChange}
@@ -792,237 +522,6 @@ export function MySchedulePanel({
   )
 }
 
-function FreeTimeSection({
-  dayLabel,
-  freeTime,
-  viewer,
-  viewerSlots,
-  prefs,
-  prefsOpen,
-  permState,
-  notifyFlash,
-  onTogglePrefs,
-  onBufferChange,
-  onSharedChange,
-  onSoloChange,
-  onEnableNotifications,
-}: {
-  dayLabel: string
-  freeTime: DayFreeTime
-  viewer: Partner | null
-  viewerSlots: ReturnType<typeof slotsForPartner>
-  prefs: ScheduleNotifyPrefs
-  prefsOpen: boolean
-  permState: string
-  notifyFlash: string | null
-  onTogglePrefs: () => void
-  onBufferChange: (minutes: number) => void
-  onSharedChange: (on: boolean) => void
-  onSoloChange: (on: boolean) => void
-  onEnableNotifications: () => void
-}) {
-  return (
-    <section className="free-time" aria-label="Free time">
-      <div className="free-time-head">
-        <div>
-          <p className="drive-snapshot-title">Free time · {dayLabel}</p>
-          <p className="free-time-lead">
-            Gaps with no claimed client walks. {prefs.homeCareBufferMin} min
-            home-care buffer on each side of a gap is reserved (not free) so
-            you can get home to your own dogs.
-          </p>
-        </div>
-        <button
-          type="button"
-          className="btn-ghost solid free-time-prefs-btn"
-          aria-expanded={prefsOpen}
-          onClick={onTogglePrefs}
-        >
-          {prefsOpen ? 'Hide prefs' : 'Notify prefs'}
-        </button>
-      </div>
-
-      {prefsOpen ? (
-        <div className="free-time-prefs" aria-label="Free-time notification prefs">
-          <label className="free-time-pref">
-            <span>Home-care buffer (minutes)</span>
-            <input
-              type="number"
-              min={0}
-              max={120}
-              step={5}
-              value={prefs.homeCareBufferMin}
-              onChange={(e) => onBufferChange(Number(e.target.value) || 0)}
-            />
-          </label>
-          <p className="free-time-pref-hint">
-            Default {DEFAULT_HOME_CARE_BUFFER_MIN} min. Stored on this device (
-            <code>lk9-home-care-buffer-min</code>).
-          </p>
-          <label className="free-time-check">
-            <input
-              type="checkbox"
-              checked={prefs.notifySharedFree}
-              onChange={(e) => onSharedChange(e.target.checked)}
-            />
-            Notify when both are free (default on)
-          </label>
-          <label className="free-time-check">
-            <input
-              type="checkbox"
-              checked={prefs.notifySoloFree}
-              onChange={(e) => onSoloChange(e.target.checked)}
-            />
-            Optional: notify when only one is free (default off)
-          </label>
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={onEnableNotifications}
-          >
-            Enable browser notifications
-          </button>
-          <p className="free-time-pref-hint">
-            Permission: {permState}. Shared alerts name both partners so each
-            phone running the board gets the meetup ping. No push server yet —
-            alerts fire while the app is open (and via the Notification API
-            when granted).
-          </p>
-        </div>
-      ) : null}
-
-      {notifyFlash ? (
-        <p className="free-time-flash" role="status">
-          {notifyFlash}
-        </p>
-      ) : null}
-
-      {freeTime.shared.length > 0 ? (
-        <ul className="free-time-list" aria-label="Shared free windows">
-          {freeTime.shared.map((slot) => (
-            <li key={`shared-${slot.startMin}-${slot.endMin}`} className="free-slot shared">
-              <strong>Both free</strong>
-              <span>{formatInterval(slot)}</span>
-              <em>Lunch · shared walk · check-in</em>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="free-time-empty">No overlapping free window today after buffers.</p>
-      )}
-
-      {viewer ? (
-        viewerSlots.filter((s) => s.kind === 'solo').length > 0 ? (
-          <ul className="free-time-list solo" aria-label={`${viewer} solo free`}>
-            {viewerSlots
-              .filter((s) => s.kind === 'solo')
-              .map((slot) => (
-                <li
-                  key={`solo-${slot.startMin}-${slot.endMin}`}
-                  className="free-slot solo"
-                >
-                  <strong>{viewer} only</strong>
-                  <span>{formatInterval(slot)}</span>
-                </li>
-              ))}
-          </ul>
-        ) : (
-          <p className="free-time-empty dim">
-            No solo free gaps for {viewer} beyond shared windows.
-          </p>
-        )
-      ) : null}
-    </section>
-  )
-}
-
-function ExportedScheduleView({
-  dayLabel,
-  viewer,
-  visits,
-  byId,
-  snapshotLabels,
-  nextNames,
-  fromHomeLabel,
-  onClose,
-  onSaveUpdate,
-  onMarkComplete,
-  onPriceChange,
-  onClientRateChange,
-}: {
-  dayLabel: string
-  viewer: Partner
-  visits: Visit[]
-  byId: Record<string, Household>
-  snapshotLabels: Record<string, string | undefined>
-  nextNames: Record<string, string | undefined>
-  fromHomeLabel?: string
-  onClose: () => void
-  onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
-  onMarkComplete: (visitId: string) => void
-  onPriceChange?: (visitId: string, price: number) => void
-  onClientRateChange?: (householdId: string, price: number) => void
-}) {
-  return (
-    <section
-      className="exported-schedule"
-      aria-label={`Exported K9 schedule · ${viewer} · ${dayLabel}`}
-    >
-      <header className="exported-schedule-head">
-        <div>
-          <p className="eyebrow">Exported K9 day</p>
-          <h2>
-            {viewer} · {dayLabel}
-          </h2>
-          <p>
-            Field pack on this Legacy K9 app (HTTPS). Take photo or Choose
-            from gallery — both stay on this device until Arami backup.
-            Open each stop’s gallery here. Addresses stay on dispatch — not
-            the client portal.
-          </p>
-        </div>
-        <button type="button" className="btn-ghost solid" onClick={onClose}>
-          Back to My schedule
-        </button>
-      </header>
-
-      {!isSecurePhotoContext() ? (
-        <p className="personal-error" role="alert">
-          Camera and photo save need a secure Legacy K9 page. Open this day from
-          the installed app or https://legacy-k9-dispatch.vercel.app — not a
-          downloaded file.
-        </p>
-      ) : null}
-
-      <ol className="my-schedule-list exported-list">
-        {visits.map((visit, index) => {
-          const household = byId[visit.householdId]
-          if (!household) return null
-          return (
-            <li key={visit.id}>
-              <PersonalVisitCard
-                visit={visit}
-                household={household}
-                viewer={viewer}
-                legLabel={snapshotLabels[visit.id]}
-                nextName={nextNames[visit.id]}
-                fromHomeLabel={index === 0 ? fromHomeLabel : undefined}
-                showAddress
-                stopIndex={index + 1}
-                exported
-                onSaveUpdate={onSaveUpdate}
-                onMarkComplete={onMarkComplete}
-                onPriceChange={onPriceChange}
-                onClientRateChange={onClientRateChange}
-              />
-            </li>
-          )
-        })}
-      </ol>
-    </section>
-  )
-}
-
 function PersonalVisitCard({
   visit,
   household,
@@ -1030,10 +529,8 @@ function PersonalVisitCard({
   nextName,
   legLabel,
   fromHomeLabel,
-  showAddress,
   stopIndex,
   nested = false,
-  exported = false,
   onSaveUpdate,
   onMarkComplete,
   onPriceChange,
@@ -1045,10 +542,8 @@ function PersonalVisitCard({
   nextName?: string
   legLabel?: string
   fromHomeLabel?: string
-  showAddress?: boolean
   stopIndex?: number
   nested?: boolean
-  exported?: boolean
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
   onPriceChange?: (visitId: string, price: number) => void
@@ -1110,7 +605,7 @@ function PersonalVisitCard({
     if (!file) return
     if (!isSecurePhotoContext()) {
       setError(
-        'Photos need the Legacy K9 HTTPS app. Use Export day in the app — not a downloaded file.',
+        'Photos need the Legacy K9 HTTPS app — open from the installed app or the live site.',
       )
       return
     }
@@ -1140,9 +635,7 @@ function PersonalVisitCard({
       })
       setGallery(nextGallery)
       setGalleryOpen(true)
-      setFlash(
-        'Photo saved on this device gallery. Arami / visit-photos backup runs on your cadence (Photo backup prefs) — not on capture.',
-      )
+      setFlash('Photo saved on this device.')
     } catch (err) {
       setError(photoPermissionHint(err))
     } finally {
@@ -1154,7 +647,7 @@ function PersonalVisitCard({
 
   return (
     <article
-      className={`personal-card ${borderClass(visit)}${done ? ' is-done' : ''}${nested ? ' is-nested' : ''}${exported ? ' exported-card' : ''}`}
+      className={`personal-card ${borderClass(visit)}${done ? ' is-done' : ''}${nested ? ' is-nested' : ''}`}
     >
       <div className="personal-card-top">
         <div>
@@ -1195,9 +688,7 @@ function PersonalVisitCard({
         </button>
       </div>
 
-      {showAddress ? (
-        <p className="personal-address">{formatAddress(household)}</p>
-      ) : null}
+      <p className="personal-address">{formatAddress(household)}</p>
       {onPriceChange ? (
         <div className="job-price">
           <PriceOverrideControl

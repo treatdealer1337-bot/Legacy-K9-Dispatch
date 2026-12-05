@@ -14,8 +14,8 @@ const IDB_STORE = 'photos'
 const BACKUP_CADENCE_KEY = 'lk9-visit-photo-backup-cadence'
 const BACKUP_LAST_KEY = 'lk9-visit-photo-backup-last'
 
-/** Periodic Arami / visit-photos directory sync cadence (not on capture). */
-export type VisitPhotoBackupCadence = 'daily' | 'weekly'
+/** Periodic visit-photos sync cadence (not on capture). `off` = More toggle disabled. */
+export type VisitPhotoBackupCadence = 'daily' | 'weekly' | 'off'
 
 export interface VisitPhotoBackupPrefs {
   cadence: VisitPhotoBackupCadence
@@ -24,7 +24,7 @@ export interface VisitPhotoBackupPrefs {
 }
 
 export const DEFAULT_VISIT_PHOTO_BACKUP_PREFS: VisitPhotoBackupPrefs = {
-  cadence: 'daily',
+  cadence: 'off',
   lastBackupAt: null,
 }
 
@@ -215,7 +215,7 @@ export function loadVisitPhotoBackupPrefs(): VisitPhotoBackupPrefs {
     DEFAULT_VISIT_PHOTO_BACKUP_PREFS.cadence
   try {
     const raw = localStorage.getItem(BACKUP_CADENCE_KEY)
-    if (raw === 'daily' || raw === 'weekly') cadence = raw
+    if (raw === 'daily' || raw === 'weekly' || raw === 'off') cadence = raw
   } catch {
     /* ignore */
   }
@@ -250,6 +250,7 @@ function markBackupRan(at = new Date().toISOString()) {
 }
 
 function backupIsDue(prefs: VisitPhotoBackupPrefs, now = Date.now()): boolean {
+  if (prefs.cadence === 'off') return false
   if (!prefs.lastBackupAt) return true
   const last = Date.parse(prefs.lastBackupAt)
   if (Number.isNaN(last)) return true
@@ -371,5 +372,6 @@ export function photoPermissionHint(err: unknown): string {
 export function formatBackupCadenceLabel(
   cadence: VisitPhotoBackupCadence,
 ): string {
+  if (cadence === 'off') return 'Off'
   return cadence === 'weekly' ? 'Weekly' : 'Daily'
 }
