@@ -63,7 +63,8 @@ export function buildRecurringWeekVisits(
 
   const serviceType = household.defaultService
   const durationMin = resolveDuration(household, serviceType)
-  const price = household.typicalPrice ?? 0
+  const rateSet = household.typicalPriceStatus === 'set'
+  const price = rateSet ? (household.typicalPrice ?? 0) : 0
   const out: Visit[] = []
 
   for (const day of DAYS.map((d) => d.id)) {
@@ -77,6 +78,8 @@ export function buildRecurringWeekVisits(
         hardTime: hardTimeForSlot(household, slot),
         durationMin,
         price,
+        priceStatus: rateSet ? 'set' : 'tbd',
+        serviceId: serviceType,
         serviceType,
         status: 'confirmed',
         claimedBy: [],
@@ -118,7 +121,8 @@ export function buildPairedDayVisits(
       : (['morning', 'afternoon', 'evening'] as TimeWindow[])
   const serviceType = household.defaultService
   const durationMin = resolveDuration(household, serviceType)
-  const price = household.typicalPrice ?? 0
+  const rateSet = household.typicalPriceStatus === 'set'
+  const price = rateSet ? (household.typicalPrice ?? 0) : 0
   return slots.map((slot) => ({
     id: visitIdForRecurring(weekNumber, day, household.id, slot),
     weekNumber,
@@ -128,6 +132,8 @@ export function buildPairedDayVisits(
     hardTime: hardTimeForSlot(household, slot),
     durationMin,
     price,
+    priceStatus: rateSet ? ('set' as const) : ('tbd' as const),
+    serviceId: serviceType,
     serviceType,
     status: 'confirmed' as const,
     claimedBy: [] as Visit['claimedBy'],

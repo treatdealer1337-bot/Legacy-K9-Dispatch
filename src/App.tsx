@@ -5,6 +5,7 @@ import { DayCoverageBar } from './components/DayCoverageBar'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { DispatchDayList } from './components/DispatchDayList'
 import { DispatchSearch } from './components/DispatchSearch'
+import { EarningsPanel } from './components/EarningsPanel'
 import { GenerateRoutesBar } from './components/GenerateRoutesBar'
 import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
@@ -35,7 +36,10 @@ import {
   upsertHousehold,
   upsertVisit,
 } from './lib/db'
+import { driveMinutesByVisitId } from './lib/earnings'
 import {
+  HOME,
+  buildDriveSnapshot,
   formatRouteConflicts,
   optimizeHandlerRoute,
   withRouteOrder,
@@ -401,6 +405,44 @@ export default function App() {
     )
   }
 
+  function setVisitPrice(visitId: string, price: number) {
+    const visit = visits.find((v) => v.id === visitId)
+    const name = visit ? byId[visit.householdId]?.name ?? visitId : visitId
+    replaceVisit(visitId, (v) => ({
+      ...v,
+      price,
+      priceStatus: 'set',
+      serviceId: v.serviceId ?? v.serviceType,
+    }))
+    logChange(
+      'dispatch',
+      price === 0
+        ? `Booking price · complimentary · ${name}`
+        : `Booking price · $${price} · ${name}`,
+      visitId,
+    )
+  }
+
+  function setClientTypicalRate(householdId: string, price: number) {
+    const household = byId[householdId]
+    if (!household) return
+    const next: Household = {
+      ...household,
+      typicalPrice: price,
+      typicalPriceStatus: 'set',
+    }
+    setDirectory((prev) =>
+      prev.map((h) => (h.id === householdId ? next : h)),
+    )
+    void upsertHousehold(next).catch(reportSync)
+    logChange(
+      'dispatch',
+      price === 0
+        ? `Client rate · complimentary · ${household.name}`
+        : `Client rate · $${price} · ${household.name}`,
+    )
+  }
+
   function openActionableItem(item: ActionableItem) {
     if (!item.visitId) return
     setActiveWeek(item.weekNumber)
@@ -577,11 +619,21 @@ export default function App() {
         }
         if (result.ordered.length === 0) continue
         const stamped = withRouteOrder(result.ordered, partner)
+        let driveByVisit = new Map<string, number>()
+        try {
+          const snap = await buildDriveSnapshot(result.ordered, directory)
+          driveByVisit = driveMinutesByVisitId(snap.legs, HOME.id)
+        } catch {
+          /* drive stamp is best-effort for $/hr */
+        }
         for (const next of stamped) {
           const prev = byVisitId.get(next.id) ?? next
+          const drive = driveByVisit.get(next.id)
           byVisitId.set(next.id, {
             ...prev,
             routeOrder: { ...prev.routeOrder, ...next.routeOrder },
+            driveTimeMin:
+              drive != null ? drive : prev.driveTimeMin,
           })
           touched += 1
         }
@@ -738,6 +790,7 @@ export default function App() {
 
   function addVisit(input: NewVisitInput) {
     const household = byId[input.householdId]
+    const clientRateSet = household?.typicalPriceStatus === 'set'
     const draft: Visit = {
       id: createId('visit'),
       weekNumber: activeWeek,
@@ -751,7 +804,11 @@ export default function App() {
         household?.customDurationMin != null
           ? household.customDurationMin
           : input.durationMin,
-      price: input.price,
+      price: clientRateSet
+        ? (household?.typicalPrice ?? input.price)
+        : input.price,
+      priceStatus: clientRateSet ? 'set' : 'tbd',
+      serviceId: input.serviceType,
       serviceType: input.serviceType,
       notes: input.notes,
       sitCare: input.sitCare,
@@ -815,6 +872,7 @@ export default function App() {
       const timeWindow =
         action.kind === 'add' ? action.timeWindow : 'afternoon'
       const day = action.day
+      const clientRateSet = household.typicalPriceStatus === 'set'
       const draft: Visit = {
         id: createId('visit'),
         weekNumber: activeWeek,
@@ -823,7 +881,9 @@ export default function App() {
         timeWindow,
         hardTime: action.hardTime,
         durationMin: resolveDuration(household, serviceType),
-        price: household.typicalPrice ?? 0,
+        price: clientRateSet ? (household.typicalPrice ?? 0) : 0,
+        priceStatus: clientRateSet ? 'set' : 'tbd',
+        serviceId: serviceType,
         serviceType,
         status: 'pending',
         claimedBy: [],
@@ -910,6 +970,14 @@ export default function App() {
         </button>
         <button
           type="button"
+          className={`day-tab${view === 'earnings' ? ' active' : ''}`}
+          aria-pressed={view === 'earnings'}
+          onClick={() => setView('earnings')}
+        >
+          Earnings
+        </button>
+        <button
+          type="button"
           className={`day-tab history-tab${view === 'history' ? ' active' : ''}`}
           aria-pressed={view === 'history'}
           onClick={() => setView('history')}
@@ -954,7 +1022,12 @@ export default function App() {
       </nav>
 
       {view === 'directory' ? (
-        <DirectoryPanel households={directory} />
+        <DirectoryPanel
+          households={directory}
+          onClientRateChange={setClientTypicalRate}
+        />
+      ) : view === 'earnings' ? (
+        <EarningsPanel visits={visits} directory={directory} />
       ) : view === 'history' ? (
         <HistoryPanel entries={changeLog} />
       ) : view === 'actionable' ? (
@@ -985,6 +1058,8 @@ export default function App() {
             onDayChange={changeDay}
             onSaveUpdate={saveHandlerUpdate}
             onMarkComplete={(id) => setStatus(id, 'completed')}
+            onPriceChange={setVisitPrice}
+            onClientRateChange={setClientTypicalRate}
             onManualReschedule={(result) =>
               commitManualReschedule(result, 'schedule')
             }
@@ -1072,6 +1147,8 @@ export default function App() {
             onCancel={(id) => cancelVisit(id, 'dispatch')}
             onUncancel={uncancelVisit}
             onDelete={removeVisit}
+            onPriceChange={setVisitPrice}
+            onClientRateChange={setClientTypicalRate}
             onManualReschedule={(result) =>
               commitManualReschedule(result, 'dispatch')
             }

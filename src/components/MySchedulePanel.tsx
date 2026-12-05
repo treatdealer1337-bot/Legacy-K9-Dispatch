@@ -63,7 +63,9 @@ import type {
   Pet,
   Visit,
 } from '../types'
+import { formatBookingPrice } from '../lib/earnings'
 import { DAYS, TIME_WINDOWS, borderClass, formatDuration } from '../utils'
+import { PriceOverrideControl } from './PriceOverrideControl'
 
 interface MySchedulePanelProps {
   activeWeek: number
@@ -75,6 +77,8 @@ interface MySchedulePanelProps {
   onDayChange: (day: DayId) => void
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
+  onPriceChange?: (visitId: string, price: number) => void
+  onClientRateChange?: (householdId: string, price: number) => void
   onManualReschedule?: (result: ManualRescheduleResult) => void
   rescheduleFlash?: string | null
 }
@@ -134,6 +138,8 @@ export function MySchedulePanel({
   onDayChange,
   onSaveUpdate,
   onMarkComplete,
+  onPriceChange,
+  onClientRateChange,
   onManualReschedule,
   rescheduleFlash,
 }: MySchedulePanelProps) {
@@ -353,6 +359,8 @@ export function MySchedulePanel({
         onClose={() => setExported(false)}
         onSaveUpdate={onSaveUpdate}
         onMarkComplete={onMarkComplete}
+        onPriceChange={onPriceChange}
+        onClientRateChange={onClientRateChange}
       />
     )
   }
@@ -692,6 +700,8 @@ export function MySchedulePanel({
                           showAddress
                           onSaveUpdate={onSaveUpdate}
                           onMarkComplete={onMarkComplete}
+                          onPriceChange={onPriceChange}
+                          onClientRateChange={onClientRateChange}
                         />
                       </li>
                     )
@@ -764,6 +774,8 @@ export function MySchedulePanel({
                                 nested
                                 onSaveUpdate={onSaveUpdate}
                                 onMarkComplete={onMarkComplete}
+                                onPriceChange={onPriceChange}
+                                onClientRateChange={onClientRateChange}
                               />
                             </li>
                           )
@@ -936,6 +948,8 @@ function ExportedScheduleView({
   onClose,
   onSaveUpdate,
   onMarkComplete,
+  onPriceChange,
+  onClientRateChange,
 }: {
   dayLabel: string
   viewer: Partner
@@ -947,6 +961,8 @@ function ExportedScheduleView({
   onClose: () => void
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
+  onPriceChange?: (visitId: string, price: number) => void
+  onClientRateChange?: (householdId: string, price: number) => void
 }) {
   return (
     <section
@@ -997,6 +1013,8 @@ function ExportedScheduleView({
                 exported
                 onSaveUpdate={onSaveUpdate}
                 onMarkComplete={onMarkComplete}
+                onPriceChange={onPriceChange}
+                onClientRateChange={onClientRateChange}
               />
             </li>
           )
@@ -1019,6 +1037,8 @@ function PersonalVisitCard({
   exported = false,
   onSaveUpdate,
   onMarkComplete,
+  onPriceChange,
+  onClientRateChange,
 }: {
   visit: Visit
   household: Household
@@ -1032,6 +1052,8 @@ function PersonalVisitCard({
   exported?: boolean
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
+  onPriceChange?: (visitId: string, price: number) => void
+  onClientRateChange?: (householdId: string, price: number) => void
 }) {
   const [comment, setComment] = useState(visit.handlerUpdate?.comment ?? '')
   const [busy, setBusy] = useState(false)
@@ -1177,6 +1199,24 @@ function PersonalVisitCard({
       {showAddress ? (
         <p className="personal-address">{formatAddress(household)}</p>
       ) : null}
+      {onPriceChange ? (
+        <div className="job-price">
+          <PriceOverrideControl
+            compact
+            label="Booking price"
+            amount={visit.price}
+            status={visit.priceStatus ?? 'tbd'}
+            onSave={(price) => onPriceChange(visit.id, price)}
+            onSaveAsClientRate={
+              onClientRateChange
+                ? (price) => onClientRateChange(household.id, price)
+                : undefined
+            }
+          />
+        </div>
+      ) : (
+        <p className="personal-price">{formatBookingPrice(visit)}</p>
+      )}
       {fromHomeLabel ? (
         <p className="personal-drive">From Home · {fromHomeLabel}</p>
       ) : null}

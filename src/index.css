@@ -2409,3 +2409,375 @@ body.is-press-hold-dragging * {
 .free-time-empty.dim {
   color: var(--text-dim);
 }
+
+/* —— Handler price overrides & earnings —— */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.job-price,
+.dir-price {
+  margin-top: 8px;
+}
+
+.personal-price {
+  margin: 6px 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.price-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(93, 206, 164, 0.35);
+  background: rgba(93, 206, 164, 0.1);
+  color: var(--text);
+  text-align: left;
+}
+
+.price-chip.is-compact {
+  padding: 4px 8px;
+  font-size: 0.82rem;
+}
+
+.price-chip.is-comp {
+  border-color: rgba(110, 198, 255, 0.35);
+  background: rgba(110, 198, 255, 0.1);
+}
+
+.price-chip.is-unset {
+  border-color: rgba(240, 160, 75, 0.4);
+  background: rgba(240, 160, 75, 0.1);
+}
+
+.price-chip-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.price-chip strong {
+  font-size: 0.92rem;
+}
+
+.price-override {
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: grid;
+  gap: 8px;
+}
+
+.price-override-title {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.price-override-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.price-override-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.price-override-amount input {
+  width: 5.5rem;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+
+.price-override-comp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.price-override-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.price-override-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.earnings-panel {
+  display: grid;
+  gap: 16px;
+}
+
+.earnings-period-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.earnings-range-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.earnings-headline {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.earnings-stat {
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.earnings-stat.is-hero {
+  grid-column: 1 / -1;
+  background: linear-gradient(
+    160deg,
+    rgba(93, 206, 164, 0.16),
+    rgba(28, 34, 48, 0.9)
+  );
+  border-color: rgba(93, 206, 164, 0.35);
+}
+
+.earnings-stat-label {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.earnings-stat-value {
+  margin: 4px 0 0;
+  font-size: 1.45rem;
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.earnings-stat-value.is-net {
+  color: var(--success);
+}
+
+.earnings-stat-sub {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.earnings-trend,
+.earnings-section {
+  padding: 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.earnings-trend h3,
+.earnings-section h3,
+.overhead-card h4 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.earnings-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.earnings-section-lead {
+  margin: 6px 0 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.earnings-trend-bars {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(40px, 1fr));
+  gap: 6px;
+  align-items: end;
+  min-height: 110px;
+}
+
+.earnings-trend-bars li {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.earnings-trend-bar {
+  width: 100%;
+  max-width: 28px;
+  border-radius: 8px 8px 4px 4px;
+  background: linear-gradient(180deg, #7de0b8, #3a9a78);
+}
+
+.earnings-trend-label {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  text-align: center;
+}
+
+.earnings-trend-value {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.overhead-list,
+.earnings-booking-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.overhead-card {
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: grid;
+  gap: 8px;
+}
+
+.overhead-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.overhead-meta,
+.overhead-notes {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.overhead-receipt {
+  font-size: 0.82rem;
+  color: var(--accent);
+}
+
+.overhead-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+}
+
+.overhead-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.overhead-form input,
+.overhead-form select {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.overhead-receipt-upload input {
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+}
+
+.earnings-booking-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+
+.earnings-booking-row:last-child {
+  border-bottom: 0;
+}
+
+.earnings-booking-row div {
+  display: grid;
+  gap: 2px;
+}
+
+.earnings-booking-row span {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.earnings-booking-row em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--success);
+  white-space: nowrap;
+}
+
+.earnings-flag {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(240, 160, 75, 0.4);
+  background: rgba(240, 160, 75, 0.1);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.earnings-flag.is-ok {
+  border-color: rgba(93, 206, 164, 0.35);
+  background: rgba(93, 206, 164, 0.1);
+}

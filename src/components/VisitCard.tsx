@@ -1,6 +1,8 @@
 import { UNASSIGNED_WALK_REMINDER } from '../lib/dayCoverage'
+import { serviceLabelForVisit } from '../lib/earnings'
 import type { Household, LogisticsFlag, Partner, Visit } from '../types'
 import { STATUS_LABELS, borderClass, petNames } from '../utils'
+import { PriceOverrideControl } from './PriceOverrideControl'
 
 interface VisitCardProps {
   visit: Visit
@@ -14,6 +16,8 @@ interface VisitCardProps {
   onCancel: (id: string) => void
   onUncancel: (id: string) => void
   onDelete: (id: string) => void
+  onPriceChange?: (id: string, price: number) => void
+  onClientRateChange?: (householdId: string, price: number) => void
 }
 
 export function VisitCard({
@@ -28,6 +32,8 @@ export function VisitCard({
   onCancel,
   onUncancel,
   onDelete,
+  onPriceChange,
+  onClientRateChange,
 }: VisitCardProps) {
   const done = visit.status === 'completed'
   const canceled = visit.status === 'canceled'
@@ -103,6 +109,23 @@ export function VisitCard({
           <span className="job-type-pill">{labelService(visit)}</span>
           {bothOn ? <span className="both-pill">Both handlers</span> : null}
         </div>
+
+        {onPriceChange ? (
+          <div className="job-price">
+            <PriceOverrideControl
+              compact
+              label="Booking price"
+              amount={visit.price}
+              status={visit.priceStatus ?? 'tbd'}
+              onSave={(price) => onPriceChange(visit.id, price)}
+              onSaveAsClientRate={
+                onClientRateChange
+                  ? (price) => onClientRateChange(household.id, price)
+                  : undefined
+              }
+            />
+          </div>
+        ) : null}
 
         {visit.notes ? <p className="job-notes">{visit.notes}</p> : null}
 
@@ -279,20 +302,8 @@ function ClaimButton({
 }
 
 function labelService(visit: Visit): string {
-  switch (visit.serviceType) {
-    case 'meet_and_greet':
-      return 'Meet & greet'
-    case 'pet_sit':
-      return visit.durationMin >= 240 ? 'Pet sit stay' : 'Pet sit'
-    case 'house_sit':
-      return 'Overnight house sit'
-    case 'short_visit':
-      return 'Drop-in'
-    case 'extended':
-      return 'Extended'
-    case 'crew':
-      return 'Crew'
-    default:
-      return 'Scheduled walk'
+  if (visit.serviceType === 'pet_sit' && visit.durationMin >= 240) {
+    return 'Pet sitting · day stay'
   }
+  return serviceLabelForVisit(visit)
 }
