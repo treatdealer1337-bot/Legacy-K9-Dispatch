@@ -79,12 +79,41 @@ function loadViewer(): Partner | null {
   return null
 }
 
+/** True when live hh-coco still carries the wrong Mali / Cocoa labels. */
+function needsCocoIdentityFix(h: Household): boolean {
+  if (h.id !== 'hh-coco') return false
+  const pet = h.pets[0]
+  return (
+    h.name === 'Mali' ||
+    h.ownerName === 'Mali' ||
+    h.contactName === 'Mali' ||
+    pet?.nickname === 'Cocoa' ||
+    (pet?.name === 'Coconut' && pet?.nickname !== 'Coco')
+  )
+}
+
 /** Copy hard walkWindows / route pairs from seed onto live household payloads. */
 function mergeSeedWalkWindows(dir: Household[]): Household[] {
   const seedById = Object.fromEntries(seedDirectory.map((h) => [h.id, h]))
   const merged = dir.map((h) => {
     const seed = seedById[h.id]
     if (!seed) return h
+    // Undo mistaken Mali / Cocoa rename on pet-sit Coco (keep visit id hh-coco)
+    if (needsCocoIdentityFix(h) && seed.id === 'hh-coco') {
+      return {
+        ...h,
+        name: seed.name,
+        pets: seed.pets,
+        ownerName: seed.ownerName,
+        contactName: seed.contactName,
+        notes: seed.notes,
+        defaultService: seed.defaultService,
+        recurringSlots: seed.recurringSlots ?? h.recurringSlots,
+        walkWindows: seed.walkWindows ?? h.walkWindows,
+        routePairWithHouseholdId:
+          seed.routePairWithHouseholdId ?? h.routePairWithHouseholdId,
+      }
+    }
     if (!seed.walkWindows && !seed.routePairWithHouseholdId) return h
     return {
       ...h,
@@ -235,11 +264,15 @@ export default function App() {
         setDirectory(patchedDir)
         for (const h of patchedDir) {
           const before = board.directory.find((x) => x.id === h.id)
-          if (
-            before &&
+          if (!before) {
+            void upsertHousehold(h).catch(reportSync)
+            continue
+          }
+          const windowsChanged =
             JSON.stringify(before.walkWindows) !==
-              JSON.stringify(h.walkWindows)
-          ) {
+            JSON.stringify(h.walkWindows)
+          const cocoFixed = needsCocoIdentityFix(before)
+          if (windowsChanged || cocoFixed) {
             void upsertHousehold(h).catch(reportSync)
           }
         }

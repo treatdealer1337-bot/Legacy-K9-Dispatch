@@ -84,6 +84,8 @@ export function VisitCard({
 
         {household.pets.length > 1 ||
         (household.pets[0] &&
+          household.pets[0].nickname?.toLowerCase() !==
+            household.name.toLowerCase() &&
           (household.pets[0].nickname ||
             household.pets[0].name.toLowerCase() !==
               household.name.toLowerCase())) ? (

@@ -1,6 +1,7 @@
 /**
- * One-shot: rename hh-coco → Mali / Coconut (Cocoa), delete duplicate
- * Saturday Molly morning that inflated Chase’s personal schedule to a false 7.
+ * Correction: remove mistaken Mali / Cocoa labels on hh-coco.
+ * Display Coco (short); full pet name Coconut; nickname Coco.
+ * Keeps visit id hh-coco. Distinct from occasional hh-coco-walk.
  *
  * Usage: node --env-file=.env.local scripts/migrate-mali-coco.mjs
  */
@@ -15,12 +16,12 @@ if (!url || !key) {
 
 const supabase = createClient(url, key)
 
-const MALI = {
+const COCO = {
   id: 'hh-coco',
-  name: 'Mali',
-  pets: [{ id: 'pet-coco', name: 'Coconut', nickname: 'Cocoa' }],
-  ownerName: 'Mali',
-  contactName: 'Mali',
+  name: 'Coco',
+  pets: [{ id: 'pet-coco', name: 'Coconut', nickname: 'Coco' }],
+  ownerName: '',
+  contactName: 'Coco',
   address: {
     line1: '15970 Eagle Feather Dr',
     city: 'Woodbridge',
@@ -37,37 +38,17 @@ const MALI = {
   handlerRestrictions: [],
   recurringSlots: ['morning', 'afternoon', 'evening'],
   notes:
-    'Coconut (Cocoa) · one dog. Pet sit stretch: morning, afternoon, evening; add a 4th (late) as needed.',
+    'Coco (full name Coconut) · one dog. Pet sit stretch: morning, afternoon, evening; add a 4th (late) as needed.',
 }
-
-/** Duplicate Molly Saturday morning (seed index 2); keep w47-sat-hh-molly-0. */
-const DUP_MOLLY_SAT_MORNING = 'w47-sat-hh-molly-2'
 
 async function main() {
   const { error: hhErr } = await supabase.from('households').upsert({
-    id: MALI.id,
-    payload: MALI,
+    id: COCO.id,
+    payload: COCO,
     updated_at: new Date().toISOString(),
   })
   if (hhErr) throw hhErr
-  console.log('Upserted household hh-coco as Mali / Coconut (Cocoa)')
-
-  const { data: existing, error: getErr } = await supabase
-    .from('visits')
-    .select('id, payload')
-    .eq('id', DUP_MOLLY_SAT_MORNING)
-  if (getErr) throw getErr
-
-  if (existing?.length) {
-    const { error: delErr } = await supabase
-      .from('visits')
-      .delete()
-      .eq('id', DUP_MOLLY_SAT_MORNING)
-    if (delErr) throw delErr
-    console.log(`Deleted duplicate visit ${DUP_MOLLY_SAT_MORNING}`)
-  } else {
-    console.log(`No live row ${DUP_MOLLY_SAT_MORNING} (already clean)`)
-  }
+  console.log('Upserted household hh-coco as Coco (Coconut) — Mali removed')
 
   const { data: coco, error: cErr } = await supabase
     .from('households')
@@ -82,21 +63,36 @@ async function main() {
     .from('visits')
     .select('id, day, payload')
   if (vErr) throw vErr
-  const maliVisits = (visits ?? []).filter(
-    (r) => r.payload?.householdId === 'hh-coco',
+
+  const sat = (visits ?? []).filter(
+    (r) => r.day === 'sat' && r.payload?.status !== 'canceled',
   )
-  const mollySat = (visits ?? []).filter(
-    (r) =>
-      r.day === 'sat' &&
-      r.payload?.householdId === 'hh-molly' &&
-      r.payload?.status !== 'canceled',
+  const chaseSat = sat.filter((r) =>
+    (r.payload?.claimedBy ?? []).includes('Chase'),
   )
-  console.log(
-    `Verify: Mali/Coconut visits=${maliVisits.length}; Molly sat active=${mollySat.length}`,
-  )
-  for (const r of mollySat) {
-    console.log('  molly sat', r.id, r.payload?.timeWindow)
+  const byHh = {}
+  for (const r of chaseSat) {
+    const id = r.payload?.householdId ?? '?'
+    byHh[id] = (byHh[id] ?? 0) + 1
   }
+  console.log('Chase Sat claimed by household:', byHh)
+  for (const r of chaseSat) {
+    console.log(
+      ' ',
+      r.id,
+      r.payload?.householdId,
+      r.payload?.timeWindow,
+      r.payload?.serviceType ?? 'walk',
+    )
+  }
+
+  const name = coco?.payload?.name
+  const nick = pets[0]?.nickname
+  if (name !== 'Coco' || nick !== 'Coco' || coco?.payload?.ownerName === 'Mali') {
+    console.error('FAIL: Mali/Cocoa still present on hh-coco')
+    process.exit(1)
+  }
+  console.log('OK: display Coco, nickname Coco, no Mali')
 }
 
 main().catch((err) => {

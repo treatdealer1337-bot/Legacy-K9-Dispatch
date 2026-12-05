@@ -27,10 +27,10 @@ const supabase = createClient(url, key)
 const SIT_HOUSEHOLDS = [
   {
     id: 'hh-coco',
-    name: 'Mali',
-    pets: [{ id: 'pet-coco', name: 'Coconut', nickname: 'Cocoa' }],
-    ownerName: 'Mali',
-    contactName: 'Mali',
+    name: 'Coco',
+    pets: [{ id: 'pet-coco', name: 'Coconut', nickname: 'Coco' }],
+    ownerName: '',
+    contactName: 'Coco',
     address: {
       line1: '15970 Eagle Feather Dr',
       city: 'Woodbridge',
@@ -47,7 +47,7 @@ const SIT_HOUSEHOLDS = [
     handlerRestrictions: [],
     recurringSlots: ['morning', 'afternoon', 'evening'],
     notes:
-      'Coconut (Cocoa) · one dog. Pet sit stretch: morning, afternoon, evening; add a 4th (late) as needed.',
+      'Coco (full name Coconut) · one dog. Pet sit stretch: morning, afternoon, evening; add a 4th (late) as needed.',
   },
   {
     id: 'hh-nico',

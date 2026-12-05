@@ -1,6 +1,6 @@
 /**
  * One-shot: upsert Molly walkWindows + Week 48 hard walks, plus occasional
- * Coco (hh-coco-walk, ≠ Mali hh-coco) with a Monday paired sample day.
+ * Coco (hh-coco-walk, ≠ pet-sit hh-coco) with a Monday paired sample day.
  *
  * Usage: node --env-file=.env.local scripts/migrate-molly-walk-windows.mjs
  */
@@ -74,7 +74,7 @@ async function main() {
     walkWindows: MOLLY_WALK_WINDOWS,
     routePairWithHouseholdId: 'hh-molly',
     notes:
-      'Occasional — three walks/day when booked, paired with Molly (same hard windows). Not Mali/Coconut (hh-coco). Address TBD.',
+      'Occasional — three walks/day when booked, paired with Molly (same hard windows). Not pet-sit Coco (hh-coco / Eagle Feather). Address TBD.',
   }
   const { error: cocoErr } = await supabase.from('households').upsert({
     id: coco.id,
@@ -82,7 +82,7 @@ async function main() {
     updated_at: new Date().toISOString(),
   })
   if (cocoErr) throw cocoErr
-  console.log('Upserted hh-coco-walk (occasional Coco ≠ Mali hh-coco)')
+  console.log('Upserted hh-coco-walk (occasional Coco ≠ pet-sit hh-coco)')
 
   const visits = []
   for (const day of DAYS) {
@@ -161,7 +161,7 @@ async function main() {
     .eq('id', 'hh-coco')
     .maybeSingle()
   console.log(
-    `Verify: Molly W${WEEK}=${molly.length}, Coco-walk=${cocoRows.length}, Mali hh-coco name=${mali.data?.payload?.name ?? 'missing'}`,
+    `Verify: Molly W${WEEK}=${molly.length}, Coco-walk=${cocoRows.length}, pet-sit hh-coco name=${mali.data?.payload?.name ?? 'missing'}`,
   )
   for (const slot of SLOTS) {
     const sample = molly.find((r) => r.payload?.timeWindow === slot)

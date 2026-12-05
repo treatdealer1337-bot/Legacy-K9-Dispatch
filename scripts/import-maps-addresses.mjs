@@ -51,6 +51,7 @@ const ALIAS = {
   'boyan and duke': 'hh-duke-boyan',
   coco: 'hh-coco',
   coconut: 'hh-coco',
+  // legacy mislabels from earlier Mali/Cocoa rename — still map to hh-coco
   cocoa: 'hh-coco',
   mali: 'hh-coco',
   'millie and karma': 'hh-millie-karma',

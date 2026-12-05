@@ -167,7 +167,7 @@ function sameHouseholdLeg(
  * Drive legs including Home → first and last → Home.
  * Uses a real road matrix (Google when keyed, else OSRM).
  * Skips fake drives when the same household repeats across windows
- * (the “Mali → Mali” / Molly → Molly bug).
+ * (the “Coco → Coco” / Molly → Molly same-household adjacency bug).
  */
 export async function buildDriveSnapshot(
   ordered: Visit[],

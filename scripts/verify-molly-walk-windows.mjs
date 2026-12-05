@@ -63,13 +63,28 @@ assert(
   'Coco pairs with Molly',
 )
 assert(
-  directorySrc.includes("id: 'hh-coco'") &&
-    directorySrc.includes("name: 'Mali'"),
-  'Mali/Coconut still on hh-coco (not duplicated as Coco)',
+  /id:\s*'hh-coco'[\s\S]*?name:\s*'Coco'/.test(directorySrc),
+  'pet-sit hh-coco displays as Coco',
+)
+assert(
+  !/^\s*name:\s*'Mali'/m.test(directorySrc) &&
+    !/ownerName:\s*'Mali'/.test(directorySrc) &&
+    !/nickname:\s*'Cocoa'/.test(directorySrc),
+  'no Mali owner/client label or Cocoa nickname in directory',
+)
+assert(
+  directorySrc.includes("nickname: 'Coco'") &&
+    directorySrc.includes("name: 'Coconut'"),
+  'pet-sit Coco full name Coconut, short/nickname Coco',
 )
 assert(
   /id:\s*COCO_OCCASIONAL_ID,\s*\n\s*name:\s*'Coco'/.test(directorySrc),
   'occasional Coco household display name is Coco',
+)
+assert(
+  directorySrc.includes("id: COCO_OCCASIONAL_ID") &&
+    directorySrc.includes("'hh-coco'"),
+  'occasional hh-coco-walk stays distinct from pet-sit hh-coco',
 )
 
 const walkSrc = readFileSync(join(root, 'src/lib/walkWindows.ts'), 'utf8')
