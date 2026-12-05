@@ -1,5 +1,6 @@
 import type { Household } from '../types'
 import { archiveHouseholds } from './archiveHouseholds'
+import { mapsPlaceholderHouseholds } from './mapsPlaceholders'
 
 /** Master client directory — Week 47 households (prices ≠ duration) */
 const week47Households: Household[] = [
@@ -351,4 +352,8 @@ const week47Households: Household[] = [
   },
 ]
 
-export const directory: Household[] = [...week47Households, ...archiveHouseholds]
+export const directory: Household[] = [
+  ...week47Households,
+  ...archiveHouseholds,
+  ...mapsPlaceholderHouseholds,
+]
