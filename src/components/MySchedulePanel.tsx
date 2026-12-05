@@ -122,8 +122,7 @@ function galleryUrlsFromUpdate(
 }
 
 function providerLabel(provider: TravelProvider | null): string {
-  if (provider === 'google') return 'Google Maps drive times'
-  if (provider === 'osrm') return 'Road-network drive times'
+  if (provider === 'osrm') return 'OpenStreetMap drive times'
   if (provider === 'haversine') return 'Approx drive times (maps offline)'
   return 'Drive times'
 }

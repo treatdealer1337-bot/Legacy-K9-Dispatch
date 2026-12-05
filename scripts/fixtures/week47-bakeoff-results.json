@@ -113,7 +113,7 @@
     "reason": "Exact time-aware score leads on equal-weighted composite or idle, but does not Pareto-beat current (would raise drive or idle). Keeping Home-anchored matrix NN.",
     "improveNext": [
       "Geocode TBD households (Frank, Nico, Amy, Milo/Marley) so weekend sits enter the matrix",
-      "Traffic-aware / time-of-day Google Distance Matrix when GOOGLE_MAPS_API_KEY is set",
+      "Optional later: traffic-aware Google Distance Matrix if business scale justifies billing",
       "Duo split: optimize Chase vs Christina assignment before stop order",
       "Optional: time-aware exact search as an opt-in when idle reduction is preferred over min drive"
     ]

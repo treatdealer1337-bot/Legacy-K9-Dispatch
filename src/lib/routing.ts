@@ -165,7 +165,7 @@ function sameHouseholdLeg(
 
 /**
  * Drive legs including Home → first and last → Home.
- * Uses a real road matrix (Google when keyed, else OSRM).
+ * Uses the OSRM road matrix (OpenStreetMap).
  * Skips fake drives when the same household repeats across windows
  * (the “Coco → Coco” / Molly → Molly same-household adjacency bug).
  */
