@@ -29,8 +29,9 @@ supabase/.temp/
 *.sln
 *.sw?
 
-# Large help media (keep HTML; host video separately)
+# Help media drafts / evidence (ship only the polished final in public/help/)
 public/help/*.mp4
+!public/help/onboarding-walkthrough-final.mp4
 .walkthrough-evidence*/
 .walkthrough-video*/
 
