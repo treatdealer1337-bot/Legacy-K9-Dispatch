@@ -1001,7 +1001,7 @@ button {
 }
 
 .job-card.is-canceled {
-  opacity: 0.45;
+  opacity: 0.72;
 }
 
 .job-card.is-new {

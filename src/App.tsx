@@ -14,6 +14,7 @@ import {
   resolveActionableList,
 } from './lib/actionableItems'
 import {
+  deleteVisit as deleteVisitRemote,
   insertChangeLog,
   loadBoard,
   subscribeBoard,
@@ -83,6 +84,15 @@ export default function App() {
               if (i === -1) return [...prev, v]
               const next = [...prev]
               next[i] = v
+              return next
+            })
+          },
+          onVisitDeleted: (id) => {
+            setVisits((prev) => prev.filter((v) => v.id !== id))
+            setUnseenIds((prev) => {
+              if (!prev.has(id)) return prev
+              const next = new Set(prev)
+              next.delete(id)
               return next
             })
           },
@@ -248,6 +258,28 @@ export default function App() {
     }))
     markSeen(id)
     logChange(source, `Canceled visit · ${name}`, id)
+  }
+
+  function uncancelVisit(id: string) {
+    const visit = visits.find((v) => v.id === id)
+    if (!visit || visit.status !== 'canceled') return
+    const name = byId[visit.householdId]?.name ?? id
+    replaceVisit(id, (v) => {
+      const { cancellation: _cleared, ...rest } = v
+      return { ...rest, status: 'pending' }
+    })
+    setUnseenIds((prev) => new Set(prev).add(id))
+    logChange('dispatch', `Uncanceled visit · ${name}`, id)
+  }
+
+  function removeVisit(id: string) {
+    const visit = visits.find((v) => v.id === id)
+    if (!visit) return
+    const name = byId[visit.householdId]?.name ?? id
+    setVisits((prev) => prev.filter((v) => v.id !== id))
+    markSeen(id)
+    void deleteVisitRemote(id).catch(reportSync)
+    logChange('dispatch', `Deleted visit · ${name}`, id)
   }
 
   function claim(id: string, partner: Partner) {
@@ -605,6 +637,8 @@ export default function App() {
                     onClaim={claim}
                     onClaimBoth={claimBoth}
                     onCancel={(id) => cancelVisit(id, 'dispatch')}
+                    onUncancel={uncancelVisit}
+                    onDelete={removeVisit}
                   />
                 )
               })

@@ -176,6 +176,12 @@ export async function upsertVisit(visit: Visit) {
   if (error) throw error
 }
 
+export async function deleteVisit(id: string) {
+  if (isK9TestSeedVisitId(id)) return
+  const { error } = await supabase.from('visits').delete().eq('id', id)
+  if (error) throw error
+}
+
 export async function upsertHousehold(household: Household) {
   const { error } = await supabase.from('households').upsert({
     id: household.id,
@@ -201,6 +207,7 @@ export async function insertChangeLog(entry: ChangeLogEntry) {
 export function subscribeBoard(handlers: {
   onHousehold: (h: Household) => void
   onVisit: (v: Visit) => void
+  onVisitDeleted?: (id: string) => void
   onLog: (e: ChangeLogEntry) => void
 }) {
   const channel = supabase
@@ -217,6 +224,11 @@ export function subscribeBoard(handlers: {
       'postgres_changes',
       { event: '*', schema: 'public', table: 'visits' },
       (payload) => {
+        if (payload.eventType === 'DELETE') {
+          const old = payload.old as { id?: string } | null
+          if (old?.id) handlers.onVisitDeleted?.(old.id)
+          return
+        }
         const row = payload.new as VisitRow | null
         if (row?.payload) handlers.onVisit(row.payload)
       },

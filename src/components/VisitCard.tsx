@@ -11,6 +11,8 @@ interface VisitCardProps {
   onClaim: (id: string, partner: Partner) => void
   onClaimBoth: (id: string) => void
   onCancel: (id: string) => void
+  onUncancel: (id: string) => void
+  onDelete: (id: string) => void
 }
 
 export function VisitCard({
@@ -23,6 +25,8 @@ export function VisitCard({
   onClaim,
   onClaimBoth,
   onCancel,
+  onUncancel,
+  onDelete,
 }: VisitCardProps) {
   const done = visit.status === 'completed'
   const canceled = visit.status === 'canceled'
@@ -134,32 +138,65 @@ export function VisitCard({
           </ul>
         ) : null}
 
-        {!canceled ? (
-          <div className="card-actions">
-            <button
-              type="button"
-              className={`mini-btn${isNew || visit.status === 'pending' || visit.status === 'requested' ? ' confirm-emphasis' : ''}`}
-              onClick={(e) => {
-                e.stopPropagation()
-                onConfirmVisit(visit.id)
-              }}
-            >
-              {isNew || visit.status === 'pending' || visit.status === 'requested'
-                ? 'Confirm visit'
-                : 'Confirm'}
-            </button>
-            <button
-              type="button"
-              className="mini-btn danger"
-              onClick={(e) => {
-                e.stopPropagation()
-                onCancel(visit.id)
-              }}
-            >
-              Cancel visit
-            </button>
-          </div>
-        ) : null}
+        <div className="card-actions">
+          {!canceled ? (
+            <>
+              <button
+                type="button"
+                className={`mini-btn${isNew || visit.status === 'pending' || visit.status === 'requested' ? ' confirm-emphasis' : ''}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onConfirmVisit(visit.id)
+                }}
+              >
+                {isNew ||
+                visit.status === 'pending' ||
+                visit.status === 'requested'
+                  ? 'Confirm visit'
+                  : 'Confirm'}
+              </button>
+              <button
+                type="button"
+                className="mini-btn danger"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onCancel(visit.id)
+                }}
+              >
+                Cancel visit
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="mini-btn confirm-emphasis"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onUncancel(visit.id)
+                }}
+              >
+                Uncancel
+              </button>
+              <button
+                type="button"
+                className="mini-btn danger"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (
+                    window.confirm(
+                      `Delete this canceled visit for ${household.name}? This cannot be undone.`,
+                    )
+                  ) {
+                    onDelete(visit.id)
+                  }
+                }}
+              >
+                Delete
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="claim-col" role="group" aria-label="Claim visit">
