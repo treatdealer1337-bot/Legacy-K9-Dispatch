@@ -4,6 +4,11 @@ import {
   personalDayVisits,
 } from '../lib/dayCoverage'
 import { uploadPetPhoto } from '../lib/petPhotos'
+import {
+  buildDriveSnapshot,
+  googleMapsDirectionsUrl,
+  hasUsableAddress,
+} from '../lib/routing'
 import { supabase } from '../lib/supabase'
 import type {
   DayId,
@@ -64,6 +69,15 @@ export function MySchedulePanel({
   const openOnBoard = dayVisits.filter(
     (v) => v.status !== 'canceled' && v.claimedBy.length === 0,
   ).length
+  const snapshot = useMemo(
+    () => buildDriveSnapshot(mine, directory),
+    [mine, directory],
+  )
+  const remaining = useMemo(
+    () => mine.filter((v) => v.status !== 'completed'),
+    [mine],
+  )
+  const upcomingDests = remaining.slice(0, 2)
 
   return (
     <section
@@ -136,30 +150,84 @@ export function MySchedulePanel({
           {mine.length === 0 ? (
             <p className="empty">
               Nothing grabbed for {viewer} on {dayLabel}. Use Calendar to claim
-              walks, then come back here.
+              walks, then Generate routes, then come back here.
             </p>
           ) : (
-            <ol className="my-schedule-list">
-              {mine.map((visit, index) => {
-                const household = byId[visit.householdId]
-                if (!household) return null
-                const next = mine[index + 1]
-                  ? byId[mine[index + 1]!.householdId]
-                  : null
-                return (
-                  <li key={visit.id}>
-                    <PersonalVisitCard
-                      visit={visit}
-                      household={household}
-                      viewer={viewer}
-                      nextName={next?.name}
-                      onSaveUpdate={onSaveUpdate}
-                      onMarkComplete={onMarkComplete}
-                    />
-                  </li>
-                )
-              })}
-            </ol>
+            <>
+              {snapshot.length > 0 ? (
+                <div className="drive-snapshot" aria-label="Drive times">
+                  <p className="drive-snapshot-title">Drive times (approx)</p>
+                  <ul>
+                    {snapshot.map((leg) => (
+                      <li key={`${leg.fromVisitId}-${leg.toVisitId}`}>
+                        <span>
+                          {leg.fromName} → {leg.toName}
+                        </span>
+                        <strong>{leg.label}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              {upcomingDests.length > 0 ? (
+                <div className="upcoming-dirs">
+                  <p className="drive-snapshot-title">
+                    Get directions (next {upcomingDests.length})
+                  </p>
+                  <div className="upcoming-dirs-actions">
+                    {upcomingDests.map((visit, i) => {
+                      const hh = byId[visit.householdId]
+                      if (!hh || !hasUsableAddress(hh)) {
+                        return (
+                          <span key={visit.id} className="dir-disabled">
+                            {i === 0 ? 'Next' : 'Then'}: address needed
+                          </span>
+                        )
+                      }
+                      const href = googleMapsDirectionsUrl(hh)
+                      if (!href) return null
+                      return (
+                        <a
+                          key={visit.id}
+                          className="btn-primary dir-link"
+                          href={href}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {i === 0 ? 'Get directions' : 'Then'} · {hh.name}
+                        </a>
+                      )
+                    })}
+                  </div>
+                  <p className="dir-hint">
+                    Opens Google Maps from your phone’s current location to that
+                    stop.
+                  </p>
+                </div>
+              ) : null}
+
+              <ol className="my-schedule-list">
+                {mine.map((visit) => {
+                  const household = byId[visit.householdId]
+                  if (!household) return null
+                  const leg = snapshot.find((l) => l.fromVisitId === visit.id)
+                  return (
+                    <li key={visit.id}>
+                      <PersonalVisitCard
+                        visit={visit}
+                        household={household}
+                        viewer={viewer}
+                        legLabel={leg?.label}
+                        nextName={leg?.toName}
+                        onSaveUpdate={onSaveUpdate}
+                        onMarkComplete={onMarkComplete}
+                      />
+                    </li>
+                  )
+                })}
+              </ol>
+            </>
           )}
         </>
       )}
@@ -172,6 +240,7 @@ function PersonalVisitCard({
   household,
   viewer,
   nextName,
+  legLabel,
   onSaveUpdate,
   onMarkComplete,
 }: {
@@ -179,6 +248,7 @@ function PersonalVisitCard({
   household: Household
   viewer: Partner
   nextName?: string
+  legLabel?: string
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
 }) {
@@ -294,7 +364,7 @@ function PersonalVisitCard({
       <p className="personal-address">{formatAddress(household)}</p>
       <p className="personal-drive">
         {nextName
-          ? `Next up: ${nextName} · drive time estimate coming later`
+          ? `Next up: ${nextName}${legLabel ? ` · ${legLabel}` : ''}`
           : 'Last stop for this stretch'}
       </p>
 

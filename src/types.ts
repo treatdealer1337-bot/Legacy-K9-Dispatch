@@ -146,6 +146,11 @@ export interface Visit {
   seriesId?: string
   /** Personal-schedule photo + comment — never edited on the grab board */
   handlerUpdate?: HandlerVisitUpdate
+  /**
+   * Per-handler stop order after “Generate routes” (accept/lock).
+   * Independent for Chase vs Christina on dual-claim visits.
+   */
+  routeOrder?: Partial<Record<Partner, number>>
 }
 
 export interface NewVisitInput {
