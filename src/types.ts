@@ -7,6 +7,7 @@ export type ServiceType =
   | 'short_visit'
   | 'extended'
   | 'pet_sit'
+  | 'house_sit'
   | 'meet_and_greet'
   | 'crew'
 
@@ -23,6 +24,7 @@ export type Partner = 'Chase' | 'Christina'
 
 export type AppView =
   | 'dispatch'
+  | 'my-schedule'
   | 'directory'
   | 'history'
   | 'actionable'
@@ -80,13 +82,22 @@ export interface Household {
   classification: ClientClass
   /** Established custom duration in minutes — never replaced by a default */
   customDurationMin?: number
-  /** Usual visit price in dollars (schedule numbers are price, not time) */
+  /**
+   * Opaque per-client rate for future earnings export (LH-13/LH-14).
+   * Custom — never show as standard pricing in dispatch UI.
+   */
   typicalPrice?: number
   defaultService: ServiceType
   /** Partners who must NOT be assigned */
   handlerRestrictions: Partner[]
   /** Core recurring pattern: separate calendar entries per slot */
   recurringSlots?: TimeWindow[]
+  /**
+   * How pet sits land on the stretch schedule.
+   * `visits` (default) = itemized morning/afternoon/evening entries.
+   * `day_stay` = one long on-site block (e.g. Amy 12–8).
+   */
+  sitStyle?: 'visits' | 'day_stay'
 }
 
 export interface SitCare {
@@ -100,6 +111,15 @@ export interface CancellationLog {
   reason?: string
 }
 
+/** Care update from personal schedule (not the planning board). */
+export interface HandlerVisitUpdate {
+  comment?: string
+  photoUrl?: string
+  photoIds?: string[]
+  at: string
+  by: Partner
+}
+
 export interface Visit {
   id: string
   /** Business week number (e.g. 47) — calendar shows one week at a time */
@@ -110,7 +130,10 @@ export interface Visit {
   hardTime?: string
   /** Estimated time on site (minutes) — separate from price */
   durationMin: number
-  /** Visit price in dollars — the number from the schedule list */
+  /**
+   * Opaque stored rate (custom per client). Do not render in dispatch UI;
+   * weekly earnings/tax export is LH-13/LH-14 once Chase supplies all rates.
+   */
   price: number
   serviceType: ServiceType
   status: VisitStatus
@@ -121,6 +144,8 @@ export interface Visit {
   cancellation?: CancellationLog
   /** Links individual sit visits across a multi-day / multi-visit job */
   seriesId?: string
+  /** Personal-schedule photo + comment — never edited on the grab board */
+  handlerUpdate?: HandlerVisitUpdate
 }
 
 export interface NewVisitInput {

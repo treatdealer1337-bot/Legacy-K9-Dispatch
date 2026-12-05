@@ -1,0 +1,348 @@
+import { useMemo, useState, type FormEvent } from 'react'
+import {
+  UNASSIGNED_WALK_REMINDER,
+  personalDayVisits,
+} from '../lib/dayCoverage'
+import { uploadPetPhoto } from '../lib/petPhotos'
+import { supabase } from '../lib/supabase'
+import type {
+  DayId,
+  HandlerVisitUpdate,
+  Household,
+  Partner,
+  Visit,
+} from '../types'
+import { DAYS, TIME_WINDOWS, borderClass, formatDuration } from '../utils'
+
+interface MySchedulePanelProps {
+  activeWeek: number
+  activeDay: DayId
+  directory: Household[]
+  visits: Visit[]
+  viewer: Partner | null
+  onViewerChange: (partner: Partner | null) => void
+  onDayChange: (day: DayId) => void
+  onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
+  onMarkComplete: (visitId: string) => void
+}
+
+function formatAddress(hh: Household): string {
+  const a = hh.address
+  const parts = [a.line1, a.line2, a.city, a.state, a.postalCode].filter(
+    (p) => p && p.trim() && p !== 'TBD',
+  )
+  return parts.length ? parts.join(', ') : 'Address coming soon'
+}
+
+export function MySchedulePanel({
+  activeWeek,
+  activeDay,
+  directory,
+  visits,
+  viewer,
+  onViewerChange,
+  onDayChange,
+  onSaveUpdate,
+  onMarkComplete,
+}: MySchedulePanelProps) {
+  const byId = useMemo(
+    () => Object.fromEntries(directory.map((h) => [h.id, h])),
+    [directory],
+  )
+  const dayLabel = DAYS.find((d) => d.id === activeDay)?.label ?? activeDay
+  const dayVisits = useMemo(
+    () =>
+      visits.filter(
+        (v) => v.weekNumber === activeWeek && v.day === activeDay,
+      ),
+    [visits, activeWeek, activeDay],
+  )
+  const mine = useMemo(
+    () => (viewer ? personalDayVisits(dayVisits, viewer) : []),
+    [dayVisits, viewer],
+  )
+  const openOnBoard = dayVisits.filter(
+    (v) => v.status !== 'canceled' && v.claimedBy.length === 0,
+  ).length
+
+  return (
+    <section
+      className="my-schedule"
+      aria-label={viewer ? `${viewer}'s schedule` : 'Pick whose schedule'}
+    >
+      <header className="my-schedule-head">
+        <div>
+          <h2>My schedule</h2>
+          <p>
+            Grabbed walks for the day — separate from the planning board. Pick
+            who you are each time (no default). Photo and comment live here
+            after a walk is claimed.
+          </p>
+        </div>
+        <div
+          className="viewer-toggle"
+          role="group"
+          aria-label="Whose schedule"
+        >
+          {(['Chase', 'Christina'] as Partner[]).map((p) => (
+            <button
+              key={p}
+              type="button"
+              className={`viewer-btn${viewer === p ? ' active' : ''}${p === 'Christina' ? ' christina' : ''}`}
+              aria-pressed={viewer === p}
+              onClick={() => onViewerChange(viewer === p ? null : p)}
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      <nav className="day-tabs" aria-label="Schedule days">
+        {DAYS.map((day) => (
+          <button
+            key={day.id}
+            type="button"
+            className={`day-tab${activeDay === day.id ? ' active' : ''}`}
+            aria-pressed={activeDay === day.id}
+            onClick={() => onDayChange(day.id)}
+          >
+            {day.label}
+          </button>
+        ))}
+      </nav>
+
+      {!viewer ? (
+        <p className="empty">
+          Pick Chase or Christina above to see that person’s grabbed walks for{' '}
+          {dayLabel}. Walks are claimed on Calendar first — nothing is assigned
+          by default.
+        </p>
+      ) : (
+        <>
+          <p className="my-schedule-lead">
+            <strong>{dayLabel}</strong> · {mine.length} for {viewer}
+            {openOnBoard > 0 ? (
+              <>
+                {' · '}
+                <span className="my-schedule-open-hint">
+                  {openOnBoard} still open on the board —{' '}
+                  {UNASSIGNED_WALK_REMINDER}
+                </span>
+              </>
+            ) : null}
+          </p>
+
+          {mine.length === 0 ? (
+            <p className="empty">
+              Nothing grabbed for {viewer} on {dayLabel}. Use Calendar to claim
+              walks, then come back here.
+            </p>
+          ) : (
+            <ol className="my-schedule-list">
+              {mine.map((visit, index) => {
+                const household = byId[visit.householdId]
+                if (!household) return null
+                const next = mine[index + 1]
+                  ? byId[mine[index + 1]!.householdId]
+                  : null
+                return (
+                  <li key={visit.id}>
+                    <PersonalVisitCard
+                      visit={visit}
+                      household={household}
+                      viewer={viewer}
+                      nextName={next?.name}
+                      onSaveUpdate={onSaveUpdate}
+                      onMarkComplete={onMarkComplete}
+                    />
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
+
+function PersonalVisitCard({
+  visit,
+  household,
+  viewer,
+  nextName,
+  onSaveUpdate,
+  onMarkComplete,
+}: {
+  visit: Visit
+  household: Household
+  viewer: Partner
+  nextName?: string
+  onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
+  onMarkComplete: (visitId: string) => void
+}) {
+  const [comment, setComment] = useState(visit.handlerUpdate?.comment ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [flash, setFlash] = useState<string | null>(null)
+  const done = visit.status === 'completed'
+  const windowLabel =
+    TIME_WINDOWS.find((w) => w.id === visit.timeWindow)?.label ??
+    visit.timeWindow
+  const primaryPet = household.pets[0]
+
+  async function saveComment(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    setFlash(null)
+    try {
+      onSaveUpdate(visit.id, {
+        comment: comment.trim() || undefined,
+        photoUrl: visit.handlerUpdate?.photoUrl,
+        photoIds: visit.handlerUpdate?.photoIds,
+        at: new Date().toISOString(),
+        by: viewer,
+      })
+      setFlash('Comment saved.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function onPhoto(file: File | null) {
+    if (!file || !primaryPet) return
+    setBusy(true)
+    setError(null)
+    setFlash(null)
+    try {
+      const photo = await uploadPetPhoto(supabase, {
+        householdId: household.id,
+        petId: primaryPet.id,
+        petName: primaryPet.name,
+        file,
+        source: 'staff',
+        note: comment.trim() || undefined,
+      })
+      const photoIds = [
+        ...(visit.handlerUpdate?.photoIds ?? []),
+        photo.id,
+      ]
+      onSaveUpdate(visit.id, {
+        comment: comment.trim() || undefined,
+        photoUrl: photo.public_url,
+        photoIds,
+        at: new Date().toISOString(),
+        by: viewer,
+      })
+      setFlash('Photo uploaded for this visit.')
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Photo upload failed — comment can still be saved.',
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <article
+      className={`personal-card ${borderClass(visit)}${done ? ' is-done' : ''}`}
+    >
+      <div className="personal-card-top">
+        <div>
+          <p className="personal-window">
+            {windowLabel}
+            {visit.hardTime ? ` · ${visit.hardTime}` : ''}
+            {' · '}
+            {formatDuration(visit.durationMin)}
+          </p>
+          <h3>{household.name}</h3>
+          {household.pets.length > 1 ? (
+            <p className="pet-list">
+              {household.pets.map((p) => p.name).join(' · ')}
+            </p>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          className={`check-btn${done ? ' checked' : ''}`}
+          aria-label={done ? 'Completed' : 'Mark complete'}
+          disabled={done}
+          onClick={() => onMarkComplete(visit.id)}
+        >
+          {done ? (
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M5 12.5l4.5 4.5L19 7.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          ) : null}
+        </button>
+      </div>
+
+      <p className="personal-address">{formatAddress(household)}</p>
+      <p className="personal-drive">
+        {nextName
+          ? `Next up: ${nextName} · drive time estimate coming later`
+          : 'Last stop for this stretch'}
+      </p>
+
+      {visit.handlerUpdate?.photoUrl ? (
+        <img
+          className="personal-photo"
+          src={visit.handlerUpdate.photoUrl}
+          alt={`Care photo for ${household.name}`}
+        />
+      ) : null}
+
+      <form className="personal-update" onSubmit={(e) => void saveComment(e)}>
+        <label className="field">
+          <span>Comment for this visit</span>
+          <textarea
+            rows={2}
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Quick note for the client / yourself…"
+          />
+        </label>
+        <div className="personal-update-actions">
+          <label className="btn-ghost solid personal-photo-btn">
+            {busy ? 'Working…' : 'Add photo'}
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              hidden
+              disabled={busy || !primaryPet}
+              onChange={(e) => {
+                const file = e.target.files?.[0] ?? null
+                e.target.value = ''
+                void onPhoto(file)
+              }}
+            />
+          </label>
+          <button type="submit" className="btn-primary" disabled={busy}>
+            Save comment
+          </button>
+        </div>
+      </form>
+      {flash ? <p className="personal-flash">{flash}</p> : null}
+      {error ? (
+        <p className="personal-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </article>
+  )
+}

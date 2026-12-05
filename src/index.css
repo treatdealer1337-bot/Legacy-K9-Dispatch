@@ -14,6 +14,7 @@
   --morning: #4f9cff;
   --afternoon: #f0a04b;
   --evening: #b48cff;
+  --sit: #9b6dff;
   --meet: #a67c52;
   --success: #5dcea4;
   --danger: #ff6b7a;
@@ -302,6 +303,20 @@ button {
 
 .job-card.border-meet {
   border-left-color: var(--meet);
+}
+
+.job-card.border-sit {
+  border-left-color: var(--sit);
+  background: linear-gradient(
+    90deg,
+    rgba(155, 109, 255, 0.12) 0%,
+    var(--bg-card) 28%
+  );
+}
+
+.job-card.border-sit .job-type-pill {
+  border-color: rgba(155, 109, 255, 0.45);
+  color: #d2b8ff;
 }
 
 .job-card.is-done {
@@ -1672,4 +1687,193 @@ button {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+/* Day coverage + personal schedule */
+.day-coverage {
+  margin: 0 16px 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.day-coverage-summary {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.day-coverage-ok {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: var(--success);
+}
+
+.day-coverage-warn {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  color: #f0b35a;
+}
+
+.unassigned-reminder {
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: #f0b35a;
+}
+
+.my-schedule {
+  padding: 0 16px 88px;
+}
+
+.my-schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: 4px 0 12px;
+}
+
+.my-schedule-head h2 {
+  margin: 0 0 4px;
+  font-size: 1.2rem;
+}
+
+.my-schedule-head p {
+  margin: 0;
+  max-width: 36rem;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.viewer-toggle {
+  display: flex;
+  gap: 6px;
+}
+
+.viewer-btn {
+  min-height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  padding: 0 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.viewer-btn.active {
+  border-color: rgba(79, 156, 255, 0.55);
+  background: rgba(79, 156, 255, 0.18);
+  color: var(--text);
+}
+
+.viewer-btn.christina.active {
+  border-color: rgba(255, 143, 107, 0.55);
+  background: rgba(255, 143, 107, 0.18);
+}
+
+.my-schedule-lead {
+  margin: 8px 0 12px;
+  font-size: 0.88rem;
+}
+
+.my-schedule-open-hint {
+  color: #f0b35a;
+}
+
+.my-schedule-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.personal-card {
+  border: 1px solid var(--border);
+  border-left-width: 5px;
+  border-radius: var(--radius);
+  padding: 12px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow);
+}
+
+.personal-card.is-done {
+  opacity: 0.6;
+}
+
+.personal-card-top {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.personal-card-top h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.personal-window {
+  margin: 0 0 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.personal-address,
+.personal-drive {
+  margin: 8px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.personal-drive {
+  color: var(--text-dim);
+  font-size: 0.78rem;
+}
+
+.personal-photo {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+.personal-update {
+  margin-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.personal-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.personal-photo-btn {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.personal-flash {
+  margin: 8px 0 0;
+  color: var(--success);
+  font-size: 0.82rem;
+}
+
+.personal-error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 0.82rem;
 }

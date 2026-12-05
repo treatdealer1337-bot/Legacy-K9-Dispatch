@@ -1374,7 +1374,7 @@ a.pricing-link {
 }
 
 .freq-preview li,
-.day-tracker li {
+.day-tracker > li {
   padding: 8px 10px;
   border-radius: 10px;
   background: rgba(143, 191, 159, 0.1);
@@ -1391,6 +1391,250 @@ a.pricing-link {
 .day-tracker span {
   display: block;
   font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.sit-day-simple .card-lead {
+  margin-bottom: 12px;
+}
+
+.sit-pets-reassure {
+  margin: 0 0 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(155, 109, 255, 0.08);
+  border: 1px solid rgba(155, 109, 255, 0.22);
+}
+
+.sit-pets-label {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c4a8ff;
+}
+
+.sit-pets-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.sit-pets-row li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.sit-pets-row img,
+.sit-pets-row span[aria-hidden] {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: rgba(155, 109, 255, 0.25);
+  font-weight: 700;
+}
+
+.sit-pets-row strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.sit-pets-row em {
+  display: block;
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.sit-pets-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+.sit-day-list > li.sit-day-block {
+  padding: 12px;
+  background: rgba(155, 109, 255, 0.08);
+  border-color: rgba(155, 109, 255, 0.28);
+}
+
+.sit-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sit-day-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #c4a8ff;
+}
+
+.sit-visit-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.sit-visit-checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 0.88rem;
+}
+
+.sit-visit-checks li.checked {
+  color: #d8c6ff;
+}
+
+.sit-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(196, 168, 255, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.sit-check.on {
+  background: linear-gradient(145deg, #c4a8ff, #7a4fd4);
+  border-color: transparent;
+  color: #1a1028;
+}
+
+.sit-photos-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.sit-visit-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sit-visit-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sit-msg-dot {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(212, 165, 116, 0.28);
+  color: #f0d2a8;
+}
+
+.sit-msg-dot.inline {
+  margin-left: 8px;
+}
+
+.sit-visit-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  align-items: end;
+}
+
+.sit-visit-backdrop {
+  position: absolute;
+  inset: 0;
+  border: none;
+  background: rgba(10, 8, 6, 0.55);
+}
+
+.sit-visit-panel {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  border-radius: 18px 18px 0 0;
+  background: #2a241c;
+  border: 1px solid rgba(212, 165, 116, 0.35);
+  display: grid;
+  gap: 10px;
+  max-height: 85vh;
+  overflow: auto;
+}
+
+.sit-visit-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sit-visit-panel h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.sit-visit-status {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.sit-visit-photos ul {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+}
+
+.sit-visit-photos li {
+  display: grid;
+  gap: 4px;
+}
+
+.sit-visit-photos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.sit-visit-photos span {
+  font-size: 0.75rem;
   color: var(--text-muted);
 }
 

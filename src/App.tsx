@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
+import { DayCoverageBar } from './components/DayCoverageBar'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
+import { MySchedulePanel } from './components/MySchedulePanel'
 import { SecretHeart } from './components/SecretHeart'
 import { VisitCard } from './components/VisitCard'
 import { VoiceBar } from './components/VoiceBar'
@@ -13,6 +15,7 @@ import {
   type ActionableItem,
   resolveActionableList,
 } from './lib/actionableItems'
+import { computeDayCoverage } from './lib/dayCoverage'
 import {
   deleteVisit as deleteVisitRemote,
   insertChangeLog,
@@ -25,6 +28,7 @@ import type {
   ChangeLogEntry,
   ChangeSource,
   DayId,
+  HandlerVisitUpdate,
   Household,
   NewVisitInput,
   Partner,
@@ -40,6 +44,19 @@ import {
   sortVisits,
 } from './utils'
 
+const VIEWER_KEY = 'lk9-schedule-viewer'
+
+/** No default assignee — handler picks Chase or Christina each time. */
+function loadViewer(): Partner | null {
+  try {
+    const raw = localStorage.getItem(VIEWER_KEY)
+    if (raw === 'Christina' || raw === 'Chase') return raw
+  } catch {
+    /* ignore */
+  }
+  return null
+}
+
 export default function App() {
   const [ready, setReady] = useState(false)
   const [bootError, setBootError] = useState<string | null>(null)
@@ -51,6 +68,9 @@ export default function App() {
   const [activeWeek, setActiveWeek] = useState(CURRENT_WEEK)
   const [activeDay, setActiveDay] = useState<DayId>('fri')
   const [view, setView] = useState<AppView>('dispatch')
+  const [scheduleViewer, setScheduleViewer] = useState<Partner | null>(
+    loadViewer,
+  )
   const [sheetOpen, setSheetOpen] = useState(false)
   const [proposal, setProposal] = useState<VoiceProposal | null>(null)
   const [voiceError, setVoiceError] = useState<string | null>(null)
@@ -131,7 +151,10 @@ export default function App() {
       ),
     [visits, activeWeek, activeDay],
   )
-
+  const dayCoverage = useMemo(
+    () => computeDayCoverage(dayVisits),
+    [dayVisits],
+  )
   const actionable = useMemo(
     () => resolveActionableList(visits, byId),
     [visits, byId],
@@ -149,6 +172,27 @@ export default function App() {
     if (actionable.items.some((i) => i.urgency === 'soon')) return 'soon'
     return null
   }, [actionable])
+
+  function setViewer(partner: Partner | null) {
+    setScheduleViewer(partner)
+    try {
+      if (partner) localStorage.setItem(VIEWER_KEY, partner)
+      else localStorage.removeItem(VIEWER_KEY)
+    } catch {
+      /* ignore */
+    }
+  }
+
+  function saveHandlerUpdate(visitId: string, update: HandlerVisitUpdate) {
+    replaceVisit(visitId, (v) => ({ ...v, handlerUpdate: update }))
+    const name = byId[visits.find((v) => v.id === visitId)?.householdId ?? '']
+      ?.name
+    logChange(
+      'dispatch',
+      `Care update · ${name ?? visitId}${update.photoUrl ? ' + photo' : ''}`,
+      visitId,
+    )
+  }
 
   function openActionableItem(item: ActionableItem) {
     if (!item.visitId) return
@@ -293,6 +337,20 @@ export default function App() {
         setClaimBlock(`${partner} is restricted for ${household.name}`)
         return
       }
+      const projected = {
+        ...visit,
+        claimedBy: [...visit.claimedBy, partner],
+      }
+      const blocks = checkLogistics({
+        visits,
+        directory,
+        candidate: projected,
+        assignTo: partner,
+      }).filter((f) => f.level === 'block')
+      if (blocks.length > 0) {
+        setClaimBlock(blocks[0]?.message ?? `${partner} cannot claim this visit`)
+        return
+      }
     }
     setClaimBlock(null)
     const name = byId[visit.householdId]?.name ?? id
@@ -325,6 +383,27 @@ export default function App() {
     const bothOn =
       allowed.every((p) => visit.claimedBy.includes(p)) &&
       visit.claimedBy.length === allowed.length
+    if (!bothOn) {
+      for (const partner of allowed) {
+        if (visit.claimedBy.includes(partner)) continue
+        const projected = {
+          ...visit,
+          claimedBy: [...new Set([...visit.claimedBy, ...allowed])],
+        }
+        const blocks = checkLogistics({
+          visits,
+          directory,
+          candidate: projected,
+          assignTo: partner,
+        }).filter((f) => f.level === 'block')
+        if (blocks.length > 0) {
+          setClaimBlock(
+            blocks[0]?.message ?? `${partner} cannot claim this visit`,
+          )
+          return
+        }
+      }
+    }
     setClaimBlock(null)
     replaceVisit(id, (v) => ({
       ...v,
@@ -497,6 +576,14 @@ export default function App() {
         </button>
         <button
           type="button"
+          className={`day-tab${view === 'my-schedule' ? ' active' : ''}`}
+          aria-pressed={view === 'my-schedule'}
+          onClick={() => setView('my-schedule')}
+        >
+          My schedule
+        </button>
+        <button
+          type="button"
           className={`day-tab${view === 'directory' ? ' active' : ''}`}
           aria-pressed={view === 'directory'}
           onClick={() => setView('directory')}
@@ -562,6 +649,26 @@ export default function App() {
         />
       ) : view === 'library' ? (
         <LibraryPanel />
+      ) : view === 'my-schedule' ? (
+        <>
+          <WeekNav
+            activeWeek={activeWeek}
+            onLastWeek={goLastWeek}
+            onCurrentWeek={goCurrentWeek}
+            onNextWeek={goNextWeek}
+          />
+          <MySchedulePanel
+            activeWeek={activeWeek}
+            activeDay={activeDay}
+            directory={directory}
+            visits={visits}
+            viewer={scheduleViewer}
+            onViewerChange={setViewer}
+            onDayChange={setActiveDay}
+            onSaveUpdate={saveHandlerUpdate}
+            onMarkComplete={(id) => setStatus(id, 'completed')}
+          />
+        </>
       ) : (
         <>
           <WeekNav
@@ -600,6 +707,8 @@ export default function App() {
               )
             })}
           </nav>
+
+          <DayCoverageBar dayLabel={dayLabel} coverage={dayCoverage} />
 
           {claimBlock ? (
             <p className="banner-block" role="alert">
