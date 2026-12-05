@@ -5,7 +5,7 @@ import { DayCoverageBar } from './components/DayCoverageBar'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { DispatchDayList } from './components/DispatchDayList'
 import { DispatchSearch } from './components/DispatchSearch'
-import { EarningsPanel } from './components/EarningsPanel'
+import { EarningsWorkspace } from './components/EarningsWorkspace'
 import { GenerateRoutesBar } from './components/GenerateRoutesBar'
 import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
@@ -1041,7 +1041,11 @@ export default function App() {
           onClientRateLineChange={setClientRateLine}
         />
       ) : view === 'earnings' ? (
-        <EarningsPanel visits={visits} directory={directory} />
+        <EarningsWorkspace
+          visits={visits}
+          directory={directory}
+          weekNumber={activeWeek}
+        />
       ) : view === 'history' ? (
         <HistoryPanel entries={changeLog} />
       ) : view === 'actionable' ? (

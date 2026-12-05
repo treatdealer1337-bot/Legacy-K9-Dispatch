@@ -82,8 +82,8 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
         (`short_visit`, `walk`, `extended`, `pet_sit`, `house_sit`, add-ons).
         Rates stay custom — Directory holds a modular per-client rate card
         (empty / {RATE_PLACEHOLDER} until Chase’s spreadsheet). Bookings inherit
-        set lines only; gross ignores TBD. Tax export (LH-13) waits on the full
-        card.
+        set lines only; gross ignores TBD. Weekly tax CSV lives on the Tax
+        export tab — gated until the full card is filled.
       </p>
 
       <div
@@ -275,13 +275,13 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
           {incompleteCards > 0
             ? `${incompleteCards} rate card${incompleteCards === 1 ? '' : 's'} still have TBD service lines. `
             : ''}
-          Weekly tax / earnings export waits until Chase’s spreadsheet fills the
-          modular cards — no hardcoded rates.
+          Open Tax export for the weekly CSV shell — still gated until Chase’s
+          spreadsheet fills the modular cards (no hardcoded rates).
         </p>
       ) : (
         <p className="earnings-flag is-ok" role="status">
-          Directory rate cards are complete — LH-13 tax export can proceed once
-          Chase confirms the spreadsheet amounts.
+          Directory rate cards are complete — Tax export CSV still waits on
+          Chase confirming spreadsheet amounts before dollars fill in.
         </p>
       )}
     </section>
