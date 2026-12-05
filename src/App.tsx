@@ -59,6 +59,7 @@ import {
 } from './lib/routing'
 import type { RouteConflict, TravelProvider } from './lib/routing'
 import {
+  missingHardWindowSlotVisits,
   missingRecurringWeekVisits,
   NEXT_WEEK,
 } from './lib/walkWindows'
@@ -162,6 +163,17 @@ function ensureWeekVisits(
   weekNumber: number,
 ): { visits: Visit[]; added: Visit[] } {
   const added = missingRecurringWeekVisits(dir, current, weekNumber)
+  if (added.length === 0) return { visits: current, added }
+  return { visits: [...current, ...added], added }
+}
+
+/** Fill hard walk windows for the live week when seed used index-based ids. */
+function ensureCurrentWeekHardWindows(
+  dir: Household[],
+  current: Visit[],
+  weekNumber: number,
+): { visits: Visit[]; added: Visit[] } {
+  const added = missingHardWindowSlotVisits(dir, current, weekNumber)
   if (added.length === 0) return { visits: current, added }
   return { visits: [...current, ...added], added }
 }
@@ -303,22 +315,38 @@ export default function App() {
             void upsertHousehold(h).catch(reportSync)
           }
         }
-        const withNext = ensureWeekVisits(
+        const withCurrent = ensureCurrentWeekHardWindows(
           income.directory,
           board.visits,
+          CURRENT_WEEK,
+        )
+        const withNext = ensureWeekVisits(
+          income.directory,
+          withCurrent.visits,
           NEXT_WEEK,
         )
         setVisits(withNext.visits)
-        for (const v of withNext.added) {
+        const bootAdded = [...withCurrent.added, ...withNext.added]
+        for (const v of bootAdded) {
           void upsertVisit(v).catch(reportSync)
         }
-        if (withNext.added.length > 0) {
-          // Log after state is ready via change_log only
+        if (bootAdded.length > 0) {
+          const parts: string[] = []
+          if (withCurrent.added.length > 0) {
+            parts.push(
+              `${withCurrent.added.length} hard walk-window visit${withCurrent.added.length === 1 ? '' : 's'} · W${CURRENT_WEEK}`,
+            )
+          }
+          if (withNext.added.length > 0) {
+            parts.push(
+              `${withNext.added.length} Molly hard walk-window visits · W${NEXT_WEEK}`,
+            )
+          }
           const entry: ChangeLogEntry = {
             id: createId('log'),
             at: new Date().toISOString(),
             source: 'seed',
-            summary: `Populated ${withNext.added.length} Molly hard walk-window visits · W${NEXT_WEEK}`,
+            summary: `Populated ${parts.join('; ')}`,
           }
           setChangeLog([...board.changeLog, entry])
           void insertChangeLog(entry).catch(reportSync)

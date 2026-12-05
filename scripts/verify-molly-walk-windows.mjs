@@ -99,6 +99,17 @@ assert(
 const seedSrc = readFileSync(join(root, 'src/data/seed.ts'), 'utf8')
 assert(seedSrc.includes('mollyNextWeekVisits'), 'Molly next week in seed')
 assert(seedSrc.includes('cocoNextWeekSampleVisits'), 'Coco sample booked day')
+assert(
+  /rows\('sat',[\s\S]*?householdId:\s*'hh-molly',\s*\n\s*price:\s*20,\s*\n\s*timeWindow:\s*'evening',\s*\n\s*hardTime:\s*'8:00 PM–9:00 PM'/.test(
+    seedSrc,
+  ),
+  'Sat seed includes Molly evening 8:00–9:00 PM',
+)
+
+assert(
+  walkSrc.includes('missingHardWindowSlotVisits'),
+  'slot-based hard-window fill for live week',
+)
 
 const feasSrc = readFileSync(join(root, 'src/lib/windowFeasibility.ts'), 'utf8')
 assert(feasSrc.includes('countPairBreaks'), 'pair adjacency scoring')
@@ -119,8 +130,13 @@ assert(
 
 const appSrc = readFileSync(join(root, 'src/App.tsx'), 'utf8')
 assert(appSrc.includes('ensureWeekVisits'), 'App ensures week visits')
+assert(
+  appSrc.includes('ensureCurrentWeekHardWindows'),
+  'App fills current-week hard windows on boot',
+)
 assert(appSrc.includes('mergeSeedWalkWindows'), 'App merges seed walkWindows')
 assert(appSrc.includes('NEXT_WEEK'), 'App populates NEXT_WEEK on boot')
+assert(appSrc.includes('CURRENT_WEEK'), 'App uses CURRENT_WEEK for slot fill')
 
 const sheetSrc = readFileSync(
   join(root, 'src/components/AddVisitSheet.tsx'),

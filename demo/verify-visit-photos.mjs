@@ -1,7 +1,8 @@
 /**
- * LH-19 / LH-31 smoke: claim → Export day → Take photo + Choose from gallery
- * → local IndexedDB gallery (no portal auth / no immediate Arami upload).
- * Requires Vite at VERIFY_BASE (default http://127.0.0.1:5173).
+ * LH-19 / LH-31 / LH-41 smoke: claim → Export day → Take photo + multi
+ * Choose from gallery → local IndexedDB gallery (no portal auth / no
+ * immediate Arami upload). Requires Vite at VERIFY_BASE (default
+ * http://127.0.0.1:5173).
  */
 import { writeFileSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -12,12 +13,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url))
 const root = join(__dirname, '..')
 const base = process.env.VERIFY_BASE || 'http://127.0.0.1:5173'
 
-/** Distinct 1×1 PNGs so gallery URL dedupe keeps both captures. */
+/** Distinct 1×1 PNGs so gallery URL dedupe keeps each capture. */
 const PROBE_PNGS = {
   'probe-photo.png':
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'probe-photo-2.png':
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'probe-photo-3.png':
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8hQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 }
 
 function tinyPngPath(name = 'probe-photo.png') {
@@ -114,15 +117,26 @@ async function main() {
   await takePhoto.waitFor({ timeout: 10000 })
   await galleryPick.waitFor({ timeout: 5000 })
 
-  // Camera path
+  const galleryInput = galleryPick.locator('input[type="file"]')
+  const hasMultiple = await galleryInput.evaluate(
+    (el) => el instanceof HTMLInputElement && el.multiple,
+  )
+  if (!hasMultiple) {
+    console.log('FAIL: Choose from gallery input missing multiple attribute')
+    await browser.close()
+    process.exit(1)
+  }
+
+  // Camera path (single)
   await takePhoto.locator('input[type="file"]').setInputFiles(tinyPngPath())
   await page.waitForTimeout(2000)
 
-  // Gallery pick path (second file into same visit gallery)
-  await galleryPick
-    .locator('input[type="file"]')
-    .setInputFiles(tinyPngPath('probe-photo-2.png'))
-  await page.waitForTimeout(2000)
+  // Gallery multi-select: two files in one pick into the same visit gallery
+  await galleryInput.setInputFiles([
+    tinyPngPath('probe-photo-2.png'),
+    tinyPngPath('probe-photo-3.png'),
+  ])
+  await page.waitForTimeout(3000)
 
   const flash = page.locator('.personal-flash').first()
   const err = page.locator('.personal-error').first()
@@ -136,6 +150,7 @@ async function main() {
   console.log('flash:', flashText.trim() || '(none)')
   console.log('error:', errText.trim() || '(none)')
   console.log('gallery:', hasGallery, galleryCountText.trim())
+  console.log('galleryMultiple:', hasMultiple)
   console.log('storageUploadsOnCapture:', storageUploads.length, storageUploads)
   console.log('pageErrors:', errors)
 
@@ -143,24 +158,26 @@ async function main() {
     /sign-in required|AccessDenied|not allowed|permission denied/i.test(
       errText,
     )
-  const localOnlyFlash = /this device gallery|Arami/i.test(flashText)
-  const twoPhotos = /Gallery · 2 photo/i.test(galleryCountText)
+  const localOnlyFlash =
+    /this device/i.test(flashText) || /photos saved on this device/i.test(flashText)
+  const threePhotos = /Gallery · 3 photo/i.test(galleryCountText)
   const ok =
     hasGallery &&
+    hasMultiple &&
     !blocked &&
     localOnlyFlash &&
-    twoPhotos &&
+    threePhotos &&
     storageUploads.length === 0
 
   await browser.close()
   if (!ok) {
     console.log(
-      'FAIL: expected Take photo + Choose from gallery → local gallery (2) with no cloud upload',
+      'FAIL: expected Take photo + multi gallery pick → local gallery (3) with no cloud upload',
     )
     process.exit(1)
   }
   console.log(
-    'PASS: Take photo + Choose from gallery saved locally; no Arami/pet-photos upload on capture',
+    'PASS: Take photo + multi Choose from gallery saved locally; no Arami/pet-photos upload on capture',
   )
 }
 
