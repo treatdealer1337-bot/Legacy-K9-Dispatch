@@ -3,15 +3,16 @@ import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DayCoverageBar } from './components/DayCoverageBar'
 import { DirectoryPanel } from './components/DirectoryPanel'
+import { DispatchDayList } from './components/DispatchDayList'
 import { DispatchSearch } from './components/DispatchSearch'
 import { GenerateRoutesBar } from './components/GenerateRoutesBar'
 import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
 import { MySchedulePanel } from './components/MySchedulePanel'
 import { SecretHeart } from './components/SecretHeart'
-import { VisitCard } from './components/VisitCard'
 import { VoiceBar } from './components/VoiceBar'
 import { WeekNav } from './components/WeekNav'
+import type { ManualRescheduleResult } from './lib/manualReschedule'
 import { CURRENT_WEEK, isTodayInWeek, weekLabel } from './data/weeks'
 import {
   type ActionableItem,
@@ -81,10 +82,43 @@ export default function App() {
   const [claimBlock, setClaimBlock] = useState<string | null>(null)
   const [routesFlash, setRoutesFlash] = useState<string | null>(null)
   const [routesBusy, setRoutesBusy] = useState(false)
+  const [rescheduleFlash, setRescheduleFlash] = useState<string | null>(null)
 
   function changeDay(day: DayId) {
     setActiveDay(day)
     setRoutesFlash(null)
+    setRescheduleFlash(null)
+  }
+
+  function commitManualReschedule(
+    result: ManualRescheduleResult,
+    board: 'schedule' | 'dispatch',
+  ) {
+    const patch = new Map(result.updates.map((u) => [u.id, u]))
+    setVisits((prev) => prev.map((v) => patch.get(v.id) ?? v))
+    for (const u of result.updates) saveVisit(u)
+
+    const moved =
+      result.updates.find((u) => u.id === result.movedVisitId) ??
+      result.ordered.find((v) => v.id === result.movedVisitId)
+    const name = moved
+      ? (byId[moved.householdId]?.name ?? moved.householdId)
+      : result.movedVisitId
+    const warnText =
+      result.warnings.length > 0
+        ? result.warnings.map((w) => w.message).join(' · ')
+        : null
+    const base = result.windowChanged
+      ? `Moved ${name} (window updated)`
+      : `Reordered ${name}`
+    setRescheduleFlash(warnText ? `${base}. Warning: ${warnText}` : `${base}.`)
+    logChange(
+      'manual',
+      `${board === 'schedule' ? 'My schedule' : 'Calendar'} · ${base}${
+        warnText ? ` · ${warnText}` : ''
+      }`,
+      result.movedVisitId,
+    )
   }
 
   useEffect(() => {
@@ -752,6 +786,10 @@ export default function App() {
             onDayChange={changeDay}
             onSaveUpdate={saveHandlerUpdate}
             onMarkComplete={(id) => setStatus(id, 'completed')}
+            onManualReschedule={(result) =>
+              commitManualReschedule(result, 'schedule')
+            }
+            rescheduleFlash={rescheduleFlash}
           />
         </>
       ) : (
@@ -823,40 +861,31 @@ export default function App() {
             </p>
           ) : null}
 
-          <main className="job-list" aria-label={`${dayLabel} visits`}>
-            {dayVisits.length === 0 ? (
-              <p className="empty">
-                No visits for {dayLabel}. Tap + to add one.
-              </p>
-            ) : (
-              dayVisits.map((visit) => {
-                const household = byId[visit.householdId]
-                if (!household) return null
-                const flags = checkLogistics({
-                  visits,
-                  directory,
-                  candidate: visit,
-                  assignTo: visit.claimedBy[0] ?? null,
-                })
-                return (
-                  <VisitCard
-                    key={visit.id}
-                    visit={visit}
-                    household={household}
-                    flags={flags}
-                    isNew={unseenIds.has(visit.id)}
-                    onStatus={setStatus}
-                    onConfirmVisit={confirmVisit}
-                    onClaim={claim}
-                    onClaimBoth={claimBoth}
-                    onCancel={(id) => cancelVisit(id, 'dispatch')}
-                    onUncancel={uncancelVisit}
-                    onDelete={removeVisit}
-                  />
-                )
+          <DispatchDayList
+            dayLabel={dayLabel}
+            dayVisits={dayVisits}
+            directory={directory}
+            unseenIds={unseenIds}
+            onStatus={setStatus}
+            onConfirmVisit={confirmVisit}
+            onClaim={claim}
+            onClaimBoth={claimBoth}
+            onCancel={(id) => cancelVisit(id, 'dispatch')}
+            onUncancel={uncancelVisit}
+            onDelete={removeVisit}
+            onManualReschedule={(result) =>
+              commitManualReschedule(result, 'dispatch')
+            }
+            checkFlags={(visit) =>
+              checkLogistics({
+                visits,
+                directory,
+                candidate: visit,
+                assignTo: visit.claimedBy[0] ?? null,
               })
-            )}
-          </main>
+            }
+            rescheduleFlash={rescheduleFlash}
+          />
 
           <button
             type="button"

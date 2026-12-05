@@ -1792,6 +1792,67 @@ button {
   gap: 12px;
 }
 
+.reschedule-hint {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.reschedule-hint.is-live {
+  color: #f0b35a;
+  font-weight: 600;
+}
+
+.reschedule-flash {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(240, 179, 90, 0.45);
+  background: rgba(240, 179, 90, 0.12);
+  color: var(--text);
+  font-size: 0.88rem;
+}
+
+.press-hold-list.is-reordering,
+.job-list.is-reordering {
+  cursor: grabbing;
+}
+
+.press-hold-item {
+  position: relative;
+  border-radius: var(--radius);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease,
+    opacity 0.12s ease;
+}
+
+.press-hold-item.is-dragging {
+  opacity: 0.72;
+  transform: scale(1.02);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  z-index: 2;
+}
+
+.press-hold-item.is-drop-target {
+  box-shadow: 0 0 0 2px rgba(79, 156, 255, 0.55);
+}
+
+.press-hold-item.is-locked {
+  touch-action: pan-y;
+}
+
+body.is-press-hold-dragging {
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+
+body.is-press-hold-dragging * {
+  -webkit-touch-callout: none;
+}
+
 .personal-series {
   border: 1px solid var(--border);
   border-radius: var(--radius);
