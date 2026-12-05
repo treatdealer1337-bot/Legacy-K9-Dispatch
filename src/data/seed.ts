@@ -37,6 +37,36 @@ function rows(day: DayId, items: SeedRow[]): Visit[] {
 
 const done: VisitStatus = 'completed'
 const open: VisitStatus = 'confirmed'
+const needsApproval: VisitStatus = 'requested'
+
+/**
+ * Fri `requested` visits for Actionable Items badge demos (Scotti / Shyla).
+ *
+ * Gate uses inline `import.meta.env.*` so Vite can dead-code the rows out of
+ * production bundles (a helper call is not constant-folded).
+ */
+export const k9BadgeDemoRequestedVisits: Visit[] =
+  import.meta.env.PROD || import.meta.env.MODE === 'production'
+    ? []
+    : import.meta.env.DEV === true ||
+        import.meta.env.VITE_K9_TEST_SEED === 'true'
+      ? rows('fri', [
+          {
+            householdId: 'hh-scotti',
+            price: 20,
+            timeWindow: 'evening',
+            status: needsApproval,
+            notes: 'Client request — pending Legacy K9 approval (test seed)',
+          },
+          {
+            householdId: 'hh-shyla',
+            price: 20,
+            timeWindow: 'late',
+            status: needsApproval,
+            notes: 'Voice add — pending Legacy K9 approval (test seed)',
+          },
+        ])
+      : []
 
 /** Week 47 schedule — bones only; price stored, duration = 30 unless client says otherwise */
 export const seedVisits: Visit[] = [
@@ -201,3 +231,37 @@ export const seedVisits: Visit[] = [
     },
   ]),
 ]
+
+const k9BadgeDemoVisitIds = new Set(
+  k9BadgeDemoRequestedVisits.map((v) => v.id),
+)
+
+/** True when this visit id is a gated badge-demo row (never sync to remote). */
+export function isK9TestSeedVisitId(id: string): boolean {
+  return k9BadgeDemoVisitIds.has(id)
+}
+
+/**
+ * Merge missing test-only badge demo rows into an in-memory visit list.
+ * Never writes to Supabase — production builds get an empty merge (gate off).
+ */
+export function mergeK9TestSeedVisits(visits: Visit[]): Visit[] {
+  if (
+    import.meta.env.PROD ||
+    import.meta.env.MODE === 'production' ||
+    k9BadgeDemoRequestedVisits.length === 0
+  ) {
+    return visits
+  }
+  if (
+    !(
+      import.meta.env.DEV === true ||
+      import.meta.env.VITE_K9_TEST_SEED === 'true'
+    )
+  ) {
+    return visits
+  }
+  const ids = new Set(visits.map((v) => v.id))
+  const missing = k9BadgeDemoRequestedVisits.filter((v) => !ids.has(v.id))
+  return missing.length === 0 ? visits : [...visits, ...missing]
+}

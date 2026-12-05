@@ -745,6 +745,22 @@ button {
   gap: 10px;
 }
 
+.actionable-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.actionable-row.is-placeholder {
+  grid-template-columns: 1fr;
+}
+
+.actionable-approve {
+  align-self: center;
+  white-space: nowrap;
+}
+
 .actionable-card {
   width: 100%;
   text-align: left;
@@ -757,6 +773,7 @@ button {
   flex-direction: column;
   gap: 6px;
   cursor: pointer;
+  min-width: 0;
 }
 
 .actionable-card:disabled {

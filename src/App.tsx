@@ -517,6 +517,7 @@ export default function App() {
           usingPlaceholders={actionable.usingPlaceholders}
           pendingCount={pendingCount}
           onOpenItem={openActionableItem}
+          onApprove={confirmVisit}
         />
       ) : (
         <>
