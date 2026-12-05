@@ -18,11 +18,13 @@ import {
   resolveActionableList,
 } from './lib/actionableItems'
 import { computeDayCoverage } from './lib/dayCoverage'
+import { directory as seedDirectory } from './data/directory'
 import {
   deleteVisit as deleteVisitRemote,
   insertChangeLog,
   loadBoard,
   subscribeBoard,
+  upsertHousehold,
   upsertVisit,
 } from './lib/db'
 import {
@@ -31,6 +33,10 @@ import {
   withRouteOrder,
 } from './lib/routing'
 import type { RouteConflict, TravelProvider } from './lib/routing'
+import {
+  missingRecurringWeekVisits,
+  NEXT_WEEK,
+} from './lib/walkWindows'
 import type {
   AppView,
   ChangeLogEntry,
@@ -63,6 +69,46 @@ function loadViewer(): Partner | null {
     /* ignore */
   }
   return null
+}
+
+/** Copy hard walkWindows / route pairs from seed onto live household payloads. */
+function mergeSeedWalkWindows(dir: Household[]): Household[] {
+  const seedById = Object.fromEntries(seedDirectory.map((h) => [h.id, h]))
+  const merged = dir.map((h) => {
+    const seed = seedById[h.id]
+    if (!seed) return h
+    if (!seed.walkWindows && !seed.routePairWithHouseholdId) return h
+    return {
+      ...h,
+      walkWindows: seed.walkWindows ?? h.walkWindows,
+      routePairWithHouseholdId:
+        seed.routePairWithHouseholdId ?? h.routePairWithHouseholdId,
+      recurringSlots: seed.recurringSlots ?? h.recurringSlots,
+      notes:
+        h.notes?.includes('hard daily walk') ||
+        h.notes?.includes('Hard window') ||
+        h.notes?.includes('Occasional — three walks')
+          ? h.notes
+          : seed.notes || h.notes,
+    }
+  })
+  // Ensure seed-only households (occasional Coco) exist on the live board
+  for (const seed of seedDirectory) {
+    if (merged.some((h) => h.id === seed.id)) continue
+    if (!seed.walkWindows && !seed.routePairWithHouseholdId) continue
+    merged.push(seed)
+  }
+  return merged
+}
+
+function ensureWeekVisits(
+  dir: Household[],
+  current: Visit[],
+  weekNumber: number,
+): { visits: Visit[]; added: Visit[] } {
+  const added = missingRecurringWeekVisits(dir, current, weekNumber)
+  if (added.length === 0) return { visits: current, added }
+  return { visits: [...current, ...added], added }
 }
 
 export default function App() {
@@ -99,9 +145,36 @@ export default function App() {
       try {
         const board = await loadBoard()
         if (cancelled) return
-        setDirectory(board.directory)
-        setVisits(board.visits)
-        setChangeLog(board.changeLog)
+        const patchedDir = mergeSeedWalkWindows(board.directory)
+        setDirectory(patchedDir)
+        for (const h of patchedDir) {
+          const before = board.directory.find((x) => x.id === h.id)
+          if (
+            before &&
+            JSON.stringify(before.walkWindows) !==
+              JSON.stringify(h.walkWindows)
+          ) {
+            void upsertHousehold(h).catch(reportSync)
+          }
+        }
+        const withNext = ensureWeekVisits(patchedDir, board.visits, NEXT_WEEK)
+        setVisits(withNext.visits)
+        for (const v of withNext.added) {
+          void upsertVisit(v).catch(reportSync)
+        }
+        if (withNext.added.length > 0) {
+          // Log after state is ready via change_log only
+          const entry: ChangeLogEntry = {
+            id: createId('log'),
+            at: new Date().toISOString(),
+            source: 'seed',
+            summary: `Populated ${withNext.added.length} Molly hard walk-window visits · W${NEXT_WEEK}`,
+          }
+          setChangeLog([...board.changeLog, entry])
+          void insertChangeLog(entry).catch(reportSync)
+        } else {
+          setChangeLog(board.changeLog)
+        }
         setReady(true)
         unsubscribe = subscribeBoard({
           onHousehold: (h) => {
@@ -259,7 +332,17 @@ export default function App() {
   function goNextWeek() {
     const next = activeWeek + 1
     setActiveWeek(next)
-    logChange('dispatch', `Opened ${weekLabel(next)}`)
+    const withWeek = ensureWeekVisits(directory, visits, next)
+    if (withWeek.added.length > 0) {
+      setVisits(withWeek.visits)
+      for (const v of withWeek.added) saveVisit(v)
+      logChange(
+        'seed',
+        `Populated ${withWeek.added.length} hard walk-window visits · W${next}`,
+      )
+    } else {
+      logChange('dispatch', `Opened ${weekLabel(next)}`)
+    }
   }
 
   function logChange(
