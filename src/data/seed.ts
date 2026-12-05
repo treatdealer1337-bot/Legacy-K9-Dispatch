@@ -283,6 +283,14 @@ export const seedVisits: Visit[] = [
       seriesId: 'sit-nico-w47-sat',
       status: open,
     },
+    {
+      // End-of-night Molly hard window (8:00–9:00 PM) — was missing on Sat
+      householdId: 'hh-molly',
+      price: 20,
+      timeWindow: 'evening',
+      hardTime: '8:00 PM–9:00 PM',
+      status: open,
+    },
   ]),
 
   ...rows('sun', [

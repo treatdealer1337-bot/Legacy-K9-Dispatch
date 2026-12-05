@@ -601,8 +601,9 @@ function PersonalVisitCard({
     }
   }
 
-  async function onPhoto(file: File | null) {
-    if (!file) return
+  async function onPhotos(files: FileList | File[] | null) {
+    const list = files ? Array.from(files).filter(Boolean) : []
+    if (list.length === 0) return
     if (!isSecurePhotoContext()) {
       setError(
         'Photos need the Legacy K9 HTTPS app — open from the installed app or the live site.',
@@ -613,21 +614,24 @@ function PersonalVisitCard({
     setError(null)
     setFlash(null)
     try {
-      const saved = await saveVisitPhoto(supabase, {
-        visitId: visit.id,
-        householdId: household.id,
-        file,
-        by: viewer,
-      })
-      const url = displayUrl(saved)
-      const nextGallery = mergeGalleryUrls([...gallery, url])
-      const photoIds = [
-        ...(visit.handlerUpdate?.photoIds ?? []),
-        saved.id,
-      ]
+      let nextGallery = gallery
+      let photoIds = [...(visit.handlerUpdate?.photoIds ?? [])]
+      let lastUrl = visit.handlerUpdate?.photoUrl
+      for (const file of list) {
+        const saved = await saveVisitPhoto(supabase, {
+          visitId: visit.id,
+          householdId: household.id,
+          file,
+          by: viewer,
+        })
+        const url = displayUrl(saved)
+        lastUrl = url
+        nextGallery = mergeGalleryUrls([...nextGallery, url])
+        photoIds = [...photoIds, saved.id]
+      }
       onSaveUpdate(visit.id, {
         comment: comment.trim() || undefined,
-        photoUrl: url,
+        photoUrl: lastUrl,
         photoIds,
         photoUrls: nextGallery,
         at: new Date().toISOString(),
@@ -635,7 +639,11 @@ function PersonalVisitCard({
       })
       setGallery(nextGallery)
       setGalleryOpen(true)
-      setFlash('Photo saved on this device.')
+      setFlash(
+        list.length === 1
+          ? 'Photo saved on this device.'
+          : `${list.length} photos saved on this device.`,
+      )
     } catch (err) {
       setError(photoPermissionHint(err))
     } finally {
@@ -775,7 +783,7 @@ function PersonalVisitCard({
                 onChange={(e) => {
                   const file = e.target.files?.[0] ?? null
                   e.target.value = ''
-                  void onPhoto(file)
+                  void onPhotos(file ? [file] : null)
                 }}
               />
             </label>
@@ -784,12 +792,13 @@ function PersonalVisitCard({
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 hidden
                 disabled={busy}
                 onChange={(e) => {
-                  const file = e.target.files?.[0] ?? null
+                  const picked = e.target.files
                   e.target.value = ''
-                  void onPhoto(file)
+                  void onPhotos(picked)
                 }}
               />
             </label>

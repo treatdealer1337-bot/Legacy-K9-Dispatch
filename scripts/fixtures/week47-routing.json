@@ -150,6 +150,7 @@
     { "id": "w47-sat-hh-reese-5", "day": "sat", "householdId": "hh-reese", "timeWindow": "afternoon", "hardTime": "5:00 PM", "durationMin": 30, "serviceType": "walk", "status": "confirmed" },
     { "id": "w47-sat-hh-molly-6", "day": "sat", "householdId": "hh-molly", "timeWindow": "afternoon", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
     { "id": "w47-sat-hh-coco-10", "day": "sat", "householdId": "hh-coco", "timeWindow": "evening", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" },
+    { "id": "w47-sat-hh-molly-13", "day": "sat", "householdId": "hh-molly", "timeWindow": "evening", "hardTime": "8:00 PM–9:00 PM", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
 
     { "id": "w47-sun-hh-molly-0", "day": "sun", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
     { "id": "w47-sun-hh-coco-1", "day": "sun", "householdId": "hh-coco", "timeWindow": "morning", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" },

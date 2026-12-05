@@ -175,3 +175,31 @@ export function missingRecurringWeekVisits(
   }
   return missing
 }
+
+/**
+ * Hard-window slots missing from the live week when seed used index-based
+ * visit ids (Week 47) instead of `…-{slot}` recurring ids. Idempotent by
+ * household + day + timeWindow — does not duplicate an existing Molly evening
+ * just because its id is `w47-sat-hh-molly-13` rather than `…-evening`.
+ */
+export function missingHardWindowSlotVisits(
+  directory: Household[],
+  existing: Visit[],
+  weekNumber: number,
+): Visit[] {
+  const covered = new Set(
+    existing
+      .filter((v) => v.weekNumber === weekNumber)
+      .map((v) => `${v.householdId}|${v.day}|${v.timeWindow}`),
+  )
+  const missing: Visit[] = []
+  for (const hh of householdsWithHardWalkWindows(directory)) {
+    for (const visit of buildRecurringWeekVisits(hh, weekNumber)) {
+      const key = `${visit.householdId}|${visit.day}|${visit.timeWindow}`
+      if (covered.has(key)) continue
+      missing.push(visit)
+      covered.add(key)
+    }
+  }
+  return missing
+}
