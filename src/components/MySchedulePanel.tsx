@@ -1,14 +1,33 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import {
   UNASSIGNED_WALK_REMINDER,
   personalDayVisits,
 } from '../lib/dayCoverage'
+import {
+  computeDayFreeTime,
+  DEFAULT_HOME_CARE_BUFFER_MIN,
+  formatInterval,
+  slotsForPartner,
+  type DayFreeTime,
+} from '../lib/freeTime'
+import {
+  buildFreeTimeNotices,
+  dispatchFreeTimeNotifications,
+  ensureNotificationPermission,
+} from '../lib/freeTimeNotify'
 import { uploadPetPhoto } from '../lib/petPhotos'
 import {
   buildDriveSnapshot,
   googleMapsDirectionsUrl,
   hasUsableAddress,
 } from '../lib/routing'
+import {
+  loadScheduleNotifyPrefs,
+  saveHomeCareBufferMin,
+  saveNotifySharedFree,
+  saveNotifySoloFree,
+  type ScheduleNotifyPrefs,
+} from '../lib/schedulePrefs'
 import { supabase } from '../lib/supabase'
 import type {
   DayId,
@@ -55,6 +74,15 @@ export function MySchedulePanel({
     [directory],
   )
   const dayLabel = DAYS.find((d) => d.id === activeDay)?.label ?? activeDay
+  const [prefs, setPrefs] = useState<ScheduleNotifyPrefs>(
+    loadScheduleNotifyPrefs,
+  )
+  const [prefsOpen, setPrefsOpen] = useState(false)
+  const [notifyFlash, setNotifyFlash] = useState<string | null>(null)
+  const [permState, setPermState] = useState<string>(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported',
+  )
+
   const dayVisits = useMemo(
     () =>
       visits.filter(
@@ -65,6 +93,14 @@ export function MySchedulePanel({
   const mine = useMemo(
     () => (viewer ? personalDayVisits(dayVisits, viewer) : []),
     [dayVisits, viewer],
+  )
+  const freeTime = useMemo(
+    () => computeDayFreeTime(dayVisits, prefs.homeCareBufferMin),
+    [dayVisits, prefs.homeCareBufferMin],
+  )
+  const viewerSlots = useMemo(
+    () => (viewer ? slotsForPartner(freeTime, viewer) : []),
+    [freeTime, viewer],
   )
   const openOnBoard = dayVisits.filter(
     (v) => v.status !== 'canceled' && v.claimedBy.length === 0,
@@ -79,6 +115,47 @@ export function MySchedulePanel({
   )
   const upcomingDests = remaining.slice(0, 2)
 
+  useEffect(() => {
+    const notices = buildFreeTimeNotices(
+      activeWeek,
+      activeDay,
+      freeTime,
+      prefs,
+    )
+    const fired = dispatchFreeTimeNotifications(notices)
+    if (fired.length > 0) {
+      const shared = fired.filter((n) => n.kind === 'shared').length
+      const solo = fired.length - shared
+      const bits: string[] = []
+      if (shared) bits.push(`${shared} shared meetup alert${shared === 1 ? '' : 's'}`)
+      if (solo) bits.push(`${solo} solo free alert${solo === 1 ? '' : 's'}`)
+      setNotifyFlash(`Notified: ${bits.join(' · ')}`)
+    }
+  }, [activeWeek, activeDay, freeTime, prefs])
+
+  function updatePrefs(next: ScheduleNotifyPrefs) {
+    setPrefs(next)
+  }
+
+  async function enableBrowserNotifications() {
+    const result = await ensureNotificationPermission()
+    setPermState(result)
+    if (result === 'granted') {
+      setNotifyFlash('Browser notifications on for free-time alerts.')
+      const notices = buildFreeTimeNotices(
+        activeWeek,
+        activeDay,
+        freeTime,
+        prefs,
+      )
+      dispatchFreeTimeNotifications(notices)
+    } else if (result === 'denied') {
+      setNotifyFlash('Notifications blocked in the browser — use in-app free time below.')
+    } else if (result === 'unsupported') {
+      setNotifyFlash('This browser does not support notifications.')
+    }
+  }
+
   return (
     <section
       className="my-schedule"
@@ -90,7 +167,8 @@ export function MySchedulePanel({
           <p>
             Grabbed walks for the day — separate from the planning board. Pick
             who you are each time (no default). Photo and comment live here
-            after a walk is claimed.
+            after a walk is claimed. Free gaps (after home-care buffer) are
+            listed so you can meet up.
           </p>
         </div>
         <div
@@ -126,11 +204,36 @@ export function MySchedulePanel({
         ))}
       </nav>
 
+      <FreeTimeSection
+        dayLabel={dayLabel}
+        freeTime={freeTime}
+        viewer={viewer}
+        viewerSlots={viewerSlots}
+        prefs={prefs}
+        prefsOpen={prefsOpen}
+        permState={permState}
+        notifyFlash={notifyFlash}
+        onTogglePrefs={() => setPrefsOpen((o) => !o)}
+        onBufferChange={(minutes) => {
+          const homeCareBufferMin = saveHomeCareBufferMin(minutes)
+          updatePrefs({ ...prefs, homeCareBufferMin })
+        }}
+        onSharedChange={(on) => {
+          saveNotifySharedFree(on)
+          updatePrefs({ ...prefs, notifySharedFree: on })
+        }}
+        onSoloChange={(on) => {
+          saveNotifySoloFree(on)
+          updatePrefs({ ...prefs, notifySoloFree: on })
+        }}
+        onEnableNotifications={() => void enableBrowserNotifications()}
+      />
+
       {!viewer ? (
         <p className="empty">
           Pick Chase or Christina above to see that person’s grabbed walks for{' '}
           {dayLabel}. Walks are claimed on Calendar first — nothing is assigned
-          by default.
+          by default. Shared free windows above still show for meetup planning.
         </p>
       ) : (
         <>
@@ -149,8 +252,9 @@ export function MySchedulePanel({
 
           {mine.length === 0 ? (
             <p className="empty">
-              Nothing grabbed for {viewer} on {dayLabel}. Use Calendar to claim
-              walks, then Generate routes, then come back here.
+              Nothing grabbed for {viewer} on {dayLabel}. Open calendar gaps
+              count as free time (minus the {prefs.homeCareBufferMin}-min
+              home-care buffer). Use Calendar to claim walks when needed.
             </p>
           ) : (
             <>
@@ -231,6 +335,150 @@ export function MySchedulePanel({
           )}
         </>
       )}
+    </section>
+  )
+}
+
+function FreeTimeSection({
+  dayLabel,
+  freeTime,
+  viewer,
+  viewerSlots,
+  prefs,
+  prefsOpen,
+  permState,
+  notifyFlash,
+  onTogglePrefs,
+  onBufferChange,
+  onSharedChange,
+  onSoloChange,
+  onEnableNotifications,
+}: {
+  dayLabel: string
+  freeTime: DayFreeTime
+  viewer: Partner | null
+  viewerSlots: ReturnType<typeof slotsForPartner>
+  prefs: ScheduleNotifyPrefs
+  prefsOpen: boolean
+  permState: string
+  notifyFlash: string | null
+  onTogglePrefs: () => void
+  onBufferChange: (minutes: number) => void
+  onSharedChange: (on: boolean) => void
+  onSoloChange: (on: boolean) => void
+  onEnableNotifications: () => void
+}) {
+  return (
+    <section className="free-time" aria-label="Free time">
+      <div className="free-time-head">
+        <div>
+          <p className="drive-snapshot-title">Free time · {dayLabel}</p>
+          <p className="free-time-lead">
+            Gaps with no claimed client walks. {prefs.homeCareBufferMin} min
+            home-care buffer on each side of a gap is reserved (not free) so
+            you can get home to your own dogs.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-ghost solid free-time-prefs-btn"
+          aria-expanded={prefsOpen}
+          onClick={onTogglePrefs}
+        >
+          {prefsOpen ? 'Hide prefs' : 'Notify prefs'}
+        </button>
+      </div>
+
+      {prefsOpen ? (
+        <div className="free-time-prefs" aria-label="Free-time notification prefs">
+          <label className="free-time-pref">
+            <span>Home-care buffer (minutes)</span>
+            <input
+              type="number"
+              min={0}
+              max={120}
+              step={5}
+              value={prefs.homeCareBufferMin}
+              onChange={(e) => onBufferChange(Number(e.target.value) || 0)}
+            />
+          </label>
+          <p className="free-time-pref-hint">
+            Default {DEFAULT_HOME_CARE_BUFFER_MIN} min. Stored on this device (
+            <code>lk9-home-care-buffer-min</code>).
+          </p>
+          <label className="free-time-check">
+            <input
+              type="checkbox"
+              checked={prefs.notifySharedFree}
+              onChange={(e) => onSharedChange(e.target.checked)}
+            />
+            Notify when both are free (default on)
+          </label>
+          <label className="free-time-check">
+            <input
+              type="checkbox"
+              checked={prefs.notifySoloFree}
+              onChange={(e) => onSoloChange(e.target.checked)}
+            />
+            Optional: notify when only one is free (default off)
+          </label>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={onEnableNotifications}
+          >
+            Enable browser notifications
+          </button>
+          <p className="free-time-pref-hint">
+            Permission: {permState}. Shared alerts name both partners so each
+            phone running the board gets the meetup ping. No push server yet —
+            alerts fire while the app is open (and via the Notification API
+            when granted).
+          </p>
+        </div>
+      ) : null}
+
+      {notifyFlash ? (
+        <p className="free-time-flash" role="status">
+          {notifyFlash}
+        </p>
+      ) : null}
+
+      {freeTime.shared.length > 0 ? (
+        <ul className="free-time-list" aria-label="Shared free windows">
+          {freeTime.shared.map((slot) => (
+            <li key={`shared-${slot.startMin}-${slot.endMin}`} className="free-slot shared">
+              <strong>Both free</strong>
+              <span>{formatInterval(slot)}</span>
+              <em>Lunch · shared walk · check-in</em>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="free-time-empty">No overlapping free window today after buffers.</p>
+      )}
+
+      {viewer ? (
+        viewerSlots.filter((s) => s.kind === 'solo').length > 0 ? (
+          <ul className="free-time-list solo" aria-label={`${viewer} solo free`}>
+            {viewerSlots
+              .filter((s) => s.kind === 'solo')
+              .map((slot) => (
+                <li
+                  key={`solo-${slot.startMin}-${slot.endMin}`}
+                  className="free-slot solo"
+                >
+                  <strong>{viewer} only</strong>
+                  <span>{formatInterval(slot)}</span>
+                </li>
+              ))}
+          </ul>
+        ) : (
+          <p className="free-time-empty dim">
+            No solo free gaps for {viewer} beyond shared windows.
+          </p>
+        )
+      ) : null}
     </section>
   )
 }
