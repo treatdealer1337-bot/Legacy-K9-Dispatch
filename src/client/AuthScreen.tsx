@@ -10,6 +10,7 @@ type Mode = 'login' | 'signup' | 'magic'
 
 export function AuthScreen({ onAuthed }: AuthScreenProps) {
   const [mode, setMode] = useState<Mode>('login')
+  const [showMore, setShowMore] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -48,6 +49,7 @@ export function AuthScreen({ onAuthed }: AuthScreenProps) {
           'Account created. If email confirmation is on, check your inbox — then sign in.',
         )
         setMode('login')
+        setShowMore(false)
         return
       }
 
@@ -69,37 +71,20 @@ export function AuthScreen({ onAuthed }: AuthScreenProps) {
       <header className="portal-hero">
         <p className="brand-mark">Legacy K9 Handling</p>
         <h1>Client portal</h1>
-        <p>Care for your pets — visits, photos, and messages in one place.</p>
+        <p>Care for your pets — visits, photos, and booking in one place.</p>
         <p className="auth-pricing-link">
           <a href="/pricing.html">See services and pricing</a>
         </p>
       </header>
 
       <div className="portal-card">
-        <div className="auth-tabs" role="tablist">
-          {(
-            [
-              ['login', 'Sign in'],
-              ['signup', 'Create account'],
-              ['magic', 'Email link'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              className={mode === id ? 'active' : ''}
-              aria-selected={mode === id}
-              onClick={() => {
-                setMode(id)
-                setError(null)
-                setInfo(null)
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <h2 className="auth-mode-title">
+          {mode === 'magic'
+            ? 'Email link'
+            : mode === 'signup'
+              ? 'Create account'
+              : 'Sign in'}
+        </h2>
 
         {error ? (
           <p className="error" role="alert">
@@ -151,6 +136,44 @@ export function AuthScreen({ onAuthed }: AuthScreenProps) {
             </button>
           </div>
         </form>
+
+        <div className="auth-more">
+          <button
+            type="button"
+            className="more-toggle"
+            aria-expanded={showMore}
+            onClick={() => setShowMore((v) => !v)}
+          >
+            <span>More ways to sign in</span>
+            <em>{showMore ? 'Hide' : 'Show'}</em>
+          </button>
+          {showMore ? (
+            <div className="auth-more-options" role="tablist">
+              {(
+                [
+                  ['login', 'Sign in with password'],
+                  ['signup', 'Create account'],
+                  ['magic', 'Email link'],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  className={mode === id ? 'active' : ''}
+                  aria-selected={mode === id}
+                  onClick={() => {
+                    setMode(id)
+                    setError(null)
+                    setInfo(null)
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
 
         <HelpTroubleControl
           placement="auth"
