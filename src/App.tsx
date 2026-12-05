@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DayCoverageBar } from './components/DayCoverageBar'
@@ -12,7 +12,14 @@ import { SecretHeart } from './components/SecretHeart'
 import { VisitCard } from './components/VisitCard'
 import { VoiceBar } from './components/VoiceBar'
 import { WeekNav } from './components/WeekNav'
-import { CURRENT_WEEK, isTodayInWeek, weekLabel } from './data/weeks'
+import {
+  CURRENT_WEEK,
+  getEasternDateKey,
+  getTodayDay,
+  isTodayInWeek,
+  msUntilNextEasternMidnight,
+  weekLabel,
+} from './data/weeks'
 import {
   type ActionableItem,
   resolveActionableList,
@@ -74,7 +81,9 @@ export default function App() {
   const [changeLog, setChangeLog] = useState<ChangeLogEntry[]>([])
   const [unseenIds, setUnseenIds] = useState<Set<string>>(() => new Set())
   const [activeWeek, setActiveWeek] = useState(CURRENT_WEEK)
-  const [activeDay, setActiveDay] = useState<DayId>('fri')
+  const [activeDay, setActiveDay] = useState<DayId>(() => getTodayDay())
+  const [todayDay, setTodayDay] = useState<DayId>(() => getTodayDay())
+  const todayDateKeyRef = useRef(getEasternDateKey())
   const [view, setView] = useState<AppView>('dispatch')
   const [scheduleViewer, setScheduleViewer] = useState<Partner | null>(
     loadViewer,
@@ -90,6 +99,49 @@ export default function App() {
     setActiveDay(day)
     setRoutesFlash(null)
   }
+
+  /** Keep "Today" and default day in sync with America/New_York calendar date. */
+  useEffect(() => {
+    let midnightTimer = 0
+
+    const applyEasternToday = () => {
+      const key = getEasternDateKey()
+      const day = getTodayDay()
+      setTodayDay(day)
+      if (todayDateKeyRef.current !== key) {
+        todayDateKeyRef.current = key
+        setActiveDay(day)
+        setActiveWeek(CURRENT_WEEK)
+        setRoutesFlash(null)
+      }
+    }
+
+    const scheduleMidnight = () => {
+      window.clearTimeout(midnightTimer)
+      const wait = msUntilNextEasternMidnight() + 250
+      midnightTimer = window.setTimeout(() => {
+        applyEasternToday()
+        scheduleMidnight()
+      }, Math.min(wait, 2_147_483_647))
+    }
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') applyEasternToday()
+    }
+
+    applyEasternToday()
+    scheduleMidnight()
+    window.addEventListener('focus', applyEasternToday)
+    document.addEventListener('visibilitychange', onVisible)
+    const poll = window.setInterval(applyEasternToday, 60_000)
+
+    return () => {
+      window.clearTimeout(midnightTimer)
+      window.clearInterval(poll)
+      window.removeEventListener('focus', applyEasternToday)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -807,7 +859,7 @@ export default function App() {
 
           <nav className="day-tabs" aria-label="Days">
             {DAYS.map((day) => {
-              const isToday = isTodayInWeek(activeWeek, day.id)
+              const isToday = isTodayInWeek(activeWeek, day.id, todayDay)
               return (
                 <button
                   key={day.id}
