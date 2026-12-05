@@ -79,8 +79,8 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
         Handler earnings use the same service IDs as the portal pricing guide
         (`short_visit`, `walk`, `extended`, `pet_sit`, `house_sit`, add-ons).
         Rates stay custom — bookings show {RATE_PLACEHOLDER} until you override.
-        Gross only counts handler-set amounts; net subtracts overhead. Tax export
-        (LH-13) still waits on Chase’s full rate card.
+        Gross only counts handler-set amounts; net subtracts overhead. Weekly tax
+        CSV lives on the Tax export tab — gated until Chase’s rate spreadsheet.
       </p>
 
       <div
@@ -269,13 +269,13 @@ export function EarningsPanel({ visits, directory }: EarningsPanelProps) {
           {missingRates > 0
             ? `${missingRates} client${missingRates === 1 ? '' : 's'} still need a typical rate in Directory. `
             : ''}
-          Weekly tax export (LH-13) waits until Chase supplies the full custom
-          rate card (LH-14).
+          Open Tax export for the weekly CSV shell (still gated on Chase’s full
+          custom rate spreadsheet).
         </p>
       ) : (
         <p className="earnings-flag is-ok" role="status">
-          Handler overrides are set on directory clients — LH-13 tax export can
-          proceed once Chase confirms the full rate card.
+          Handler overrides are set on directory clients — Tax export CSV still
+          waits on Chase’s spreadsheet before dollars fill in.
         </p>
       )}
     </section>
