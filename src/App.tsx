@@ -26,6 +26,7 @@ import {
   upsertVisit,
 } from './lib/db'
 import { optimizeHandlerRoute, withRouteOrder } from './lib/routing'
+import type { TravelProvider } from './lib/routing'
 import type {
   AppView,
   ChangeLogEntry,
@@ -79,6 +80,7 @@ export default function App() {
   const [voiceError, setVoiceError] = useState<string | null>(null)
   const [claimBlock, setClaimBlock] = useState<string | null>(null)
   const [routesFlash, setRoutesFlash] = useState<string | null>(null)
+  const [routesBusy, setRoutesBusy] = useState(false)
 
   function changeDay(day: DayId) {
     setActiveDay(day)
@@ -336,7 +338,8 @@ export default function App() {
   }
 
   /** Explicit accept/lock — does not change Grab; reorders claimed stops. */
-  function generateRoutes() {
+  async function generateRoutes() {
+    if (routesBusy) return
     const daySlice = visits.filter(
       (v) =>
         v.weekNumber === activeWeek &&
@@ -347,23 +350,43 @@ export default function App() {
     const byVisitId = new Map<string, Visit>()
     for (const v of daySlice) byVisitId.set(v.id, { ...v })
 
+    setRoutesBusy(true)
+    setRoutesFlash('Building routes from road drive times…')
+
     let touched = 0
-    for (const partner of partners) {
-      const ordered = optimizeHandlerRoute(daySlice, directory, partner)
-      if (ordered.length === 0) continue
-      const stamped = withRouteOrder(ordered, partner)
-      for (const next of stamped) {
-        const prev = byVisitId.get(next.id) ?? next
-        byVisitId.set(next.id, {
-          ...prev,
-          routeOrder: { ...prev.routeOrder, ...next.routeOrder },
-        })
-        touched += 1
+    let provider: TravelProvider = 'osrm'
+    try {
+      for (const partner of partners) {
+        const result = await optimizeHandlerRoute(
+          daySlice,
+          directory,
+          partner,
+        )
+        provider = result.provider
+        if (result.ordered.length === 0) continue
+        const stamped = withRouteOrder(result.ordered, partner)
+        for (const next of stamped) {
+          const prev = byVisitId.get(next.id) ?? next
+          byVisitId.set(next.id, {
+            ...prev,
+            routeOrder: { ...prev.routeOrder, ...next.routeOrder },
+          })
+          touched += 1
+        }
       }
+    } catch (err) {
+      setRoutesFlash(
+        err instanceof Error
+          ? `Could not build routes: ${err.message}`
+          : 'Could not build routes from maps.',
+      )
+      setRoutesBusy(false)
+      return
     }
 
     if (touched === 0) {
       setRoutesFlash('Nothing claimed yet — grab walks first, then generate.')
+      setRoutesBusy(false)
       return
     }
 
@@ -375,10 +398,17 @@ export default function App() {
       }),
     )
     for (const u of updates) saveVisit(u)
+    const source =
+      provider === 'google'
+        ? 'Google Maps'
+        : provider === 'osrm'
+          ? 'road network'
+          : 'approx roads'
     setRoutesFlash(
-      `Routes locked for ${dayLabel}: stop order set per handler within each time window.`,
+      `Routes locked for ${dayLabel}: stop order from ${source} drive times within each time window.`,
     )
-    logChange('dispatch', `Generated routes · ${dayLabel}`)
+    logChange('dispatch', `Generated routes · ${dayLabel} · ${source}`)
+    setRoutesBusy(false)
   }
 
   function claim(id: string, partner: Partner) {
@@ -779,7 +809,8 @@ export default function App() {
                 (v) => v.status !== 'canceled' && v.claimedBy.length > 0,
               ).length
             }
-            onGenerate={generateRoutes}
+            busy={routesBusy}
+            onGenerate={() => void generateRoutes()}
             lastMessage={routesFlash}
           />
 
