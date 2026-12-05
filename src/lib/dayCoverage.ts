@@ -1,4 +1,5 @@
 import type { Partner, Visit } from '../types'
+import { sortByRouteOrder } from './routing'
 import { sortVisits } from '../utils'
 
 export interface DayCoverage {
@@ -45,14 +46,14 @@ export function computeDayCoverage(dayVisits: Visit[]): DayCoverage {
 export const UNASSIGNED_WALK_REMINDER =
   "somebody still needs to grab this walk, it hasn't been taken yet."
 
-/** Personal route: claimed by partner, ordered for the day. */
+/** Personal route: claimed by partner; uses Generate-routes order when set. */
 export function personalDayVisits(
   dayVisits: Visit[],
   partner: Partner,
 ): Visit[] {
-  return sortVisits(
-    dayVisits.filter(
-      (v) => v.status !== 'canceled' && v.claimedBy.includes(partner),
-    ),
+  const mine = dayVisits.filter(
+    (v) => v.status !== 'canceled' && v.claimedBy.includes(partner),
   )
+  const hasRoute = mine.some((v) => v.routeOrder?.[partner] != null)
+  return hasRoute ? sortByRouteOrder(mine, partner) : sortVisits(mine)
 }

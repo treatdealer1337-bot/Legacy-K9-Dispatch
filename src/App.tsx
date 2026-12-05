@@ -3,6 +3,8 @@ import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DayCoverageBar } from './components/DayCoverageBar'
 import { DirectoryPanel } from './components/DirectoryPanel'
+import { DispatchSearch } from './components/DispatchSearch'
+import { GenerateRoutesBar } from './components/GenerateRoutesBar'
 import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
 import { MySchedulePanel } from './components/MySchedulePanel'
@@ -23,6 +25,7 @@ import {
   subscribeBoard,
   upsertVisit,
 } from './lib/db'
+import { optimizeHandlerRoute, withRouteOrder } from './lib/routing'
 import type {
   AppView,
   ChangeLogEntry,
@@ -75,6 +78,12 @@ export default function App() {
   const [proposal, setProposal] = useState<VoiceProposal | null>(null)
   const [voiceError, setVoiceError] = useState<string | null>(null)
   const [claimBlock, setClaimBlock] = useState<string | null>(null)
+  const [routesFlash, setRoutesFlash] = useState<string | null>(null)
+
+  function changeDay(day: DayId) {
+    setActiveDay(day)
+    setRoutesFlash(null)
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -324,6 +333,52 @@ export default function App() {
     markSeen(id)
     void deleteVisitRemote(id).catch(reportSync)
     logChange('dispatch', `Deleted visit · ${name}`, id)
+  }
+
+  /** Explicit accept/lock — does not change Grab; reorders claimed stops. */
+  function generateRoutes() {
+    const daySlice = visits.filter(
+      (v) =>
+        v.weekNumber === activeWeek &&
+        v.day === activeDay &&
+        v.status !== 'canceled',
+    )
+    const partners: Partner[] = ['Chase', 'Christina']
+    const byVisitId = new Map<string, Visit>()
+    for (const v of daySlice) byVisitId.set(v.id, { ...v })
+
+    let touched = 0
+    for (const partner of partners) {
+      const ordered = optimizeHandlerRoute(daySlice, directory, partner)
+      if (ordered.length === 0) continue
+      const stamped = withRouteOrder(ordered, partner)
+      for (const next of stamped) {
+        const prev = byVisitId.get(next.id) ?? next
+        byVisitId.set(next.id, {
+          ...prev,
+          routeOrder: { ...prev.routeOrder, ...next.routeOrder },
+        })
+        touched += 1
+      }
+    }
+
+    if (touched === 0) {
+      setRoutesFlash('Nothing claimed yet — grab walks first, then generate.')
+      return
+    }
+
+    const updates = [...byVisitId.values()]
+    setVisits((prev) =>
+      prev.map((v) => {
+        const u = byVisitId.get(v.id)
+        return u ?? v
+      }),
+    )
+    for (const u of updates) saveVisit(u)
+    setRoutesFlash(
+      `Routes locked for ${dayLabel}: stop order set per handler within each time window.`,
+    )
+    logChange('dispatch', `Generated routes · ${dayLabel}`)
   }
 
   function claim(id: string, partner: Partner) {
@@ -664,7 +719,7 @@ export default function App() {
             visits={visits}
             viewer={scheduleViewer}
             onViewerChange={setViewer}
-            onDayChange={setActiveDay}
+            onDayChange={changeDay}
             onSaveUpdate={saveHandlerUpdate}
             onMarkComplete={(id) => setStatus(id, 'completed')}
           />
@@ -699,7 +754,7 @@ export default function App() {
                   className={`day-tab${activeDay === day.id ? ' active' : ''}${isToday ? ' is-today' : ''}`}
                   aria-pressed={activeDay === day.id}
                   aria-current={isToday ? 'date' : undefined}
-                  onClick={() => setActiveDay(day.id)}
+                  onClick={() => changeDay(day.id)}
                 >
                   {day.label}
                   {isToday ? <span className="today-dot">Today</span> : null}
@@ -709,6 +764,24 @@ export default function App() {
           </nav>
 
           <DayCoverageBar dayLabel={dayLabel} coverage={dayCoverage} />
+
+          <DispatchSearch
+            directory={directory}
+            dayVisits={dayVisits}
+            dayLabel={dayLabel}
+          />
+
+          <GenerateRoutesBar
+            dayLabel={dayLabel}
+            coverage={dayCoverage}
+            claimedStops={
+              dayVisits.filter(
+                (v) => v.status !== 'canceled' && v.claimedBy.length > 0,
+              ).length
+            }
+            onGenerate={generateRoutes}
+            lastMessage={routesFlash}
+          />
 
           {claimBlock ? (
             <p className="banner-block" role="alert">
