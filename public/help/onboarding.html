@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Onboarding walkthrough · Legacy K9</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #14110e;
+        --text: #f4eee6;
+        --muted: #b8a99a;
+        --accent: #e8c49a;
+        --border: #3a3228;
+      }
+      body {
+        margin: 0;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        background:
+          radial-gradient(900px 480px at 18% -8%, rgba(212, 165, 116, 0.22), transparent 55%),
+          linear-gradient(180deg, #1a1511 0%, var(--bg) 42%, #100e0c 100%);
+        color: var(--text);
+      }
+      .brand-mark {
+        margin: 0 0 4px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-size: 0.95rem;
+      }
+      .help-page {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 28px 16px 48px;
+      }
+      .help-page video {
+        width: 100%;
+        border-radius: 16px;
+        background: #000;
+        border: 1px solid #3a3228;
+      }
+      .help-page .actions {
+        margin-top: 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .help-page a.btn-primary,
+      .help-page a.btn-ghost {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 12px;
+      }
+      .help-page a.btn-primary {
+        background: #d4a574;
+        color: #1a1511;
+        font-weight: 700;
+      }
+      .help-page a.btn-ghost {
+        border: 1px solid #3a3228;
+        color: #f4eee6;
+      }
+      .help-note {
+        color: #b8a99a;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="help-page">
+      <p class="brand-mark">Legacy K9 Handling</p>
+      <h1>Onboarding walkthrough</h1>
+      <p class="help-note">
+        Polished client-portal walkthrough (About you → care agreement → pets →
+        intakes). If the video does not load below, ask Chase — place
+        <code>onboarding-walkthrough-final.mp4</code> in
+        <code>public/help/</code>.
+      </p>
+      <video
+        controls
+        playsinline
+        preload="metadata"
+        src="/help/onboarding-walkthrough-final.mp4"
+      >
+        Your browser cannot play this video.
+      </video>
+      <div class="actions">
+        <a class="btn-primary" href="/client.html">Back to client portal</a>
+        <a
+          class="btn-ghost"
+          href="mailto:treatdealer1337@gmail.com?subject=%5BLegacy%20K9%5D%20Need%20help%20with%20onboarding"
+          >Message Chase</a
+        >
+      </div>
+    </main>
+  </body>
+</html>

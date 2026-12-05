@@ -1,6 +1,9 @@
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+
+const rootDir = import.meta.dirname
 
 export default defineConfig({
   plugins: [
@@ -12,10 +15,11 @@ export default defineConfig({
         'icons/icon-192.png',
         'icons/icon-512.png',
         'icons/apple-touch-icon.png',
+        'client-manifest.webmanifest',
       ],
       manifest: {
-        name: 'Legacy Canine Dispatch',
-        short_name: 'Legacy Dispatch',
+        name: 'Legacy K9 Dispatch',
+        short_name: 'Legacy K9',
         description:
           'Shared dog walking and pet sitting dispatch for Chase and Christina',
         start_url: '/',
@@ -47,6 +51,11 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [
+          /^\/client\.html$/,
+          /^\/pricing\.html$/,
+          /^\/ops-accounts\.html$/,
+        ],
         globPatterns: ['**/*.{js,css,html,ico,png,svg,webmanifest}'],
       },
       devOptions: {
@@ -54,4 +63,13 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(rootDir, 'index.html'),
+        client: resolve(rootDir, 'client.html'),
+        pricing: resolve(rootDir, 'pricing.html'),
+      },
+    },
+  },
 })
