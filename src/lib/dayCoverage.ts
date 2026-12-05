@@ -57,3 +57,41 @@ export function personalDayVisits(
   const hasRoute = mine.some((v) => v.routeOrder?.[partner] != null)
   return hasRoute ? sortByRouteOrder(mine, partner) : sortVisits(mine)
 }
+
+/** One stop or a sit stretch (shared seriesId) for personal-schedule layout. */
+export type PersonalScheduleBlock =
+  | { kind: 'single'; visit: Visit }
+  | { kind: 'series'; seriesId: string; visits: Visit[] }
+
+/**
+ * Collapse contiguous sit visits that share a seriesId so one client
+ * (e.g. Mali / Coconut) reads as one stretch when they sit together in route
+ * order. Interleaved stops stay as singles (drive order wins) but still share
+ * the same household identity via naming.
+ */
+export function groupPersonalSchedule(visits: Visit[]): PersonalScheduleBlock[] {
+  const blocks: PersonalScheduleBlock[] = []
+  let i = 0
+  while (i < visits.length) {
+    const visit = visits[i]
+    const seriesId = visit.seriesId
+    if (!seriesId) {
+      blocks.push({ kind: 'single', visit })
+      i += 1
+      continue
+    }
+    const group = [visit]
+    let j = i + 1
+    while (j < visits.length && visits[j].seriesId === seriesId) {
+      group.push(visits[j])
+      j += 1
+    }
+    if (group.length > 1) {
+      blocks.push({ kind: 'series', seriesId, visits: group })
+    } else {
+      blocks.push({ kind: 'single', visit })
+    }
+    i = j
+  }
+  return blocks
+}

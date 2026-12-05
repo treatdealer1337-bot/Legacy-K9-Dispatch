@@ -82,7 +82,11 @@ export function VisitCard({
           <h3 className="job-name">{household.name}</h3>
         </div>
 
-        {household.pets.length > 1 ? (
+        {household.pets.length > 1 ||
+        (household.pets[0] &&
+          (household.pets[0].nickname ||
+            household.pets[0].name.toLowerCase() !==
+              household.name.toLowerCase())) ? (
           <p className="pet-list">{petNames(household)}</p>
         ) : null}
 

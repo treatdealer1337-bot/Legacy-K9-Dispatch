@@ -1792,6 +1792,42 @@ button {
   gap: 12px;
 }
 
+.personal-series {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  display: grid;
+  gap: 10px;
+}
+
+.personal-series-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.personal-series-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.personal-series-count {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.personal-series-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
 .personal-card {
   border: 1px solid var(--border);
   border-left-width: 5px;
@@ -1799,6 +1835,10 @@ button {
   padding: 12px;
   background: var(--bg-card);
   box-shadow: var(--shadow);
+}
+
+.personal-card.is-nested {
+  box-shadow: none;
 }
 
 .personal-card.is-done {

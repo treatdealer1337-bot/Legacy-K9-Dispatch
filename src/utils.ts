@@ -135,7 +135,9 @@ export function formatHours(totalMin: number): string {
 }
 
 export function petNames(household: Household): string {
-  return household.pets.map((p) => p.name).join(' · ')
+  return household.pets
+    .map((p) => (p.nickname ? `${p.name} (${p.nickname})` : p.name))
+    .join(' · ')
 }
 
 export function isAddressLocked(household: Household): boolean {

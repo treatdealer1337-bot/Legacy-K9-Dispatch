@@ -484,8 +484,15 @@ export function searchPetsOnDay(opts: {
 
   const hits: PetSearchHit[] = []
   for (const hh of opts.directory) {
-    const pets = hh.pets.filter((p) => p.name.toLowerCase().includes(q))
-    const householdMatch = hh.name.toLowerCase().includes(q)
+    const pets = hh.pets.filter((p) => {
+      const name = p.name.toLowerCase()
+      const nick = p.nickname?.toLowerCase() ?? ''
+      return name.includes(q) || nick.includes(q)
+    })
+    const householdMatch =
+      hh.name.toLowerCase().includes(q) ||
+      hh.ownerName.toLowerCase().includes(q) ||
+      hh.contactName.toLowerCase().includes(q)
     if (pets.length === 0 && !householdMatch) continue
 
     const todays = opts.dayVisits.filter(
@@ -503,7 +510,9 @@ export function searchPetsOnDay(opts: {
     if (pets.length > 0) {
       for (const pet of pets) {
         hits.push({
-          petName: pet.name,
+          petName: pet.nickname
+            ? `${pet.name} (${pet.nickname})`
+            : pet.name,
           household: hh,
           assignees,
           visitSummaries,

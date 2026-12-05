@@ -175,7 +175,6 @@ export const seedVisits: Visit[] = [
       seriesId: 'sit-coco-w47-sat',
       status: open,
     },
-    { householdId: 'hh-molly', price: 20, timeWindow: 'morning', status: open },
     {
       householdId: 'hh-frank',
       price: 28,
