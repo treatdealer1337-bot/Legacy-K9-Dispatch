@@ -8,6 +8,7 @@ import {
   CAT_SITTING_SERVICE,
   DOG_SITTING_SERVICE,
   WALK_SERVICE,
+  sittingVisitLabels,
 } from './services'
 import {
   COMMON_PET_OPTIONS,
@@ -308,8 +309,8 @@ export function HomeScreen({
         <h2>Services</h2>
         <p className="card-lead">
           Walks for dogs, plus dog sitting and cat sitting. Booking is not open
-          yet — you can review each one and fill the matching intake. Other
-          pets use the sitting intake too.
+          yet — you can review each one and fill the matching intake. Dogs,
+          cats, and other pets use the sitting path too.
         </p>
         {!SERVICES_SELECTABLE ? (
           <p className="select-lock">Not selectable yet</p>
@@ -371,23 +372,87 @@ export function HomeScreen({
       </div>
 
       {sitDays.length > 0 ? (
-        <div className="portal-card sit-card">
-          <h2>Sitting day tracker</h2>
+        <div className="portal-card sit-card sit-day-simple">
+          <h2>Your sit days</h2>
           <p className="card-lead">
-            Each day of a sit is tracked on its own. Visits planned vs
-            completed will show here as care happens.
+            One simple view for the day — Legacy K9 checks off each visit as
+            care happens. Photos from visits show up in your library.
           </p>
-          <ul className="day-tracker">
-            {sitDays.map((day) => (
-              <li key={day.id}>
-                <strong>{formatLocalDate(day.service_date)}</strong>
-                <span>
-                  {day.visits_completed}/{day.visits_planned} visits ·{' '}
-                  {day.status}
-                </span>
-              </li>
-            ))}
+
+          {home.pets.length > 0 ? (
+            <div className="sit-pets-reassure">
+              <p className="sit-pets-label">Your pets on this sit</p>
+              <ul className="sit-pets-row">
+                {home.pets.map((pet) => (
+                  <li key={pet.id}>
+                    {pet.photo_url ? (
+                      <img src={pet.photo_url} alt="" />
+                    ) : (
+                      <span aria-hidden>{pet.name.slice(0, 1)}</span>
+                    )}
+                    <div>
+                      <strong>{pet.name}</strong>
+                      <em>
+                        {[pet.breed, speciesLabel(pet.species)]
+                          .filter(Boolean)
+                          .join(' · ') || speciesLabel(pet.species)}
+                      </em>
+                      {pet.medical_notes ? (
+                        <small>{pet.medical_notes}</small>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <ul className="day-tracker sit-day-list">
+            {sitDays.map((day) => {
+              const labels = sittingVisitLabels(day.visits_planned)
+              const done = Math.min(
+                day.visits_completed,
+                day.visits_planned,
+              )
+              return (
+                <li key={day.id} className="sit-day-block">
+                  <div className="sit-day-head">
+                    <strong>{formatLocalDate(day.service_date)}</strong>
+                    <span className={`sit-day-status status-${day.status}`}>
+                      {done}/{day.visits_planned} done
+                    </span>
+                  </div>
+                  <ul className="sit-visit-checks" aria-label="Visits today">
+                    {labels.map((label, i) => {
+                      const checked = i < done
+                      return (
+                        <li
+                          key={`${day.id}-${label}`}
+                          className={checked ? 'checked' : ''}
+                        >
+                          <span
+                            className={`sit-check${checked ? ' on' : ''}`}
+                            aria-hidden
+                          >
+                            {checked ? '✓' : ''}
+                          </span>
+                          <span>{label}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </li>
+              )
+            })}
           </ul>
+
+          <button
+            type="button"
+            className="btn-ghost solid sit-photos-btn"
+            onClick={onOpenLibrary}
+          >
+            View & upload care photos
+          </button>
         </div>
       ) : null}
 

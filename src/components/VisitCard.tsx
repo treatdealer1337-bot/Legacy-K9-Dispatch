@@ -93,7 +93,7 @@ export function VisitCard({
           {visit.hardTime ? (
             <span className="hard-time">{visit.hardTime}</span>
           ) : null}
-          <span className="job-type-pill">{labelService(visit.serviceType)}</span>
+          <span className="job-type-pill">{labelService(visit)}</span>
           {bothOn ? <span className="both-pill">Both handlers</span> : null}
         </div>
 
@@ -262,12 +262,12 @@ function ClaimButton({
   )
 }
 
-function labelService(type: Visit['serviceType']): string {
-  switch (type) {
+function labelService(visit: Visit): string {
+  switch (visit.serviceType) {
     case 'meet_and_greet':
       return 'Meet & greet'
     case 'pet_sit':
-      return 'Pet sit'
+      return visit.durationMin >= 240 ? 'Pet sit stay' : 'Pet sit'
     case 'short_visit':
       return 'Short'
     case 'extended':

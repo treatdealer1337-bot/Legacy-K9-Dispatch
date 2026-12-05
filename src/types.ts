@@ -87,6 +87,12 @@ export interface Household {
   handlerRestrictions: Partner[]
   /** Core recurring pattern: separate calendar entries per slot */
   recurringSlots?: TimeWindow[]
+  /**
+   * How pet sits land on the stretch schedule.
+   * `visits` (default) = itemized morning/afternoon/evening entries.
+   * `day_stay` = one long on-site block (e.g. Amy 12–8).
+   */
+  sitStyle?: 'visits' | 'day_stay'
 }
 
 export interface SitCare {

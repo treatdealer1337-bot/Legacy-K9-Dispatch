@@ -11,6 +11,9 @@ type SeedRow = {
   serviceType?: Visit['serviceType']
   notes?: string
   status: VisitStatus
+  seriesId?: string
+  /** Override duration when a stay is longer than household customDurationMin defaults */
+  durationMin?: number
 }
 
 function rows(day: DayId, items: SeedRow[]): Visit[] {
@@ -26,11 +29,13 @@ function rows(day: DayId, items: SeedRow[]): Visit[] {
       hardTime: item.hardTime,
       price: item.price,
       // 30 min default; Molly (and any customDurationMin) wins via resolveDuration
-      durationMin: resolveDuration(household, serviceType),
+      durationMin:
+        item.durationMin ?? resolveDuration(household, serviceType),
       serviceType,
       status: item.status,
       claimedBy: [],
       notes: item.notes,
+      seriesId: item.seriesId,
     }
   })
 }
@@ -162,9 +167,39 @@ export const seedVisits: Visit[] = [
 
   ...rows('sat', [
     { householdId: 'hh-molly', price: 20, timeWindow: 'morning', status: open },
-    { householdId: 'hh-coco', price: 25, timeWindow: 'morning', status: open },
+    {
+      householdId: 'hh-coco',
+      price: 25,
+      timeWindow: 'morning',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-coco-w47-sat',
+      status: open,
+    },
     { householdId: 'hh-molly', price: 20, timeWindow: 'morning', status: open },
-    { householdId: 'hh-coco', price: 25, timeWindow: 'afternoon', status: open },
+    {
+      householdId: 'hh-frank',
+      price: 28,
+      timeWindow: 'morning',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-frank-w47-sat',
+      status: open,
+    },
+    {
+      householdId: 'hh-nico',
+      price: 47,
+      timeWindow: 'morning',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-nico-w47-sat',
+      status: open,
+    },
+    {
+      householdId: 'hh-coco',
+      price: 25,
+      timeWindow: 'afternoon',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-coco-w47-sat',
+      status: open,
+    },
     {
       householdId: 'hh-reese',
       price: 25,
@@ -173,12 +208,20 @@ export const seedVisits: Visit[] = [
       status: open,
     },
     { householdId: 'hh-molly', price: 20, timeWindow: 'afternoon', status: open },
-    { householdId: 'hh-coco', price: 25, timeWindow: 'evening', status: open },
+    {
+      householdId: 'hh-frank',
+      price: 28,
+      timeWindow: 'afternoon',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-frank-w47-sat',
+      status: open,
+    },
     {
       householdId: 'hh-nico',
-      price: 140,
-      timeWindow: 'evening',
-      serviceType: 'crew',
+      price: 47,
+      timeWindow: 'afternoon',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-nico-w47-sat',
       status: open,
     },
     {
@@ -186,24 +229,64 @@ export const seedVisits: Visit[] = [
       price: 75,
       timeWindow: 'afternoon',
       hardTime: '12–8',
-      serviceType: 'crew',
-      notes: '12–8 window',
+      serviceType: 'pet_sit',
+      durationMin: 480,
+      notes: 'All-day stay · 12 midday–8 PM',
+      seriesId: 'sit-amy-w47-sat',
+      status: open,
+    },
+    {
+      householdId: 'hh-coco',
+      price: 25,
+      timeWindow: 'evening',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-coco-w47-sat',
       status: open,
     },
     {
       householdId: 'hh-frank',
-      price: 0,
-      timeWindow: 'late',
-      hardTime: '9:00 PM',
-      serviceType: 'short_visit',
-      notes: 'Let out',
+      price: 28,
+      timeWindow: 'evening',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-frank-w47-sat',
+      status: open,
+    },
+    {
+      householdId: 'hh-nico',
+      price: 47,
+      timeWindow: 'evening',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-nico-w47-sat',
       status: open,
     },
   ]),
 
   ...rows('sun', [
     { householdId: 'hh-molly', price: 20, timeWindow: 'morning', status: open },
-    { householdId: 'hh-coco', price: 25, timeWindow: 'morning', status: open },
+    {
+      householdId: 'hh-coco',
+      price: 25,
+      timeWindow: 'morning',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-coco-w47-sun',
+      status: open,
+    },
+    {
+      householdId: 'hh-frank',
+      price: 28,
+      timeWindow: 'morning',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-frank-w47-sun',
+      status: open,
+    },
+    {
+      householdId: 'hh-nico',
+      price: 47,
+      timeWindow: 'morning',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-nico-w47-sun',
+      status: open,
+    },
     {
       householdId: 'hh-reese',
       price: 25,
@@ -212,21 +295,53 @@ export const seedVisits: Visit[] = [
       status: open,
     },
     { householdId: 'hh-molly', price: 20, timeWindow: 'afternoon', status: open },
-    { householdId: 'hh-coco', price: 25, timeWindow: 'afternoon', status: open },
-    { householdId: 'hh-molly', price: 20, timeWindow: 'evening', status: open },
-    { householdId: 'hh-coco', price: 25, timeWindow: 'evening', status: open },
     {
-      householdId: 'hh-nico',
-      price: 140,
-      timeWindow: 'evening',
-      serviceType: 'crew',
+      householdId: 'hh-coco',
+      price: 25,
+      timeWindow: 'afternoon',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-coco-w47-sun',
       status: open,
     },
     {
       householdId: 'hh-frank',
-      price: 85,
+      price: 28,
+      timeWindow: 'afternoon',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-frank-w47-sun',
+      status: open,
+    },
+    {
+      householdId: 'hh-nico',
+      price: 47,
+      timeWindow: 'afternoon',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-nico-w47-sun',
+      status: open,
+    },
+    { householdId: 'hh-molly', price: 20, timeWindow: 'evening', status: open },
+    {
+      householdId: 'hh-coco',
+      price: 25,
       timeWindow: 'evening',
       serviceType: 'pet_sit',
+      seriesId: 'sit-coco-w47-sun',
+      status: open,
+    },
+    {
+      householdId: 'hh-frank',
+      price: 28,
+      timeWindow: 'evening',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-frank-w47-sun',
+      status: open,
+    },
+    {
+      householdId: 'hh-nico',
+      price: 47,
+      timeWindow: 'evening',
+      serviceType: 'pet_sit',
+      seriesId: 'sit-nico-w47-sun',
       status: open,
     },
   ]),

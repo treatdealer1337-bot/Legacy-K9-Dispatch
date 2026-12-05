@@ -14,6 +14,7 @@
   --morning: #4f9cff;
   --afternoon: #f0a04b;
   --evening: #b48cff;
+  --sit: #9b6dff;
   --meet: #a67c52;
   --success: #5dcea4;
   --danger: #ff6b7a;
@@ -302,6 +303,20 @@ button {
 
 .job-card.border-meet {
   border-left-color: var(--meet);
+}
+
+.job-card.border-sit {
+  border-left-color: var(--sit);
+  background: linear-gradient(
+    90deg,
+    rgba(155, 109, 255, 0.12) 0%,
+    var(--bg-card) 28%
+  );
+}
+
+.job-card.border-sit .job-type-pill {
+  border-color: rgba(155, 109, 255, 0.45);
+  color: #d2b8ff;
 }
 
 .job-card.is-done {

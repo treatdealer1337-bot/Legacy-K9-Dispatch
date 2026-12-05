@@ -7,7 +7,12 @@ import type {
   SitCare,
   TimeWindow,
 } from '../types'
-import { SERVICE_TYPES, TIME_WINDOWS, resolveDuration } from '../utils'
+import {
+  SERVICE_TYPES,
+  TIME_WINDOWS,
+  resolveDuration,
+  sitSlotsForVisitCount,
+} from '../utils'
 
 interface AddVisitSheetProps {
   open: boolean
@@ -40,9 +45,11 @@ export function AddVisitSheet({
   const [feeding, setFeeding] = useState('')
   const [medication, setMedication] = useState('')
   const [letOut, setLetOut] = useState('')
-  const [sitVisits, setSitVisits] = useState(2)
+  const [sitVisits, setSitVisits] = useState(3)
 
   const household = directory.find((h) => h.id === householdId)
+  const dayStaySit =
+    serviceType === 'pet_sit' && household?.sitStyle === 'day_stay'
 
   useEffect(() => {
     if (!open) return
@@ -55,12 +62,16 @@ export function AddVisitSheet({
     setFeeding('')
     setMedication('')
     setLetOut('')
-    setSitVisits(2)
+    setSitVisits(3)
   }, [open, bookable])
 
   useEffect(() => {
     if (!household) return
     setServiceType(household.defaultService)
+    if (household.sitStyle === 'day_stay') {
+      setHardTime((prev) => prev || '12–8')
+      setTimeWindow('afternoon')
+    }
   }, [householdId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -89,12 +100,27 @@ export function AddVisitSheet({
           }
         : undefined
 
-    // Pet sitting: create individual required visits (2–3), not one block
+    // Day-stay sits (e.g. Amy 12–8): one long entry, not itemized visits
+    if (serviceType === 'pet_sit' && household.sitStyle === 'day_stay') {
+      onSave({
+        householdId: household.id,
+        timeWindow,
+        hardTime: hardTime.trim() || '12–8',
+        durationMin,
+        price: resolvedPrice,
+        serviceType,
+        notes: notes.trim() || 'All-day stay',
+        sitCare,
+        status: household.classification === 'core' ? 'confirmed' : 'requested',
+        seriesId: `sit-${household.id}-${Date.now()}`,
+      })
+      onClose()
+      return
+    }
+
+    // Pet sitting: create individual required visits (2–4), not one block
     if (serviceType === 'pet_sit') {
-      const slots: TimeWindow[] =
-        sitVisits >= 3
-          ? ['morning', 'evening', 'late']
-          : ['evening', 'late']
+      const slots = sitSlotsForVisitCount(sitVisits)
       const seriesId = `sit-${household.id}-${Date.now()}`
       for (const slot of slots) {
         onSave({
@@ -175,15 +201,16 @@ export function AddVisitSheet({
             </select>
           </label>
 
-          {serviceType === 'pet_sit' ? (
+          {serviceType === 'pet_sit' && !dayStaySit ? (
             <label className="field">
-              <span>Sit visits today (2–3 separate entries)</span>
+              <span>Sit visits today (separate stretch entries)</span>
               <select
                 value={sitVisits}
                 onChange={(e) => setSitVisits(Number(e.target.value))}
               >
-                <option value={2}>2 visits</option>
-                <option value={3}>3 visits</option>
+                <option value={2}>2 visits · morning & evening</option>
+                <option value={3}>3 visits · morning, afternoon, evening</option>
+                <option value={4}>4 visits · morning through late</option>
               </select>
             </label>
           ) : (
@@ -205,11 +232,13 @@ export function AddVisitSheet({
           )}
 
           <label className="field">
-            <span>Hard time (optional)</span>
+            <span>
+              {dayStaySit ? 'Stay window' : 'Hard time (optional)'}
+            </span>
             <input
               value={hardTime}
               onChange={(e) => setHardTime(e.target.value)}
-              placeholder="2:00 PM"
+              placeholder={dayStaySit ? '12–8' : '2:00 PM'}
             />
           </label>
 

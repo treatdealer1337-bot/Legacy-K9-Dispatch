@@ -101,7 +101,7 @@ export function ClientPhotoLibrary({
       <button type="button" className="btn-ghost back-link" onClick={onBack}>
         ← Back to profile
       </button>
-      <h2>Dog photo library</h2>
+      <h2>Pet photo library</h2>
       <p className="card-lead">
         The same album Chase & Christina keep on the dispatch board. Count,
         best pick, and new uploads stay in sync.

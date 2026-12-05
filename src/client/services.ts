@@ -67,6 +67,17 @@ export const SITTING_FREQUENCY: Record<
 
 export const SITTING_FREQUENCY_ORDER: SittingVisitsPerDay[] = [2, 3, 4]
 
+/** Labels for the collapsed portal day view (checkmark per visit). */
+export function sittingVisitLabels(visitsPerDay: number): string[] {
+  if (visitsPerDay >= 4) {
+    return ['Morning', 'Late morning', 'Afternoon', 'Evening']
+  }
+  if (visitsPerDay >= 3) {
+    return ['Morning', 'Afternoon', 'Evening']
+  }
+  return ['Morning', 'Evening']
+}
+
 /**
  * DEFERRED — do not build the handler pet-sitting notes checklist yet.
  * Staff will later complete a per-visit checklist (food, water, meds given,

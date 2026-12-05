@@ -293,6 +293,20 @@ export default function App() {
         setClaimBlock(`${partner} is restricted for ${household.name}`)
         return
       }
+      const projected = {
+        ...visit,
+        claimedBy: [...visit.claimedBy, partner],
+      }
+      const blocks = checkLogistics({
+        visits,
+        directory,
+        candidate: projected,
+        assignTo: partner,
+      }).filter((f) => f.level === 'block')
+      if (blocks.length > 0) {
+        setClaimBlock(blocks[0]?.message ?? `${partner} cannot claim this visit`)
+        return
+      }
     }
     setClaimBlock(null)
     const name = byId[visit.householdId]?.name ?? id
@@ -325,6 +339,27 @@ export default function App() {
     const bothOn =
       allowed.every((p) => visit.claimedBy.includes(p)) &&
       visit.claimedBy.length === allowed.length
+    if (!bothOn) {
+      for (const partner of allowed) {
+        if (visit.claimedBy.includes(partner)) continue
+        const projected = {
+          ...visit,
+          claimedBy: [...new Set([...visit.claimedBy, ...allowed])],
+        }
+        const blocks = checkLogistics({
+          visits,
+          directory,
+          candidate: projected,
+          assignTo: partner,
+        }).filter((f) => f.level === 'block')
+        if (blocks.length > 0) {
+          setClaimBlock(
+            blocks[0]?.message ?? `${partner} cannot claim this visit`,
+          )
+          return
+        }
+      }
+    }
     setClaimBlock(null)
     replaceVisit(id, (v) => ({
       ...v,

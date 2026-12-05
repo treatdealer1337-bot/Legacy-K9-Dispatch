@@ -1374,7 +1374,7 @@ a.pricing-link {
 }
 
 .freq-preview li,
-.day-tracker li {
+.day-tracker > li {
   padding: 8px 10px;
   border-radius: 10px;
   background: rgba(143, 191, 159, 0.1);
@@ -1392,6 +1392,138 @@ a.pricing-link {
   display: block;
   font-size: 0.78rem;
   color: var(--text-muted);
+}
+
+.sit-day-simple .card-lead {
+  margin-bottom: 12px;
+}
+
+.sit-pets-reassure {
+  margin: 0 0 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(155, 109, 255, 0.08);
+  border: 1px solid rgba(155, 109, 255, 0.22);
+}
+
+.sit-pets-label {
+  margin: 0 0 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #c4a8ff;
+}
+
+.sit-pets-row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.sit-pets-row li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.sit-pets-row img,
+.sit-pets-row span[aria-hidden] {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: rgba(155, 109, 255, 0.25);
+  font-weight: 700;
+}
+
+.sit-pets-row strong {
+  display: block;
+  font-size: 0.92rem;
+}
+
+.sit-pets-row em {
+  display: block;
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.sit-pets-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--text-dim);
+}
+
+.sit-day-list > li.sit-day-block {
+  padding: 12px;
+  background: rgba(155, 109, 255, 0.08);
+  border-color: rgba(155, 109, 255, 0.28);
+}
+
+.sit-day-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sit-day-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #c4a8ff;
+}
+
+.sit-visit-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.sit-visit-checks li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.16);
+  font-size: 0.88rem;
+}
+
+.sit-visit-checks li.checked {
+  color: #d8c6ff;
+}
+
+.sit-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(196, 168, 255, 0.45);
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.sit-check.on {
+  background: linear-gradient(145deg, #c4a8ff, #7a4fd4);
+  border-color: transparent;
+  color: #1a1028;
+}
+
+.sit-photos-btn {
+  width: 100%;
+  margin-top: 4px;
 }
 
 .intake-block {

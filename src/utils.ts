@@ -32,10 +32,22 @@ export const SERVICE_TYPES: { id: ServiceType; label: string }[] = [
   { id: 'walk', label: 'Walk (30)' },
   { id: 'short_visit', label: 'Short visit (20)' },
   { id: 'extended', label: 'Extended (60)' },
-  { id: 'pet_sit', label: 'Pet sit visit' },
+  { id: 'pet_sit', label: 'Pet sit' },
   { id: 'meet_and_greet', label: 'Meet & greet' },
   { id: 'crew', label: 'Crew / multi-dog' },
 ]
+
+/** Itemized sit slots for the stretch schedule (2–4 visits/day). */
+export function sitSlotsForVisitCount(count: number): TimeWindow[] {
+  if (count >= 4) return ['morning', 'afternoon', 'evening', 'late']
+  if (count >= 3) return ['morning', 'afternoon', 'evening']
+  return ['morning', 'evening']
+}
+
+/** Long on-site stay — handlers cannot be in two places at once. */
+export function isDayStay(visit: Pick<Visit, 'serviceType' | 'durationMin'>): boolean {
+  return visit.serviceType === 'pet_sit' && visit.durationMin >= 240
+}
 
 export const STATUS_LABELS: Record<VisitStatus, string> = {
   requested: 'Requested',
@@ -85,6 +97,7 @@ export function getIsoWeek(date = new Date()): number {
 }
 
 export function borderClass(visit: Visit): string {
+  if (visit.serviceType === 'pet_sit') return 'border-sit'
   if (visit.serviceType === 'meet_and_greet') return 'border-meet'
   if (visit.timeWindow === 'late') return 'border-evening'
   return `border-${visit.timeWindow}`
@@ -219,13 +232,40 @@ export function checkLogistics(opts: {
     })
   }
 
+  const liveCandidate = opts.visits.find((v) => v.id === opts.candidate.id)
+  const candidateDuration =
+    opts.candidate.durationMin ?? liveCandidate?.durationMin ?? 0
+  const stayCandidate =
+    liveCandidate != null
+      ? isDayStay(liveCandidate)
+      : candidateDuration >= 240
+
+  const otherStay = sameHandler.find((v) => isDayStay(v))
+  if (otherStay) {
+    const stayName =
+      opts.directory.find((h) => h.id === otherStay.householdId)?.name ??
+      'day stay'
+    flags.push({
+      level: 'block',
+      message: `${handler} is on all-day sit at ${stayName} — cannot overlap another visit`,
+    })
+  } else if (stayCandidate && sameHandler.length > 0) {
+    const names = sameHandler
+      .map(
+        (v) =>
+          opts.directory.find((h) => h.id === v.householdId)?.name ?? 'visit',
+      )
+      .join(', ')
+    flags.push({
+      level: 'block',
+      message: `All-day sit cannot overlap ${names}`,
+    })
+  }
+
   const loadMin =
-    sameHandler.reduce((sum, v) => sum + v.durationMin, 0) +
-    (opts.candidate.durationMin ??
-      opts.visits.find((v) => v.id === opts.candidate.id)?.durationMin ??
-      0)
+    sameHandler.reduce((sum, v) => sum + v.durationMin, 0) + candidateDuration
   // Soft cue only — 3-hour care windows mean stacking is normal
-  if (loadMin > 180) {
+  if (loadMin > 180 && !stayCandidate && !otherStay) {
     flags.push({
       level: 'warn',
       message: `${handler} day load ~${formatHours(loadMin)} if this grab sticks`,
