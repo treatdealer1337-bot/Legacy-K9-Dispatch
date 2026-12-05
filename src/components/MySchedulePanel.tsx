@@ -17,9 +17,15 @@ import {
 } from '../lib/freeTimeNotify'
 import { uploadPetPhoto } from '../lib/petPhotos'
 import {
+  HOME,
+  HOME_ADDRESS,
   buildDriveSnapshot,
   googleMapsDirectionsUrl,
+  googleMapsFromHomeUrl,
+  googleMapsToHomeUrl,
   hasUsableAddress,
+  type DriveLeg,
+  type TravelProvider,
 } from '../lib/routing'
 import {
   loadScheduleNotifyPrefs,
@@ -56,6 +62,13 @@ function formatAddress(hh: Household): string {
     (p) => p && p.trim() && p !== 'TBD',
   )
   return parts.length ? parts.join(', ') : 'Address coming soon'
+}
+
+function providerLabel(provider: TravelProvider | null): string {
+  if (provider === 'google') return 'Google Maps drive times'
+  if (provider === 'osrm') return 'Road-network drive times'
+  if (provider === 'haversine') return 'Approx drive times (maps offline)'
+  return 'Drive times'
 }
 
 export function MySchedulePanel({
@@ -105,15 +118,38 @@ export function MySchedulePanel({
   const openOnBoard = dayVisits.filter(
     (v) => v.status !== 'canceled' && v.claimedBy.length === 0,
   ).length
-  const snapshot = useMemo(
-    () => buildDriveSnapshot(mine, directory),
-    [mine, directory],
+  const [snapshot, setSnapshot] = useState<DriveLeg[]>([])
+  const [snapProvider, setSnapProvider] = useState<TravelProvider | null>(
+    null,
   )
+  const [snapLoading, setSnapLoading] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    if (mine.length === 0) {
+      setSnapshot([])
+      setSnapProvider(null)
+      setSnapLoading(false)
+      return
+    }
+    setSnapLoading(true)
+    void buildDriveSnapshot(mine, directory).then(({ legs, provider }) => {
+      if (cancelled) return
+      setSnapshot(legs)
+      setSnapProvider(provider)
+      setSnapLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [mine, directory])
+
   const remaining = useMemo(
     () => mine.filter((v) => v.status !== 'completed'),
     [mine],
   )
   const upcomingDests = remaining.slice(0, 2)
+  const visibleLegs = snapshot.filter((l) => !l.sameStop)
 
   useEffect(() => {
     const notices = buildFreeTimeNotices(
@@ -258,11 +294,15 @@ export function MySchedulePanel({
             </p>
           ) : (
             <>
-              {snapshot.length > 0 ? (
+              {snapLoading ? (
+                <p className="drive-snapshot-title">Loading drive times…</p>
+              ) : visibleLegs.length > 0 ? (
                 <div className="drive-snapshot" aria-label="Drive times">
-                  <p className="drive-snapshot-title">Drive times (approx)</p>
+                  <p className="drive-snapshot-title">
+                    {providerLabel(snapProvider)}
+                  </p>
                   <ul>
-                    {snapshot.map((leg) => (
+                    {visibleLegs.map((leg) => (
                       <li key={`${leg.fromVisitId}-${leg.toVisitId}`}>
                         <span>
                           {leg.fromName} → {leg.toName}
@@ -274,56 +314,109 @@ export function MySchedulePanel({
                 </div>
               ) : null}
 
-              {upcomingDests.length > 0 ? (
-                <div className="upcoming-dirs">
-                  <p className="drive-snapshot-title">
-                    Get directions (next {upcomingDests.length})
-                  </p>
-                  <div className="upcoming-dirs-actions">
-                    {upcomingDests.map((visit, i) => {
-                      const hh = byId[visit.householdId]
-                      if (!hh || !hasUsableAddress(hh)) {
-                        return (
-                          <span key={visit.id} className="dir-disabled">
-                            {i === 0 ? 'Next' : 'Then'}: address needed
-                          </span>
-                        )
-                      }
-                      const href = googleMapsDirectionsUrl(hh)
-                      if (!href) return null
+              <div className="upcoming-dirs">
+                <p className="drive-snapshot-title">
+                  {upcomingDests.length > 0
+                    ? `Get directions (next ${upcomingDests.length})`
+                    : 'Directions'}
+                </p>
+                <div className="upcoming-dirs-actions">
+                  {upcomingDests.map((visit, i) => {
+                    const hh = byId[visit.householdId]
+                    if (!hh || !hasUsableAddress(hh)) {
                       return (
-                        <a
-                          key={visit.id}
-                          className="btn-primary dir-link"
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {i === 0 ? 'Get directions' : 'Then'} · {hh.name}
-                        </a>
+                        <span key={visit.id} className="dir-disabled">
+                          {i === 0 ? 'Next' : 'Then'}: address needed
+                        </span>
                       )
-                    })}
-                  </div>
-                  <p className="dir-hint">
-                    Opens Google Maps from your phone’s current location to that
-                    stop.
-                  </p>
+                    }
+                    const href = googleMapsDirectionsUrl(hh)
+                    if (!href) return null
+                    return (
+                      <a
+                        key={visit.id}
+                        className="btn-primary dir-link"
+                        href={href}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {i === 0 ? 'Get directions' : 'Then'} · {hh.name}
+                      </a>
+                    )
+                  })}
+                  {(() => {
+                    const firstUp = upcomingDests[0]
+                    const firstHh = firstUp
+                      ? byId[firstUp.householdId]
+                      : undefined
+                    const fromHome =
+                      firstHh && hasUsableAddress(firstHh)
+                        ? googleMapsFromHomeUrl(firstHh)
+                        : null
+                    if (!fromHome || !firstHh) return null
+                    const isDayStart =
+                      remaining.length === mine.length &&
+                      remaining[0]?.id === firstUp?.id
+                    if (!isDayStart) return null
+                    return (
+                      <a
+                        className="btn-ghost solid dir-link"
+                        href={fromHome}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={`From ${HOME_ADDRESS}`}
+                      >
+                        From Home · {firstHh.name}
+                      </a>
+                    )
+                  })()}
+                  <a
+                    className="btn-ghost solid dir-link"
+                    href={googleMapsToHomeUrl()}
+                    target="_blank"
+                    rel="noreferrer"
+                    title={HOME_ADDRESS}
+                  >
+                    Home
+                  </a>
                 </div>
-              ) : null}
+                <p className="dir-hint">
+                  Get directions uses your phone GPS. From Home starts at{' '}
+                  {HOME.name} ({HOME.line1}). Home opens the return trip.
+                </p>
+              </div>
 
               <ol className="my-schedule-list">
-                {mine.map((visit) => {
+                {mine.map((visit, index) => {
                   const household = byId[visit.householdId]
                   if (!household) return null
-                  const leg = snapshot.find((l) => l.fromVisitId === visit.id)
+                  const leg = snapshot.find(
+                    (l) =>
+                      l.fromVisitId === visit.id &&
+                      l.toVisitId !== HOME.id &&
+                      !l.sameStop,
+                  )
+                  const returnLeg =
+                    index === mine.length - 1
+                      ? snapshot.find(
+                          (l) =>
+                            l.fromVisitId === visit.id &&
+                            l.toVisitId === HOME.id,
+                        )
+                      : undefined
+                  const fromHome =
+                    index === 0
+                      ? snapshot.find((l) => l.fromVisitId === HOME.id)
+                      : undefined
                   return (
                     <li key={visit.id}>
                       <PersonalVisitCard
                         visit={visit}
                         household={household}
                         viewer={viewer}
-                        legLabel={leg?.label}
-                        nextName={leg?.toName}
+                        legLabel={leg?.label ?? returnLeg?.label}
+                        nextName={leg?.toName ?? returnLeg?.toName}
+                        fromHomeLabel={fromHome?.label}
                         onSaveUpdate={onSaveUpdate}
                         onMarkComplete={onMarkComplete}
                       />
@@ -489,6 +582,7 @@ function PersonalVisitCard({
   viewer,
   nextName,
   legLabel,
+  fromHomeLabel,
   onSaveUpdate,
   onMarkComplete,
 }: {
@@ -497,6 +591,7 @@ function PersonalVisitCard({
   viewer: Partner
   nextName?: string
   legLabel?: string
+  fromHomeLabel?: string
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
 }) {
@@ -610,6 +705,9 @@ function PersonalVisitCard({
       </div>
 
       <p className="personal-address">{formatAddress(household)}</p>
+      {fromHomeLabel ? (
+        <p className="personal-drive">From Home · {fromHomeLabel}</p>
+      ) : null}
       <p className="personal-drive">
         {nextName
           ? `Next up: ${nextName}${legLabel ? ` · ${legLabel}` : ''}`

@@ -4,30 +4,33 @@ interface GenerateRoutesBarProps {
   dayLabel: string
   coverage: DayCoverage
   claimedStops: number
+  busy?: boolean
   onGenerate: () => void
   lastMessage: string | null
 }
 
 /**
  * Explicit accept/lock — duo default: tap after grabs to optimize each
- * handler’s stop order (does not change Grab itself).
+ * handler’s stop order from real road drive times (does not change Grab).
  */
 export function GenerateRoutesBar({
   dayLabel,
   coverage,
   claimedStops,
+  busy = false,
   onGenerate,
   lastMessage,
 }: GenerateRoutesBarProps) {
-  const disabled = claimedStops === 0
+  const disabled = claimedStops === 0 || busy
   return (
     <div className="generate-routes-bar">
       <div>
         <p className="generate-routes-title">Generate routes</p>
         <p className="generate-routes-lead">
           Accept today’s grabs for {dayLabel}: reorder each handler’s stops
-          within morning / afternoon / evening to cut extra driving. Amy-style
-          all-day stays stay pinned.
+          within morning / afternoon / evening using real road drive times
+          (Google Maps when keyed, otherwise the road network). Starts from
+          Home on Granada Way. Amy-style all-day stays stay pinned.
           {!coverage.fullySplit && coverage.total > 0
             ? ' You can generate with some walks still open.'
             : null}
@@ -44,7 +47,7 @@ export function GenerateRoutesBar({
         disabled={disabled}
         onClick={onGenerate}
       >
-        Generate routes
+        {busy ? 'Building…' : 'Generate routes'}
       </button>
     </div>
   )
