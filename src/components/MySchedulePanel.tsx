@@ -15,7 +15,6 @@ import {
   dispatchFreeTimeNotifications,
   ensureNotificationPermission,
 } from '../lib/freeTimeNotify'
-import { uploadPetPhoto } from '../lib/petPhotos'
 import {
   HOME,
   HOME_ADDRESS,
@@ -35,6 +34,14 @@ import {
   type ScheduleNotifyPrefs,
 } from '../lib/schedulePrefs'
 import { supabase } from '../lib/supabase'
+import {
+  displayUrl,
+  isSecurePhotoContext,
+  listVisitPhotos,
+  photoPermissionHint,
+  saveVisitPhoto,
+  type VisitPhotoRecord,
+} from '../lib/visitPhotos'
 import type {
   DayId,
   HandlerVisitUpdate,
@@ -64,6 +71,15 @@ function formatAddress(hh: Household): string {
   return parts.length ? parts.join(', ') : 'Address coming soon'
 }
 
+
+function galleryUrlsFromUpdate(
+  update: HandlerVisitUpdate | undefined,
+): string[] {
+  if (!update) return []
+  if (update.photoUrls && update.photoUrls.length > 0) return update.photoUrls
+  return update.photoUrl ? [update.photoUrl] : []
+}
+
 function providerLabel(provider: TravelProvider | null): string {
   if (provider === 'google') return 'Google Maps drive times'
   if (provider === 'osrm') return 'Road-network drive times'
@@ -82,6 +98,7 @@ export function MySchedulePanel({
   onSaveUpdate,
   onMarkComplete,
 }: MySchedulePanelProps) {
+  const [exported, setExported] = useState(false)
   const byId = useMemo(
     () => Object.fromEntries(directory.map((h) => [h.id, h])),
     [directory],
@@ -192,6 +209,37 @@ export function MySchedulePanel({
     }
   }
 
+  useEffect(() => {
+    setExported(false)
+  }, [activeDay, activeWeek, viewer])
+
+  if (exported && viewer) {
+    return (
+      <ExportedScheduleView
+        dayLabel={dayLabel}
+        viewer={viewer}
+        visits={mine}
+        byId={byId}
+        snapshotLabels={Object.fromEntries(
+          snapshot
+            .filter((leg) => !leg.sameStop && leg.toVisitId !== HOME.id)
+            .map((leg) => [leg.fromVisitId, leg.label]),
+        )}
+        nextNames={Object.fromEntries(
+          snapshot
+            .filter((leg) => !leg.sameStop && leg.toVisitId !== HOME.id)
+            .map((leg) => [leg.fromVisitId, leg.toName]),
+        )}
+        fromHomeLabel={
+          snapshot.find((leg) => leg.fromVisitId === HOME.id)?.label
+        }
+        onClose={() => setExported(false)}
+        onSaveUpdate={onSaveUpdate}
+        onMarkComplete={onMarkComplete}
+      />
+    )
+  }
+
   return (
     <section
       className="my-schedule"
@@ -204,7 +252,8 @@ export function MySchedulePanel({
             Grabbed walks for the day — separate from the planning board. Pick
             who you are each time (no default). Photo and comment live here
             after a walk is claimed. Free gaps (after home-care buffer) are
-            listed so you can meet up.
+            listed so you can meet up. Export day for a field pack with
+            addresses and a photo gallery.
           </p>
         </div>
         <div
@@ -273,18 +322,28 @@ export function MySchedulePanel({
         </p>
       ) : (
         <>
-          <p className="my-schedule-lead">
-            <strong>{dayLabel}</strong> · {mine.length} for {viewer}
-            {openOnBoard > 0 ? (
-              <>
-                {' · '}
-                <span className="my-schedule-open-hint">
-                  {openOnBoard} still open on the board —{' '}
-                  {UNASSIGNED_WALK_REMINDER}
-                </span>
-              </>
-            ) : null}
-          </p>
+          <div className="my-schedule-toolbar">
+            <p className="my-schedule-lead">
+              <strong>{dayLabel}</strong> · {mine.length} for {viewer}
+              {openOnBoard > 0 ? (
+                <>
+                  {' · '}
+                  <span className="my-schedule-open-hint">
+                    {openOnBoard} still open on the board —{' '}
+                    {UNASSIGNED_WALK_REMINDER}
+                  </span>
+                </>
+              ) : null}
+            </p>
+            <button
+              type="button"
+              className="btn-primary export-day-btn"
+              disabled={mine.length === 0}
+              onClick={() => setExported(true)}
+            >
+              Export day
+            </button>
+          </div>
 
           {mine.length === 0 ? (
             <p className="empty">
@@ -417,6 +476,7 @@ export function MySchedulePanel({
                         legLabel={leg?.label ?? returnLeg?.label}
                         nextName={leg?.toName ?? returnLeg?.toName}
                         fromHomeLabel={fromHome?.label}
+                        showAddress
                         onSaveUpdate={onSaveUpdate}
                         onMarkComplete={onMarkComplete}
                       />
@@ -576,6 +636,86 @@ function FreeTimeSection({
   )
 }
 
+function ExportedScheduleView({
+  dayLabel,
+  viewer,
+  visits,
+  byId,
+  snapshotLabels,
+  nextNames,
+  fromHomeLabel,
+  onClose,
+  onSaveUpdate,
+  onMarkComplete,
+}: {
+  dayLabel: string
+  viewer: Partner
+  visits: Visit[]
+  byId: Record<string, Household>
+  snapshotLabels: Record<string, string | undefined>
+  nextNames: Record<string, string | undefined>
+  fromHomeLabel?: string
+  onClose: () => void
+  onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
+  onMarkComplete: (visitId: string) => void
+}) {
+  return (
+    <section
+      className="exported-schedule"
+      aria-label={`Exported K9 schedule · ${viewer} · ${dayLabel}`}
+    >
+      <header className="exported-schedule-head">
+        <div>
+          <p className="eyebrow">Exported K9 day</p>
+          <h2>
+            {viewer} · {dayLabel}
+          </h2>
+          <p>
+            Field pack on this Legacy K9 app (HTTPS). Take photos, save them,
+            and open each stop’s gallery. Addresses stay here — not on the
+            client portal.
+          </p>
+        </div>
+        <button type="button" className="btn-ghost solid" onClick={onClose}>
+          Back to My schedule
+        </button>
+      </header>
+
+      {!isSecurePhotoContext() ? (
+        <p className="personal-error" role="alert">
+          Camera and photo save need a secure Legacy K9 page. Open this day from
+          the installed app or https://legacy-k9-dispatch.vercel.app — not a
+          downloaded file.
+        </p>
+      ) : null}
+
+      <ol className="my-schedule-list exported-list">
+        {visits.map((visit, index) => {
+          const household = byId[visit.householdId]
+          if (!household) return null
+          return (
+            <li key={visit.id}>
+              <PersonalVisitCard
+                visit={visit}
+                household={household}
+                viewer={viewer}
+                legLabel={snapshotLabels[visit.id]}
+                nextName={nextNames[visit.id]}
+                fromHomeLabel={index === 0 ? fromHomeLabel : undefined}
+                showAddress
+                stopIndex={index + 1}
+                exported
+                onSaveUpdate={onSaveUpdate}
+                onMarkComplete={onMarkComplete}
+              />
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+  )
+}
+
 function PersonalVisitCard({
   visit,
   household,
@@ -583,6 +723,9 @@ function PersonalVisitCard({
   nextName,
   legLabel,
   fromHomeLabel,
+  showAddress,
+  stopIndex,
+  exported = false,
   onSaveUpdate,
   onMarkComplete,
 }: {
@@ -592,6 +735,9 @@ function PersonalVisitCard({
   nextName?: string
   legLabel?: string
   fromHomeLabel?: string
+  showAddress?: boolean
+  stopIndex?: number
+  exported?: boolean
   onSaveUpdate: (visitId: string, update: HandlerVisitUpdate) => void
   onMarkComplete: (visitId: string) => void
 }) {
@@ -599,11 +745,31 @@ function PersonalVisitCard({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [flash, setFlash] = useState<string | null>(null)
+  const [gallery, setGallery] = useState<string[]>(() =>
+    galleryUrlsFromUpdate(visit.handlerUpdate),
+  )
+  const [galleryOpen, setGalleryOpen] = useState(false)
   const done = visit.status === 'completed'
   const windowLabel =
     TIME_WINDOWS.find((w) => w.id === visit.timeWindow)?.label ??
     visit.timeWindow
-  const primaryPet = household.pets[0]
+
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const local = await listVisitPhotos(visit.id)
+      if (cancelled) return
+      const fromUpdate = galleryUrlsFromUpdate(visit.handlerUpdate)
+      const merged = mergeGalleryUrls([
+        ...fromUpdate,
+        ...local.map((p: VisitPhotoRecord) => displayUrl(p)),
+      ])
+      setGallery(merged)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [visit.id, visit.handlerUpdate])
 
   async function saveComment(e: FormEvent) {
     e.preventDefault()
@@ -613,8 +779,9 @@ function PersonalVisitCard({
     try {
       onSaveUpdate(visit.id, {
         comment: comment.trim() || undefined,
-        photoUrl: visit.handlerUpdate?.photoUrl,
+        photoUrl: gallery[gallery.length - 1] ?? visit.handlerUpdate?.photoUrl,
         photoIds: visit.handlerUpdate?.photoIds,
+        photoUrls: gallery.length ? gallery : visit.handlerUpdate?.photoUrls,
         at: new Date().toISOString(),
         by: viewer,
       })
@@ -627,37 +794,46 @@ function PersonalVisitCard({
   }
 
   async function onPhoto(file: File | null) {
-    if (!file || !primaryPet) return
+    if (!file) return
+    if (!isSecurePhotoContext()) {
+      setError(
+        'Photos need the Legacy K9 HTTPS app. Use Export day in the app — not a downloaded file.',
+      )
+      return
+    }
     setBusy(true)
     setError(null)
     setFlash(null)
     try {
-      const photo = await uploadPetPhoto(supabase, {
+      const saved = await saveVisitPhoto(supabase, {
+        visitId: visit.id,
         householdId: household.id,
-        petId: primaryPet.id,
-        petName: primaryPet.name,
         file,
-        source: 'staff',
-        note: comment.trim() || undefined,
+        by: viewer,
       })
+      const url = displayUrl(saved)
+      const nextGallery = mergeGalleryUrls([...gallery, url])
       const photoIds = [
         ...(visit.handlerUpdate?.photoIds ?? []),
-        photo.id,
+        saved.id,
       ]
       onSaveUpdate(visit.id, {
         comment: comment.trim() || undefined,
-        photoUrl: photo.public_url,
+        photoUrl: url,
         photoIds,
+        photoUrls: nextGallery,
         at: new Date().toISOString(),
         by: viewer,
       })
-      setFlash('Photo uploaded for this visit.')
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Photo upload failed — comment can still be saved.',
+      setGallery(nextGallery)
+      setGalleryOpen(true)
+      setFlash(
+        saved.remoteUrl
+          ? 'Photo saved to this visit gallery.'
+          : 'Photo saved on this device gallery (cloud sync when visit-photos storage is open).',
       )
+    } catch (err) {
+      setError(photoPermissionHint(err))
     } finally {
       setBusy(false)
     }
@@ -665,18 +841,19 @@ function PersonalVisitCard({
 
   return (
     <article
-      className={`personal-card ${borderClass(visit)}${done ? ' is-done' : ''}`}
+      className={`personal-card ${borderClass(visit)}${done ? ' is-done' : ''}${exported ? ' exported-card' : ''}`}
     >
       <div className="personal-card-top">
         <div>
           <p className="personal-window">
+            {stopIndex != null ? `Stop ${stopIndex} · ` : null}
             {windowLabel}
             {visit.hardTime ? ` · ${visit.hardTime}` : ''}
             {' · '}
             {formatDuration(visit.durationMin)}
           </p>
           <h3>{household.name}</h3>
-          {household.pets.length > 1 ? (
+          {household.pets.length > 0 ? (
             <p className="pet-list">
               {household.pets.map((p) => p.name).join(' · ')}
             </p>
@@ -704,7 +881,9 @@ function PersonalVisitCard({
         </button>
       </div>
 
-      <p className="personal-address">{formatAddress(household)}</p>
+      {showAddress ? (
+        <p className="personal-address">{formatAddress(household)}</p>
+      ) : null}
       {fromHomeLabel ? (
         <p className="personal-drive">From Home · {fromHomeLabel}</p>
       ) : null}
@@ -714,12 +893,36 @@ function PersonalVisitCard({
           : 'Last stop for this stretch'}
       </p>
 
-      {visit.handlerUpdate?.photoUrl ? (
-        <img
-          className="personal-photo"
-          src={visit.handlerUpdate.photoUrl}
-          alt={`Care photo for ${household.name}`}
-        />
+      {gallery.length > 0 ? (
+        <div className="visit-photo-gallery" aria-label="Visit photo gallery">
+          <div className="visit-photo-gallery-head">
+            <p className="drive-snapshot-title">
+              Gallery · {gallery.length} photo{gallery.length === 1 ? '' : 's'}
+            </p>
+            <button
+              type="button"
+              className="btn-ghost solid"
+              onClick={() => setGalleryOpen((o) => !o)}
+            >
+              {galleryOpen ? 'Hide gallery' : 'View gallery'}
+            </button>
+          </div>
+          {galleryOpen ? (
+            <ul className="visit-photo-grid">
+              {gallery.map((src) => (
+                <li key={src.slice(0, 64)}>
+                  <img src={src} alt={`Care photo for ${household.name}`} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <img
+              className="personal-photo"
+              src={gallery[gallery.length - 1]}
+              alt={`Care photo for ${household.name}`}
+            />
+          )}
+        </div>
       ) : null}
 
       <form className="personal-update" onSubmit={(e) => void saveComment(e)}>
@@ -734,13 +937,13 @@ function PersonalVisitCard({
         </label>
         <div className="personal-update-actions">
           <label className="btn-ghost solid personal-photo-btn">
-            {busy ? 'Working…' : 'Add photo'}
+            {busy ? 'Working…' : 'Take photo'}
             <input
               type="file"
               accept="image/*"
               capture="environment"
               hidden
-              disabled={busy || !primaryPet}
+              disabled={busy}
               onChange={(e) => {
                 const file = e.target.files?.[0] ?? null
                 e.target.value = ''
@@ -761,4 +964,15 @@ function PersonalVisitCard({
       ) : null}
     </article>
   )
+}
+
+function mergeGalleryUrls(urls: string[]): string[] {
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const url of urls) {
+    if (!url || seen.has(url)) continue
+    seen.add(url)
+    out.push(url)
+  }
+  return out
 }
