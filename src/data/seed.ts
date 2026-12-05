@@ -37,6 +37,7 @@ function rows(day: DayId, items: SeedRow[]): Visit[] {
 
 const done: VisitStatus = 'completed'
 const open: VisitStatus = 'confirmed'
+const needsApproval: VisitStatus = 'requested'
 
 /** Week 47 schedule — bones only; price stored, duration = 30 unless client says otherwise */
 export const seedVisits: Visit[] = [
@@ -128,6 +129,20 @@ export const seedVisits: Visit[] = [
       status: open,
     },
     { householdId: 'hh-molly', price: 20, timeWindow: 'evening', status: open },
+    {
+      householdId: 'hh-scotti',
+      price: 20,
+      timeWindow: 'evening',
+      status: needsApproval,
+      notes: 'Client request — pending Legacy K9 approval',
+    },
+    {
+      householdId: 'hh-shyla',
+      price: 20,
+      timeWindow: 'late',
+      status: needsApproval,
+      notes: 'Voice add — pending Legacy K9 approval',
+    },
   ]),
 
   ...rows('sat', [

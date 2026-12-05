@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ActionableItemsControl } from './components/ActionableItemsControl'
 import { AddVisitSheet } from './components/AddVisitSheet'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { HistoryPanel } from './components/HistoryPanel'
@@ -7,6 +8,7 @@ import { VisitCard } from './components/VisitCard'
 import { VoiceBar } from './components/VoiceBar'
 import { WeekNav } from './components/WeekNav'
 import { CURRENT_WEEK, isTodayInWeek, weekLabel } from './data/weeks'
+import { pendingApprovalVisits } from './lib/actionableItems'
 import {
   insertChangeLog,
   loadBoard,
@@ -48,6 +50,7 @@ export default function App() {
   const [proposal, setProposal] = useState<VoiceProposal | null>(null)
   const [voiceError, setVoiceError] = useState<string | null>(null)
   const [claimBlock, setClaimBlock] = useState<string | null>(null)
+  const [actionableOpen, setActionableOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -114,6 +117,15 @@ export default function App() {
         ),
       ),
     [visits, activeWeek, activeDay],
+  )
+
+  const actionableItems = useMemo(
+    () =>
+      sortVisits(pendingApprovalVisits(visits)).sort((a, b) => {
+        if (a.weekNumber !== b.weekNumber) return a.weekNumber - b.weekNumber
+        return 0
+      }),
+    [visits],
   )
 
   function reportSync(err: unknown) {
@@ -401,7 +413,7 @@ export default function App() {
       <header className="app-header">
         <div>
           <p className="eyebrow">Shared dispatch</p>
-          <h1>Legacy Canine Handling Dispatch</h1>
+          <h1>Legacy K9 Handling Dispatch</h1>
         </div>
         <div className="week-badge" aria-label={weekLabel(activeWeek)}>
           <span>Week</span>
@@ -423,7 +435,10 @@ export default function App() {
           type="button"
           className={`day-tab${view === 'dispatch' ? ' active' : ''}`}
           aria-pressed={view === 'dispatch'}
-          onClick={() => setView('dispatch')}
+          onClick={() => {
+            setActionableOpen(false)
+            setView('dispatch')
+          }}
         >
           Calendar
         </button>
@@ -431,7 +446,10 @@ export default function App() {
           type="button"
           className={`day-tab${view === 'directory' ? ' active' : ''}`}
           aria-pressed={view === 'directory'}
-          onClick={() => setView('directory')}
+          onClick={() => {
+            setActionableOpen(false)
+            setView('directory')
+          }}
         >
           Directory
         </button>
@@ -439,10 +457,29 @@ export default function App() {
           type="button"
           className={`day-tab history-tab${view === 'history' ? ' active' : ''}`}
           aria-pressed={view === 'history'}
-          onClick={() => setView('history')}
+          onClick={() => {
+            setActionableOpen(false)
+            setView('history')
+          }}
         >
           History
         </button>
+        <ActionableItemsControl
+          items={actionableItems}
+          households={byId}
+          open={actionableOpen}
+          onToggle={() => setActionableOpen((v) => !v)}
+          onClose={() => setActionableOpen(false)}
+          onSelect={(visit) => {
+            setActiveWeek(visit.weekNumber)
+            setActiveDay(visit.day)
+            setView('dispatch')
+            setActionableOpen(false)
+          }}
+          onApprove={(id) => {
+            confirmVisit(id)
+          }}
+        />
       </nav>
 
       {view === 'directory' ? (
