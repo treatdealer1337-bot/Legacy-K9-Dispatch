@@ -1,0 +1,162 @@
+{
+  "weekNumber": 47,
+  "label": "Week 47 (app current week; Fri Dec 4 2026 calendar anchor)",
+  "home": {
+    "id": "__home__",
+    "name": "Home",
+    "lat": 38.686745,
+    "lng": -77.32973
+  },
+  "windowStartMin": {
+    "morning": 480,
+    "afternoon": 720,
+    "evening": 1020,
+    "late": 1200
+  },
+  "windowEndMin": {
+    "morning": 660,
+    "afternoon": 990,
+    "evening": 1200,
+    "late": 1320
+  },
+  "dayStartMin": 420,
+  "households": [
+    {
+      "id": "hh-molly",
+      "name": "Molly",
+      "lat": 38.6353295,
+      "lng": -77.2773242,
+      "durationMin": 20
+    },
+    {
+      "id": "hh-scotti",
+      "name": "Scotti",
+      "lat": 38.6148815,
+      "lng": -77.2860541,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-winnie-willow",
+      "name": "Winnie / Willow",
+      "lat": 38.6616685,
+      "lng": -77.2435581,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-shyla",
+      "name": "Shyla",
+      "lat": 38.6683658,
+      "lng": -77.2447918,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-alfie",
+      "name": "Alfie",
+      "lat": 38.6617396,
+      "lng": -77.3123806,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-rocco",
+      "name": "Rocco",
+      "lat": 38.6202472,
+      "lng": -77.3344055,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-drogo-mia",
+      "name": "Drogo / Mia",
+      "lat": 38.5908687,
+      "lng": -77.2721608,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-neville",
+      "name": "Neville's crew",
+      "lat": 38.6548382,
+      "lng": -77.23647,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-zoey",
+      "name": "Zoey",
+      "lat": 38.621955,
+      "lng": -77.3076506,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-coco",
+      "name": "Mali",
+      "lat": 38.605233,
+      "lng": -77.3029108,
+      "durationMin": 30
+    },
+    {
+      "id": "hh-reese",
+      "name": "Reese",
+      "lat": 38.6723202,
+      "lng": -77.2274468,
+      "durationMin": 30
+    }
+  ],
+  "notes": "Geocoded VA households only. TBD/NYC placeholders (Milo/Marley, Nico, Amy, Frank) excluded — they cannot enter road NN. Visits claimed by Chase for bakeoff (last-week schedule replay).",
+  "visits": [
+    { "id": "w47-mon-hh-molly-0", "day": "mon", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-mon-hh-scotti-2", "day": "mon", "householdId": "hh-scotti", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-mon-hh-winnie-willow-3", "day": "mon", "householdId": "hh-winnie-willow", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-mon-hh-shyla-4", "day": "mon", "householdId": "hh-shyla", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-mon-hh-molly-5", "day": "mon", "householdId": "hh-molly", "timeWindow": "evening", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-mon-hh-molly-6", "day": "mon", "householdId": "hh-molly", "timeWindow": "late", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+
+    { "id": "w47-tue-hh-molly-0", "day": "tue", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 60, "serviceType": "extended", "status": "completed" },
+    { "id": "w47-tue-hh-alfie-1", "day": "tue", "householdId": "hh-alfie", "timeWindow": "morning", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-tue-hh-rocco-2", "day": "tue", "householdId": "hh-rocco", "timeWindow": "morning", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-tue-hh-winnie-willow-3", "day": "tue", "householdId": "hh-winnie-willow", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-tue-hh-molly-4", "day": "tue", "householdId": "hh-molly", "timeWindow": "afternoon", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-tue-hh-alfie-5", "day": "tue", "householdId": "hh-alfie", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-tue-hh-drogo-mia-6", "day": "tue", "householdId": "hh-drogo-mia", "timeWindow": "evening", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-tue-hh-molly-7", "day": "tue", "householdId": "hh-molly", "timeWindow": "evening", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-tue-hh-neville-8", "day": "tue", "householdId": "hh-neville", "timeWindow": "evening", "durationMin": 30, "serviceType": "crew", "status": "completed" },
+
+    { "id": "w47-wed-hh-neville-0", "day": "wed", "householdId": "hh-neville", "timeWindow": "morning", "durationMin": 30, "serviceType": "crew", "status": "completed" },
+    { "id": "w47-wed-hh-molly-1", "day": "wed", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-wed-hh-drogo-mia-2", "day": "wed", "householdId": "hh-drogo-mia", "timeWindow": "morning", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-wed-hh-alfie-3", "day": "wed", "householdId": "hh-alfie", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-wed-hh-winnie-willow-4", "day": "wed", "householdId": "hh-winnie-willow", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-wed-hh-molly-5", "day": "wed", "householdId": "hh-molly", "timeWindow": "evening", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-wed-hh-alfie-6", "day": "wed", "householdId": "hh-alfie", "timeWindow": "evening", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-wed-hh-molly-7", "day": "wed", "householdId": "hh-molly", "timeWindow": "late", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+
+    { "id": "w47-thu-hh-molly-0", "day": "thu", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-thu-hh-drogo-mia-1", "day": "thu", "householdId": "hh-drogo-mia", "timeWindow": "morning", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-thu-hh-zoey-2", "day": "thu", "householdId": "hh-zoey", "timeWindow": "morning", "hardTime": "10:00 AM", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-thu-hh-rocco-3", "day": "thu", "householdId": "hh-rocco", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-thu-hh-winnie-willow-4", "day": "thu", "householdId": "hh-winnie-willow", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-thu-hh-molly-5", "day": "thu", "householdId": "hh-molly", "timeWindow": "evening", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-thu-hh-molly-6", "day": "thu", "householdId": "hh-molly", "timeWindow": "late", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+
+    { "id": "w47-fri-hh-molly-0", "day": "fri", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 20, "serviceType": "short_visit", "status": "completed" },
+    { "id": "w47-fri-hh-zoey-1", "day": "fri", "householdId": "hh-zoey", "timeWindow": "morning", "hardTime": "8:00 AM", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-fri-hh-drogo-mia-2", "day": "fri", "householdId": "hh-drogo-mia", "timeWindow": "morning", "durationMin": 30, "serviceType": "walk", "status": "completed" },
+    { "id": "w47-fri-hh-alfie-3", "day": "fri", "householdId": "hh-alfie", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "confirmed" },
+    { "id": "w47-fri-hh-winnie-willow-4", "day": "fri", "householdId": "hh-winnie-willow", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "walk", "status": "confirmed" },
+    { "id": "w47-fri-hh-molly-5", "day": "fri", "householdId": "hh-molly", "timeWindow": "afternoon", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
+    { "id": "w47-fri-hh-rocco-6", "day": "fri", "householdId": "hh-rocco", "timeWindow": "evening", "hardTime": "8:00 PM", "durationMin": 30, "serviceType": "walk", "status": "confirmed" },
+    { "id": "w47-fri-hh-molly-7", "day": "fri", "householdId": "hh-molly", "timeWindow": "evening", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
+
+    { "id": "w47-sat-hh-molly-0", "day": "sat", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
+    { "id": "w47-sat-hh-coco-1", "day": "sat", "householdId": "hh-coco", "timeWindow": "morning", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" },
+    { "id": "w47-sat-hh-coco-4", "day": "sat", "householdId": "hh-coco", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" },
+    { "id": "w47-sat-hh-reese-5", "day": "sat", "householdId": "hh-reese", "timeWindow": "afternoon", "hardTime": "5:00 PM", "durationMin": 30, "serviceType": "walk", "status": "confirmed" },
+    { "id": "w47-sat-hh-molly-6", "day": "sat", "householdId": "hh-molly", "timeWindow": "afternoon", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
+    { "id": "w47-sat-hh-coco-10", "day": "sat", "householdId": "hh-coco", "timeWindow": "evening", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" },
+
+    { "id": "w47-sun-hh-molly-0", "day": "sun", "householdId": "hh-molly", "timeWindow": "morning", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
+    { "id": "w47-sun-hh-coco-1", "day": "sun", "householdId": "hh-coco", "timeWindow": "morning", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" },
+    { "id": "w47-sun-hh-reese-4", "day": "sun", "householdId": "hh-reese", "timeWindow": "morning", "hardTime": "9:00 AM", "durationMin": 30, "serviceType": "walk", "status": "confirmed" },
+    { "id": "w47-sun-hh-molly-5", "day": "sun", "householdId": "hh-molly", "timeWindow": "afternoon", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
+    { "id": "w47-sun-hh-coco-6", "day": "sun", "householdId": "hh-coco", "timeWindow": "afternoon", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" },
+    { "id": "w47-sun-hh-molly-9", "day": "sun", "householdId": "hh-molly", "timeWindow": "evening", "durationMin": 20, "serviceType": "short_visit", "status": "confirmed" },
+    { "id": "w47-sun-hh-coco-10", "day": "sun", "householdId": "hh-coco", "timeWindow": "evening", "durationMin": 30, "serviceType": "pet_sit", "status": "confirmed" }
+  ]
+}
