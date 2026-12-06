@@ -585,11 +585,16 @@ function PersonalVisitCard({
     setError(null)
     setFlash(null)
     try {
+      const persistable = gallery.filter(isPersistablePhotoUrl)
+      const lastPersistable = persistable[persistable.length - 1]
       onSaveUpdate(visit.id, {
         comment: comment.trim() || undefined,
-        photoUrl: gallery[gallery.length - 1] ?? visit.handlerUpdate?.photoUrl,
+        photoUrl:
+          lastPersistable ?? visit.handlerUpdate?.photoUrl,
         photoIds: visit.handlerUpdate?.photoIds,
-        photoUrls: gallery.length ? gallery : visit.handlerUpdate?.photoUrls,
+        photoUrls: persistable.length
+          ? persistable
+          : visit.handlerUpdate?.photoUrls,
         at: new Date().toISOString(),
         by: viewer,
       })
@@ -602,6 +607,7 @@ function PersonalVisitCard({
   }
 
   async function onPhotos(files: FileList | File[] | null) {
+    // Snapshot before the input clears — FileList is live and empties with value=''.
     const list = files ? Array.from(files).filter(Boolean) : []
     if (list.length === 0) return
     if (!isSecurePhotoContext()) {
@@ -616,34 +622,62 @@ function PersonalVisitCard({
     try {
       let nextGallery = gallery
       let photoIds = [...(visit.handlerUpdate?.photoIds ?? [])]
-      let lastUrl = visit.handlerUpdate?.photoUrl
+      let lastRemoteOrLocal = visit.handlerUpdate?.photoUrl
+      // Keep visit.payload lean: only remote (http) URLs go into photoUrls.
+      // Local data URLs live in IndexedDB and are merged back on load.
+      let persistedUrls = [
+        ...(visit.handlerUpdate?.photoUrls ?? []).filter((u) =>
+          isPersistablePhotoUrl(u),
+        ),
+      ]
+      let savedCount = 0
+      let lastErr: unknown = null
       for (const file of list) {
-        const saved = await saveVisitPhoto(supabase, {
-          visitId: visit.id,
-          householdId: household.id,
-          file,
-          by: viewer,
-        })
-        const url = displayUrl(saved)
-        lastUrl = url
-        nextGallery = mergeGalleryUrls([...nextGallery, url])
-        photoIds = [...photoIds, saved.id]
+        try {
+          const saved = await saveVisitPhoto(supabase, {
+            visitId: visit.id,
+            householdId: household.id,
+            file,
+            by: viewer,
+          })
+          const url = displayUrl(saved)
+          lastRemoteOrLocal = url
+          nextGallery = mergeGalleryUrls([...nextGallery, url])
+          photoIds = [...photoIds, saved.id]
+          if (isPersistablePhotoUrl(url)) {
+            persistedUrls = mergeGalleryUrls([...persistedUrls, url])
+          }
+          savedCount += 1
+        } catch (err) {
+          lastErr = err
+        }
       }
+      if (savedCount === 0) throw lastErr ?? new Error('Could not save photos')
       onSaveUpdate(visit.id, {
         comment: comment.trim() || undefined,
-        photoUrl: lastUrl,
+        // Prefer a remote URL for board sync; otherwise omit bulky data URLs.
+        photoUrl: isPersistablePhotoUrl(lastRemoteOrLocal)
+          ? lastRemoteOrLocal
+          : visit.handlerUpdate?.photoUrl,
         photoIds,
-        photoUrls: nextGallery,
+        photoUrls: persistedUrls.length
+          ? persistedUrls
+          : visit.handlerUpdate?.photoUrls,
         at: new Date().toISOString(),
         by: viewer,
       })
       setGallery(nextGallery)
       setGalleryOpen(true)
       setFlash(
-        list.length === 1
+        savedCount === 1
           ? 'Photo saved on this device.'
-          : `${list.length} photos saved on this device.`,
+          : `${savedCount} photos saved on this device.`,
       )
+      if (lastErr && savedCount < list.length) {
+        setError(
+          `Saved ${savedCount} of ${list.length}. ${photoPermissionHint(lastErr)}`,
+        )
+      }
     } catch (err) {
       setError(photoPermissionHint(err))
     } finally {
@@ -740,8 +774,8 @@ function PersonalVisitCard({
           </div>
           {galleryOpen ? (
             <ul className="visit-photo-grid">
-              {gallery.map((src) => (
-                <li key={src.slice(0, 64)}>
+              {gallery.map((src, i) => (
+                <li key={`${i}-${src.length}-${src.slice(-24)}`}>
                   <img src={src} alt={`Care photo for ${household.name}`} />
                 </li>
               ))}
@@ -796,7 +830,11 @@ function PersonalVisitCard({
                 hidden
                 disabled={busy}
                 onChange={(e) => {
+                  // Copy File objects before clearing — FileList is a live
+                  // reference and value='' empties it (multi-select regression).
                   const picked = e.target.files
+                    ? Array.from(e.target.files)
+                    : []
                   e.target.value = ''
                   void onPhotos(picked)
                 }}
@@ -827,4 +865,10 @@ function mergeGalleryUrls(urls: string[]): string[] {
     out.push(url)
   }
   return out
+}
+
+/** Remote / https URLs are safe in visit.payload; data URLs stay in IndexedDB. */
+function isPersistablePhotoUrl(url: string | undefined): url is string {
+  if (!url) return false
+  return /^https?:\/\//i.test(url)
 }
