@@ -15,6 +15,8 @@ export interface ActionableItem {
   visitId: string | null
   /** Portal booking id when sourced from client portal requests */
   bookingId: string | null
+  /** Portal auth user id when sourced from a booking request */
+  clientUserId: string | null
   title: string
   subtitle: string
   statusLabel: string
@@ -70,6 +72,7 @@ function toVisitItem(visit: Visit, householdName: string): ActionableItem {
     kind: 'visit',
     visitId: visit.id,
     bookingId: null,
+    clientUserId: null,
     title: householdName,
     subtitle: `W${visit.weekNumber} · ${dayLabel(visit.day)} · ${visit.timeWindow}${
       visit.hardTime ? ` · ${visit.hardTime}` : ''
@@ -144,6 +147,7 @@ export function toPortalBookingItem(
     kind: 'portal_booking',
     visitId: null,
     bookingId: booking.id,
+    clientUserId: booking.clientUserId,
     title: booking.clientName,
     subtitle: `Portal · ${booking.serviceLabel} · ${formatBookingDates(booking)}`,
     statusLabel: 'Booking request',

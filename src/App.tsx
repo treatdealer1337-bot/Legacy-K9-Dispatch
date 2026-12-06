@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ActionableItemsPanel } from './components/ActionableItemsPanel'
 import { AddVisitSheet } from './components/AddVisitSheet'
+import { PendingPortalDetailPanel } from './components/PendingPortalDetailPanel'
 import { DayCoverageBar } from './components/DayCoverageBar'
 import { DirectoryPanel } from './components/DirectoryPanel'
 import { DispatchDayList } from './components/DispatchDayList'
@@ -35,6 +36,10 @@ import {
   setPortalBookingStatus,
   type StaffPortalBooking,
 } from './lib/portalBookings'
+import {
+  fetchStaffPortalClientDetail,
+  type StaffPortalClientDetail,
+} from './lib/portalClientDetail'
 import { ensureStaffAuthSession } from './lib/staffPin'
 import { directory as seedDirectory } from './data/directory'
 import {
@@ -214,6 +219,14 @@ export default function App() {
     [],
   )
   const [pendingBusyId, setPendingBusyId] = useState<string | null>(null)
+  const [portalDetailItem, setPortalDetailItem] =
+    useState<ActionableItem | null>(null)
+  const [portalDetail, setPortalDetail] =
+    useState<StaffPortalClientDetail | null>(null)
+  const [portalDetailLoading, setPortalDetailLoading] = useState(false)
+  const [portalDetailError, setPortalDetailError] = useState<string | null>(
+    null,
+  )
 
   function changeDay(day: DayId) {
     setActiveDay(day)
@@ -546,6 +559,42 @@ export default function App() {
     }
   }
 
+  function clearPortalDetail() {
+    setPortalDetailItem(null)
+    setPortalDetail(null)
+    setPortalDetailError(null)
+    setPortalDetailLoading(false)
+  }
+
+  async function openPortalDetail(item: ActionableItem) {
+    if (item.kind !== 'portal_booking' || !item.clientUserId) {
+      setPortalDetailError('Portal client id missing for this request.')
+      setPortalDetailItem(item)
+      setPortalDetail(null)
+      return
+    }
+    setPortalDetailItem(item)
+    setPortalDetail(null)
+    setPortalDetailError(null)
+    setPortalDetailLoading(true)
+    try {
+      await ensureStaffAuthSession()
+      const detail = await fetchStaffPortalClientDetail(
+        item.clientUserId,
+        item.bookingId,
+      )
+      setPortalDetail(detail)
+    } catch (err) {
+      setPortalDetailError(
+        err instanceof Error
+          ? err.message
+          : 'Could not load portal client detail',
+      )
+    } finally {
+      setPortalDetailLoading(false)
+    }
+  }
+
   async function confirmPendingItem(item: ActionableItem) {
     if (item.kind === 'visit' && item.visitId) {
       confirmVisit(item.visitId)
@@ -558,6 +607,7 @@ export default function App() {
         setPortalBookings((prev) =>
           prev.filter((b) => b.id !== item.bookingId),
         )
+        clearPortalDetail()
         logChange(
           'dispatch',
           `Confirmed portal booking · ${item.title}`,
@@ -582,6 +632,7 @@ export default function App() {
         setPortalBookings((prev) =>
           prev.filter((b) => b.id !== item.bookingId),
         )
+        clearPortalDetail()
         logChange(
           'dispatch',
           `Rejected portal booking · ${item.title}`,
@@ -597,6 +648,7 @@ export default function App() {
   const moreActive = MORE_APP_VIEWS.includes(view)
 
   function goMoreHome() {
+    clearPortalDetail()
     setView('more')
   }
 
@@ -604,6 +656,9 @@ export default function App() {
     if (!ready) return
     if (view === 'actionable' || view === 'more') {
       void refreshPortalBookings()
+    }
+    if (view !== 'actionable') {
+      clearPortalDetail()
     }
   }, [ready, view])
 
@@ -1314,15 +1369,31 @@ export default function App() {
         </section>
       ) : view === 'actionable' ? (
         <section className="more-destination">
-          <MoreSubHead title="Pending" onBack={goMoreHome} />
-          <ActionableItemsPanel
-            items={actionable.items}
-            pendingCount={pendingCount}
-            onOpenItem={openActionableItem}
-            onConfirm={(item) => void confirmPendingItem(item)}
-            onReject={(item) => void rejectPendingItem(item)}
-            busyId={pendingBusyId}
-          />
+          {portalDetailItem ? (
+            <PendingPortalDetailPanel
+              item={portalDetailItem}
+              detail={portalDetail}
+              loading={portalDetailLoading}
+              error={portalDetailError}
+              busy={pendingBusyId === portalDetailItem.id}
+              onBack={clearPortalDetail}
+              onConfirm={() => void confirmPendingItem(portalDetailItem)}
+              onReject={() => void rejectPendingItem(portalDetailItem)}
+            />
+          ) : (
+            <>
+              <MoreSubHead title="Pending" onBack={goMoreHome} />
+              <ActionableItemsPanel
+                items={actionable.items}
+                pendingCount={pendingCount}
+                onOpenItem={openActionableItem}
+                onOpenPortalDetail={(item) => void openPortalDetail(item)}
+                onConfirm={(item) => void confirmPendingItem(item)}
+                onReject={(item) => void rejectPendingItem(item)}
+                busyId={pendingBusyId}
+              />
+            </>
+          )}
         </section>
       ) : view === 'library' ? (
         <section className="more-destination">
