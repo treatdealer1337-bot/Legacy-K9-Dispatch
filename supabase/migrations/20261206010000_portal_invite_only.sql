@@ -1,6 +1,8 @@
 -- Invite-only Legacy K9 client portal.
 -- Open signup is blocked at RPC + RLS; Chase issues one-time invite tokens.
 
+-- Note: redeemed_by is uuid without FK to auth.users — that FK has caused
+-- full-script transaction rollbacks in the SQL Editor (CREATE then vanishes).
 create table if not exists public.portal_invites (
   id uuid primary key default gen_random_uuid(),
   token text not null unique,
@@ -9,7 +11,7 @@ create table if not exists public.portal_invites (
   created_at timestamptz not null default now(),
   expires_at timestamptz,
   redeemed_at timestamptz,
-  redeemed_by uuid references auth.users (id) on delete set null
+  redeemed_by uuid
 );
 
 create index if not exists portal_invites_token_idx
