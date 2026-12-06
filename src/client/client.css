@@ -2138,3 +2138,157 @@ a.pricing-link {
     transform: none;
   }
 }
+
+/* Messages from Legacy K9 — unread badge on home */
+.portal-messages-entry {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.portal-messages-entry.has-unread {
+  border-color: rgba(212, 165, 116, 0.55);
+  box-shadow: 0 0 0 1px rgba(212, 165, 116, 0.25);
+}
+
+.portal-messages-entry-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.portal-messages-entry-copy strong {
+  font-size: 0.98rem;
+}
+
+.portal-messages-entry-copy span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.portal-messages-chevron {
+  font-size: 1.25rem;
+  color: var(--text-dim);
+}
+
+.portal-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1a1208;
+  background: var(--accent-strong);
+  animation: portal-unread-glow 1.6s ease-in-out infinite;
+  box-shadow: 0 0 12px rgba(232, 196, 154, 0.45);
+}
+
+@keyframes portal-unread-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(232, 196, 154, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 16px rgba(232, 196, 154, 0.65);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-unread-badge {
+    animation: none;
+  }
+}
+
+.portal-messages-screen .portal-msg-bubbles {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.portal-messages-screen .portal-msg-bubble {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.portal-messages-screen .portal-msg-bubble.is-staff {
+  align-self: flex-start;
+  border-color: rgba(212, 165, 116, 0.4);
+  background: rgba(212, 165, 116, 0.12);
+}
+
+.portal-messages-screen .portal-msg-bubble.is-client {
+  align-self: flex-end;
+  border-color: rgba(143, 191, 159, 0.4);
+  background: rgba(143, 191, 159, 0.12);
+}
+
+.portal-messages-screen .portal-msg-who {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.portal-messages-screen .portal-msg-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.portal-messages-screen .portal-msg-bubble time {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.portal-msg-client-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.portal-msg-client-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.18);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.portal-msg-client-row.is-active {
+  border-color: rgba(212, 165, 116, 0.5);
+}

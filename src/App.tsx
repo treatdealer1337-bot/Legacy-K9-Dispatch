@@ -13,6 +13,7 @@ import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
 import { MorePanel, MoreSubHead } from './components/MorePanel'
 import { PortalInvitesPanel } from './components/PortalInvitesPanel'
+import { PortalMessagingPanel } from './components/PortalMessagingPanel'
 import { MySchedulePanel } from './components/MySchedulePanel'
 import { PhotoBackupPanel } from './components/PhotoBackupPanel'
 import { SchedulePendingStrip } from './components/SchedulePendingStrip'
@@ -45,6 +46,7 @@ import {
   loadLastDispatchView,
   saveLastDispatchView,
 } from './lib/lastDispatchRoute'
+import { listStaffPortalConversations } from './lib/portalMessaging'
 import { ensureStaffAuthSession } from './lib/staffPin'
 import { directory as seedDirectory } from './data/directory'
 import {
@@ -233,6 +235,12 @@ export default function App() {
   const [portalDetailError, setPortalDetailError] = useState<string | null>(
     null,
   )
+  const [messagesUnread, setMessagesUnread] = useState(0)
+  const [messageSeed, setMessageSeed] = useState<{
+    clientUserId: string
+    bookingId: string | null
+    clientName: string | null
+  } | null>(null)
 
   function changeDay(day: DayId) {
     setActiveDay(day)
@@ -660,7 +668,25 @@ export default function App() {
 
   function goMoreHome() {
     clearPortalDetail()
+    setMessageSeed(null)
     setView('more')
+  }
+
+  function openMessageClientFromPending() {
+    const item = portalDetailItem
+    const client = portalDetail?.client
+    const clientUserId = item?.clientUserId ?? client?.userId
+    if (!clientUserId) {
+      setPortalDetailError('Portal client id missing — cannot start a message.')
+      return
+    }
+    setMessageSeed({
+      clientUserId,
+      bookingId: item?.bookingId ?? portalDetail?.booking?.id ?? null,
+      clientName: client?.fullName ?? item?.title ?? null,
+    })
+    clearPortalDetail()
+    setView('portal-messages')
   }
 
   useEffect(() => {
@@ -668,8 +694,22 @@ export default function App() {
     if (view === 'actionable' || view === 'more') {
       void refreshPortalBookings()
     }
+    if (view === 'more' || view === 'portal-messages') {
+      void listStaffPortalConversations()
+        .then((rows) =>
+          setMessagesUnread(
+            rows.reduce((sum, r) => sum + r.unreadFromClient, 0),
+          ),
+        )
+        .catch(() => {
+          /* messaging migration may not be applied yet */
+        })
+    }
     if (view !== 'actionable') {
       clearPortalDetail()
+    }
+    if (view !== 'portal-messages') {
+      setMessageSeed(null)
     }
   }, [ready, view])
 
@@ -1352,6 +1392,7 @@ export default function App() {
         <MorePanel
           pendingCount={pendingCount}
           navUrgency={navUrgency}
+          messagesUnread={messagesUnread}
           onOpen={setView}
         />
       ) : view === 'directory' ? (
@@ -1390,6 +1431,7 @@ export default function App() {
               onBack={clearPortalDetail}
               onConfirm={() => void confirmPendingItem(portalDetailItem)}
               onReject={() => void rejectPendingItem(portalDetailItem)}
+              onMessageClient={openMessageClientFromPending}
             />
           ) : (
             <>
@@ -1439,6 +1481,13 @@ export default function App() {
         <PhotoBackupPanel onBack={goMoreHome} />
       ) : view === 'portal-invites' ? (
         <PortalInvitesPanel onBack={goMoreHome} />
+      ) : view === 'portal-messages' ? (
+        <PortalMessagingPanel
+          onBack={goMoreHome}
+          seedClientUserId={messageSeed?.clientUserId ?? null}
+          seedBookingId={messageSeed?.bookingId ?? null}
+          seedClientName={messageSeed?.clientName ?? null}
+        />
       ) : null}
     </div>
   )

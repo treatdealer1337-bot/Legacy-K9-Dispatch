@@ -30,6 +30,7 @@ import {
   type PetPickerValue,
 } from './species'
 import { HelpTroubleControl } from './HelpTroubleControl'
+import { fetchPortalUnreadMessageCount } from './portalMessaging'
 import { clientSupabase } from './supabase'
 
 interface HomeScreenProps {
@@ -43,6 +44,7 @@ interface HomeScreenProps {
   onOpenResources: () => void
   onWalkIntake: () => void
   onSittingIntake: () => void
+  onOpenMessages: () => void
 }
 
 function formatLocalDate(iso: string | null | undefined): string {
@@ -83,6 +85,7 @@ export function HomeScreen({
   onOpenResources,
   onWalkIntake,
   onSittingIntake,
+  onOpenMessages,
 }: HomeScreenProps) {
   const draft = loadDraft<{
     petName: string
@@ -116,6 +119,7 @@ export function HomeScreen({
   const [flash, setFlash] = useState<string | null>(null)
   const [showPetForm, setShowPetForm] = useState(home.pets.length === 0)
   const [showMore, setShowMore] = useState(false)
+  const [messagesUnread, setMessagesUnread] = useState(0)
   const [openVisit, setOpenVisit] = useState<{
     dayId: string
     label: string
@@ -134,6 +138,20 @@ export function HomeScreen({
       /* ignore */
     }
   }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    void fetchPortalUnreadMessageCount()
+      .then((n) => {
+        if (!cancelled) setMessagesUnread(n)
+      })
+      .catch(() => {
+        if (!cancelled) setMessagesUnread(0)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [home])
 
   useEffect(() => {
     saveDraft('home-v1', {
@@ -325,6 +343,33 @@ export function HomeScreen({
           {error}
         </p>
       ) : null}
+
+      <button
+        type="button"
+        className={`portal-messages-entry${
+          messagesUnread > 0 ? ' has-unread' : ''
+        }`}
+        onClick={onOpenMessages}
+        aria-label={
+          messagesUnread > 0
+            ? `Messages from Legacy K9, ${messagesUnread} unread`
+            : 'Messages from Legacy K9'
+        }
+      >
+        <span className="portal-messages-entry-copy">
+          <strong>Messages from Legacy K9</strong>
+          <span>Chat about your request — no personal phone needed</span>
+        </span>
+        {messagesUnread > 0 ? (
+          <span className="portal-unread-badge" aria-hidden="true">
+            {messagesUnread}
+          </span>
+        ) : (
+          <span className="portal-messages-chevron" aria-hidden="true">
+            ›
+          </span>
+        )}
+      </button>
 
       {!home.waiverSigned ? (
         <div className="portal-card gate-card">
@@ -750,6 +795,14 @@ export function HomeScreen({
         </button>
         {showMore ? (
           <div className="more-panel">
+            <button
+              type="button"
+              className="btn-ghost solid"
+              onClick={onOpenMessages}
+            >
+              Messages from Legacy K9
+              {messagesUnread > 0 ? ` (${messagesUnread})` : ''}
+            </button>
             <button
               type="button"
               className="btn-ghost solid"

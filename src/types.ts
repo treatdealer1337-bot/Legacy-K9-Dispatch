@@ -37,6 +37,7 @@ export type AppView =
   | 'free-time'
   | 'photo-backup'
   | 'portal-invites'
+  | 'portal-messages'
 
 /** Views that live under the More tab highlight. */
 export const MORE_APP_VIEWS: readonly AppView[] = [
@@ -50,6 +51,7 @@ export const MORE_APP_VIEWS: readonly AppView[] = [
   'free-time',
   'photo-backup',
   'portal-invites',
+  'portal-messages',
 ] as const
 
 /* @future Training sessions / reminders / progress models live under `src/future/`.

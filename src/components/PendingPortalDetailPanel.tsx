@@ -17,6 +17,8 @@ interface PendingPortalDetailPanelProps {
   onBack: () => void
   onConfirm: () => void
   onReject: () => void
+  /** Open in-app K9 messaging with this portal client (no personal phone). */
+  onMessageClient?: () => void
 }
 
 export function PendingPortalDetailPanel({
@@ -28,6 +30,7 @@ export function PendingPortalDetailPanel({
   onBack,
   onConfirm,
   onReject,
+  onMessageClient,
 }: PendingPortalDetailPanelProps) {
   const client = detail?.client
   const title = client?.fullName || item.title
@@ -225,6 +228,16 @@ export function PendingPortalDetailPanel({
       ) : null}
 
       <div className="actionable-actions pending-portal-actions" role="group" aria-label="Pending actions">
+        {onMessageClient ? (
+          <button
+            type="button"
+            className="mini-btn actionable-message"
+            disabled={busy || loading || !item.clientUserId}
+            onClick={onMessageClient}
+          >
+            Message client
+          </button>
+        ) : null}
         <button
           type="button"
           className="mini-btn confirm-emphasis actionable-approve"
