@@ -1,5 +1,7 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import {
+  clearStaffUnlock,
+  getStaffUnlockExpiresAt,
   isStaffUnlocked,
   markStaffUnlocked,
   verifyStaffPin,
@@ -10,7 +12,7 @@ interface StaffPinGateProps {
 }
 
 /**
- * Blocks staff board content until a PIN unlocks this browser session.
+ * Blocks K9 staff board content until a PIN unlocks this device for 30 minutes.
  * Modular: wrap the staff app root; client portal is unaffected.
  */
 export function StaffPinGate({ children }: StaffPinGateProps) {
@@ -18,6 +20,26 @@ export function StaffPinGate({ children }: StaffPinGateProps) {
   const [pin, setPin] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!unlocked) return
+
+    const expiresAt = getStaffUnlockExpiresAt()
+    if (expiresAt === null) {
+      setUnlocked(false)
+      return
+    }
+
+    const remainingMs = Math.max(0, expiresAt - Date.now())
+    const timer = window.setTimeout(() => {
+      clearStaffUnlock()
+      setUnlocked(false)
+      setPin('')
+      setError(null)
+    }, remainingMs)
+
+    return () => window.clearTimeout(timer)
+  }, [unlocked])
 
   if (unlocked) return children
 
@@ -52,8 +74,8 @@ export function StaffPinGate({ children }: StaffPinGateProps) {
       <section className="staff-pin-card" aria-labelledby="staff-pin-title">
         <h2 id="staff-pin-title">Enter staff PIN</h2>
         <p className="staff-pin-copy">
-          Unlock the shared dispatch board. Content stays hidden until the PIN
-          is accepted.
+          Unlock the shared K9 dispatch board. Stays open on this device for 30
+          minutes, then asks for the PIN again.
         </p>
 
         {error ? (

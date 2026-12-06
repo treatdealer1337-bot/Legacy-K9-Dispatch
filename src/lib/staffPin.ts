@@ -1,7 +1,13 @@
 import { supabase } from './supabase'
 
-/** sessionStorage flag — unlock lasts for this browser tab session only. */
-export const STAFF_UNLOCK_KEY = 'lk9-staff-unlocked'
+/** localStorage key — stores unlock expiry as epoch ms. */
+export const STAFF_UNLOCK_KEY = 'lk9-staff-unlocked-until'
+
+/** Legacy tab-only flag from the first PIN gate; cleared on read/write. */
+const LEGACY_STAFF_UNLOCK_KEY = 'lk9-staff-unlocked'
+
+/** How long a successful PIN keeps the K9 staff board unlocked on this device. */
+export const STAFF_UNLOCK_TTL_MS = 30 * 60 * 1000
 
 /**
  * Optional client-side fallback when Supabase `verify_app_pin` is unavailable.
@@ -16,25 +22,51 @@ export function staffPinEnvFallback(): string | undefined {
   return trimmed.length > 0 ? trimmed : undefined
 }
 
-export function isStaffUnlocked(): boolean {
+function clearLegacySessionUnlock(): void {
   try {
-    return sessionStorage.getItem(STAFF_UNLOCK_KEY) === '1'
+    sessionStorage.removeItem(LEGACY_STAFF_UNLOCK_KEY)
   } catch {
-    return false
+    /* ignore */
   }
 }
 
-export function markStaffUnlocked(): void {
+/** Remaining unlock expiry (epoch ms), or null if locked / expired. */
+export function getStaffUnlockExpiresAt(): number | null {
+  clearLegacySessionUnlock()
   try {
-    sessionStorage.setItem(STAFF_UNLOCK_KEY, '1')
+    const raw = localStorage.getItem(STAFF_UNLOCK_KEY)
+    if (!raw) return null
+    const expiresAt = Number(raw)
+    if (!Number.isFinite(expiresAt) || Date.now() >= expiresAt) {
+      localStorage.removeItem(STAFF_UNLOCK_KEY)
+      return null
+    }
+    return expiresAt
+  } catch {
+    return null
+  }
+}
+
+export function isStaffUnlocked(): boolean {
+  return getStaffUnlockExpiresAt() !== null
+}
+
+export function markStaffUnlocked(): void {
+  clearLegacySessionUnlock()
+  try {
+    localStorage.setItem(
+      STAFF_UNLOCK_KEY,
+      String(Date.now() + STAFF_UNLOCK_TTL_MS),
+    )
   } catch {
     /* private mode / blocked storage — still allow in-memory unlock via React */
   }
 }
 
 export function clearStaffUnlock(): void {
+  clearLegacySessionUnlock()
   try {
-    sessionStorage.removeItem(STAFF_UNLOCK_KEY)
+    localStorage.removeItem(STAFF_UNLOCK_KEY)
   } catch {
     /* ignore */
   }
