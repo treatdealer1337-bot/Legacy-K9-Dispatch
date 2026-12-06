@@ -5,6 +5,7 @@ import { ClientPhotoLibrary } from './ClientPhotoLibrary'
 import { HomeScreen } from './HomeScreen'
 import { InviteGateScreen } from './InviteGateScreen'
 import { LibraryScreen } from './LibraryScreen'
+import { MessagesScreen } from './MessagesScreen'
 import { OnboardScreen } from './OnboardScreen'
 import { fetchPortalHome, type PortalHome } from './portalApi'
 import {
@@ -28,6 +29,7 @@ type Gate =
   | 'resources'
   | 'walk-intake'
   | 'sit-intake'
+  | 'messages'
   | 'error'
 
 export function ClientApp() {
@@ -252,6 +254,13 @@ export function ClientApp() {
           onOpenResources={() => setGate('resources')}
           onWalkIntake={() => setGate('walk-intake')}
           onSittingIntake={() => setGate('sit-intake')}
+          onOpenMessages={() => setGate('messages')}
+        />
+      ) : null}
+
+      {gate === 'messages' ? (
+        <MessagesScreen
+          onBack={() => setGate('home')}
         />
       ) : null}
 

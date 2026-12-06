@@ -17,6 +17,7 @@ interface MoreItem {
 interface MorePanelProps {
   pendingCount: number
   navUrgency: 'urgent' | 'soon' | null
+  messagesUnread?: number
   onOpen: (view: MoreDestination) => void
 }
 
@@ -35,6 +36,11 @@ const CORE_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
     id: 'actionable',
     title: 'Pending',
     blurb: 'Confirm visits & review portal K9 requests',
+  },
+  {
+    id: 'portal-messages',
+    title: 'K9 messages',
+    blurb: 'Screen portal clients without sharing a personal phone',
   },
   {
     id: 'portal-invites',
@@ -77,13 +83,18 @@ const EXTRA_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
 export function MorePanel({
   pendingCount,
   navUrgency,
+  messagesUnread = 0,
   onOpen,
 }: MorePanelProps) {
-  const core: MoreItem[] = CORE_ITEMS.map((item) =>
-    item.id === 'actionable'
-      ? { ...item, badge: pendingCount, urgency: navUrgency }
-      : item,
-  )
+  const core: MoreItem[] = CORE_ITEMS.map((item) => {
+    if (item.id === 'actionable') {
+      return { ...item, badge: pendingCount, urgency: navUrgency }
+    }
+    if (item.id === 'portal-messages' && messagesUnread > 0) {
+      return { ...item, badge: messagesUnread }
+    }
+    return item
+  })
 
   return (
     <section className="more-panel" aria-label="More">

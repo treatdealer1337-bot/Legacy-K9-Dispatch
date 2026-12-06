@@ -1208,6 +1208,174 @@ button {
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
   backdrop-filter: blur(8px);
+  flex-wrap: wrap;
+}
+
+.pending-portal-actions .actionable-message {
+  border-color: rgba(212, 165, 116, 0.45);
+  color: #f0d4b0;
+}
+
+.portal-messaging .portal-msg-layout {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 720px) {
+  .portal-messaging .portal-msg-layout {
+    grid-template-columns: minmax(200px, 0.9fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+}
+
+.portal-msg-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portal-msg-row {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: inherit;
+  cursor: pointer;
+}
+
+.portal-msg-row.is-active {
+  border-color: rgba(212, 165, 116, 0.55);
+  background: color-mix(in srgb, var(--bg-elevated) 70%, #3a2e22);
+}
+
+.portal-msg-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.portal-msg-preview {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.portal-msg-meta {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.portal-msg-thread {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 280px;
+}
+
+.portal-msg-thread-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.portal-msg-thread-head p {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.portal-msg-templates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.portal-msg-bubbles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow: auto;
+}
+
+.portal-msg-bubble {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.portal-msg-bubble.is-staff {
+  align-self: flex-start;
+  border-color: rgba(212, 165, 116, 0.35);
+  background: rgba(212, 165, 116, 0.1);
+}
+
+.portal-msg-bubble.is-client {
+  align-self: flex-end;
+  background: rgba(120, 150, 120, 0.12);
+  border-color: rgba(120, 150, 120, 0.35);
+}
+
+.portal-msg-who {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.portal-msg-bubble p {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.4;
+  font-size: 0.9rem;
+}
+
+.portal-msg-bubble time {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+
+.portal-msg-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.portal-msg-compose textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 72px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
 }
 
 @media (max-width: 420px) {
