@@ -1,5 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { clearDraft, loadDraft, saveDraft } from './drafts'
+import {
+  type ReferralSource,
+  REFERRAL_SOURCE_OPTIONS,
+  isReferralSource,
+  referralDetailHint,
+} from './referralSource'
 import { clientSupabase } from './supabase'
 
 interface OnboardDraft {
@@ -13,6 +19,8 @@ interface OnboardDraft {
   emergencyPhone: string
   vetName: string
   vetPhone: string
+  referralSource: ReferralSource | ''
+  referralDetail: string
 }
 
 interface OnboardScreenProps {
@@ -37,6 +45,13 @@ const STEP_COPY: Record<Step, { title: string; lead: string }> = {
     title: 'Emergency & vet',
     lead: 'Who to call if something comes up.',
   },
+}
+
+function initialReferralSource(
+  value: string | null | undefined,
+): ReferralSource | '' {
+  if (value && isReferralSource(value)) return value
+  return ''
 }
 
 export function OnboardScreen({ email, initial, onDone }: OnboardScreenProps) {
@@ -66,6 +81,12 @@ export function OnboardScreen({ email, initial, onDone }: OnboardScreenProps) {
   const [vetPhone, setVetPhone] = useState(
     initial?.vetPhone || draft?.vetPhone || '',
   )
+  const [referralSource, setReferralSource] = useState<ReferralSource | ''>(
+    initialReferralSource(initial?.referralSource || draft?.referralSource),
+  )
+  const [referralDetail, setReferralDetail] = useState(
+    initial?.referralDetail || draft?.referralDetail || '',
+  )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -81,6 +102,8 @@ export function OnboardScreen({ email, initial, onDone }: OnboardScreenProps) {
       emergencyPhone,
       vetName,
       vetPhone,
+      referralSource,
+      referralDetail,
     })
   }, [
     fullName,
@@ -93,6 +116,8 @@ export function OnboardScreen({ email, initial, onDone }: OnboardScreenProps) {
     emergencyPhone,
     vetName,
     vetPhone,
+    referralSource,
+    referralDetail,
   ])
 
   function validateStep(current: Step): string | null {
@@ -141,6 +166,8 @@ export function OnboardScreen({ email, initial, onDone }: OnboardScreenProps) {
           emergencyPhone: emergencyPhone.trim(),
           vetName: vetName.trim(),
           vetPhone: vetPhone.trim(),
+          referralSource: referralSource || null,
+          referralDetail: referralDetail.trim() || null,
         },
       })
       if (rpcErr) throw rpcErr
@@ -154,6 +181,11 @@ export function OnboardScreen({ email, initial, onDone }: OnboardScreenProps) {
   }
 
   const copy = STEP_COPY[step]
+  const showReferralDetail =
+    referralSource === 'referral' ||
+    referralSource === 'social' ||
+    referralSource === 'other' ||
+    referralDetail.trim().length > 0
 
   return (
     <section className="portal-screen">
@@ -191,6 +223,36 @@ export function OnboardScreen({ email, initial, onDone }: OnboardScreenProps) {
                   autoComplete="tel"
                 />
               </label>
+              <label className="field">
+                <span>How did you find Legacy K9?</span>
+                <select
+                  value={referralSource}
+                  onChange={(e) => {
+                    const next = e.target.value
+                    setReferralSource(
+                      next && isReferralSource(next) ? next : '',
+                    )
+                  }}
+                  aria-label="How did you find Legacy K9?"
+                >
+                  <option value="">Select one (optional)</option>
+                  {REFERRAL_SOURCE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {showReferralDetail ? (
+                <label className="field">
+                  <span>{referralDetailHint(referralSource)}</span>
+                  <input
+                    value={referralDetail}
+                    onChange={(e) => setReferralDetail(e.target.value)}
+                    autoComplete="off"
+                  />
+                </label>
+              ) : null}
             </>
           ) : null}
 
