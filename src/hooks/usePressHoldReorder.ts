@@ -9,6 +9,12 @@ import {
 
 const HOLD_MS = 420
 const CANCEL_MOVE_PX = 10
+/** Edge band where intentional finger motion can scroll the page while dragging. */
+const EDGE_PX = 72
+/** Max pixels scrolled per pointermove while in the edge band (keeps scroll slow). */
+const EDGE_SCROLL_MAX_PX = 6
+/** Drop-target must beat the current by this much before switching (stability). */
+const HIT_HYSTERESIS_PX = 14
 
 export interface PressHoldReorderApi {
   draggingId: string | null
@@ -36,7 +42,9 @@ export interface PressHoldReorderApi {
 /**
  * Mobile-friendly press-and-hold reorder.
  * Scroll wins until the hold timer fires; only then do we capture the pointer
- * and suppress native scroll / text selection.
+ * and freeze the page. During drag, the background stays still unless the
+ * finger deliberately moves inside the top/bottom edge band — then we scroll
+ * slowly (no overflow:hidden jump, no fast edge auto-scroll).
  */
 export function usePressHoldReorder(opts: {
   itemIds: string[]
@@ -62,6 +70,9 @@ export function usePressHoldReorder(opts: {
   const overRef = useRef<number | null>(null)
   const idsRef = useRef(itemIds)
   const onReorderRef = useRef(onReorder)
+  const lockedScrollY = useRef(0)
+  const lastPointerY = useRef<number | null>(null)
+  const touchMoveBlocker = useRef<((e: TouchEvent) => void) | null>(null)
 
   idsRef.current = itemIds
   onReorderRef.current = onReorder
@@ -73,6 +84,83 @@ export function usePressHoldReorder(opts: {
     }
   }, [])
 
+  const unlockPageScroll = useCallback(() => {
+    if (touchMoveBlocker.current) {
+      document.removeEventListener('touchmove', touchMoveBlocker.current)
+      touchMoveBlocker.current = null
+    }
+    const body = document.body
+    const wasLocked = body.classList.contains('is-press-hold-dragging')
+    body.classList.remove('is-press-hold-dragging')
+    body.style.position = ''
+    body.style.top = ''
+    body.style.left = ''
+    body.style.right = ''
+    body.style.width = ''
+    if (wasLocked) {
+      window.scrollTo(0, lockedScrollY.current)
+    }
+    lastPointerY.current = null
+  }, [])
+
+  const lockPageScroll = useCallback(() => {
+    // Freeze at the current offset without overflow:hidden (that jumps the
+    // viewport on mobile when the scrollbar gutter / layout reflows).
+    lockedScrollY.current = window.scrollY
+    const body = document.body
+    body.style.position = 'fixed'
+    body.style.top = `-${lockedScrollY.current}px`
+    body.style.left = '0'
+    body.style.right = '0'
+    body.style.width = '100%'
+    body.classList.add('is-press-hold-dragging')
+
+    // iOS still scrolls on touchmove unless the listener is non-passive.
+    const blocker = (e: TouchEvent) => {
+      if (e.cancelable) e.preventDefault()
+    }
+    touchMoveBlocker.current = blocker
+    document.addEventListener('touchmove', blocker, { passive: false })
+  }, [])
+
+  /**
+   * While dragging, only scroll when the finger is in an edge band AND moving
+   * toward that edge. Rate is capped so it never auto-jumps.
+   */
+  const intentionalEdgeScroll = useCallback((clientY: number) => {
+    const prevY = lastPointerY.current
+    lastPointerY.current = clientY
+    if (prevY == null) return
+
+    const dy = clientY - prevY
+    if (dy === 0) return
+
+    const viewH = window.innerHeight
+    let delta = 0
+
+    if (clientY < EDGE_PX && dy < 0) {
+      // Finger moving upward in the top band → scroll up slowly
+      const depth = 1 - clientY / EDGE_PX
+      delta = -Math.min(EDGE_SCROLL_MAX_PX, Math.abs(dy) * (0.35 + depth * 0.65))
+    } else if (clientY > viewH - EDGE_PX && dy > 0) {
+      // Finger moving downward in the bottom band → scroll down slowly
+      const depth = 1 - (viewH - clientY) / EDGE_PX
+      delta = Math.min(EDGE_SCROLL_MAX_PX, Math.abs(dy) * (0.35 + depth * 0.65))
+    }
+
+    if (delta === 0) return
+
+    const maxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight,
+    )
+    const next = Math.max(0, Math.min(maxScroll, lockedScrollY.current + delta))
+    if (next === lockedScrollY.current) return
+
+    lockedScrollY.current = next
+    document.body.style.top = `-${next}px`
+  }, [])
+
   const reset = useCallback(() => {
     clearHoldTimer()
     draggingRef.current = false
@@ -81,8 +169,8 @@ export function usePressHoldReorder(opts: {
     setDraggingId(null)
     setOverIndex(null)
     setArmed(false)
-    document.body.classList.remove('is-press-hold-dragging')
-  }, [clearHoldTimer])
+    unlockPageScroll()
+  }, [clearHoldTimer, unlockPageScroll])
 
   useEffect(() => () => reset(), [reset])
 
@@ -97,30 +185,53 @@ export function usePressHoldReorder(opts: {
       const dist = Math.abs(clientY - mid)
       if (!best || dist < best.dist) best = { index: i, dist }
     }
-    return best?.index ?? null
+    if (!best) return null
+
+    // Keep the current drop target unless the finger clearly prefers another
+    // row — avoids flicker / “jumping” placement while the finger is between
+    // two tall visit cards.
+    const current = overRef.current
+    if (current != null && current !== best.index) {
+      const currentEl = itemEls.current.get(ids[current]!)
+      if (currentEl) {
+        const rect = currentEl.getBoundingClientRect()
+        const currentDist = Math.abs(clientY - (rect.top + rect.height / 2))
+        if (currentDist - best.dist < HIT_HYSTERESIS_PX) {
+          return current
+        }
+      }
+    }
+    return best.index
   }, [])
 
-  const beginDrag = useCallback((id: string, index: number, pointerId: number) => {
-    draggingRef.current = true
-    setDraggingId(id)
-    setOverIndex(index)
-    overRef.current = index
-    setArmed(true)
-    document.body.classList.add('is-press-hold-dragging')
-    const el = itemEls.current.get(id)
-    try {
-      el?.setPointerCapture(pointerId)
-    } catch {
-      /* ignore */
-    }
-    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+  const beginDrag = useCallback(
+    (id: string, index: number, pointerId: number) => {
+      draggingRef.current = true
+      setDraggingId(id)
+      setOverIndex(index)
+      overRef.current = index
+      setArmed(true)
+      lockPageScroll()
+      const el = itemEls.current.get(id)
+      if (el) {
+        // Apply immediately — don't wait for React to re-render touch-action.
+        el.style.touchAction = 'none'
+      }
       try {
-        navigator.vibrate(12)
+        el?.setPointerCapture(pointerId)
       } catch {
         /* ignore */
       }
-    }
-  }, [])
+      if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+        try {
+          navigator.vibrate(12)
+        } catch {
+          /* ignore */
+        }
+      }
+    },
+    [lockPageScroll],
+  )
 
   const onPointerDown = useCallback(
     (e: ReactPointerEvent, id: string, index: number) => {
@@ -144,6 +255,7 @@ export function usePressHoldReorder(opts: {
         y: e.clientY,
         pointerId: e.pointerId,
       }
+      lastPointerY.current = e.clientY
       setArmed(false)
 
       holdTimer.current = window.setTimeout(() => {
@@ -174,13 +286,14 @@ export function usePressHoldReorder(opts: {
       }
 
       e.preventDefault()
+      intentionalEdgeScroll(e.clientY)
       const next = hitIndex(e.clientY)
       if (next != null && next !== overRef.current) {
         overRef.current = next
         setOverIndex(next)
       }
     },
-    [clearHoldTimer, hitIndex],
+    [clearHoldTimer, hitIndex, intentionalEdgeScroll],
   )
 
   const onPointerUp = useCallback(
@@ -198,6 +311,7 @@ export function usePressHoldReorder(opts: {
         } catch {
           /* ignore */
         }
+        if (el) el.style.touchAction = ''
       }
 
       reset()

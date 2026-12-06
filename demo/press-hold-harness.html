@@ -10,6 +10,7 @@
         margin: 16px;
         background: #121820;
         color: #eee;
+        min-height: 220vh;
       }
       ol {
         list-style: none;
@@ -32,32 +33,56 @@
       li.is-drop-target {
         box-shadow: 0 0 0 2px #4f9cff;
       }
+      body.is-press-hold-dragging {
+        touch-action: none;
+        overscroll-behavior: none;
+        user-select: none;
+      }
       #log {
         margin-top: 12px;
         font-size: 14px;
         color: #f0b35a;
       }
+      #scroll-probe {
+        position: fixed;
+        right: 8px;
+        top: 8px;
+        font-size: 12px;
+        color: #9ab;
+      }
     </style>
   </head>
   <body>
     <h1>Press-hold harness</h1>
-    <p>Hold ~420ms, then drag. Scroll cancels before arm.</p>
+    <p>Hold ~420ms, then drag. Scroll cancels before arm. Drag start must not jump scroll.</p>
     <ol id="list" aria-label="Harness stops">
       <li data-id="a">Alfie · morning</li>
       <li data-id="b">Molly · morning</li>
       <li data-id="c">Scotti · afternoon</li>
+      <li data-id="d">Reese · evening</li>
+      <li data-id="e">Coco · evening</li>
     </ol>
     <p id="log">idle</p>
+    <p id="scroll-probe">scrollY: 0</p>
     <script>
       const HOLD_MS = 420
       const CANCEL_MOVE_PX = 10
+      const EDGE_PX = 72
+      const EDGE_SCROLL_MAX_PX = 6
+      const HIT_HYSTERESIS_PX = 14
       const list = document.getElementById('list')
       const log = document.getElementById('log')
+      const probe = document.getElementById('scroll-probe')
       let ids = [...list.querySelectorAll('li')].map((el) => el.dataset.id)
       let start = null
       let dragging = false
       let overIndex = null
       let timer = null
+      let lockedScrollY = 0
+      let lastPointerY = null
+      let touchBlocker = null
+      let scrollAtDragStart = null
+      let maxScrollDeltaDuringArm = 0
 
       function render(order) {
         ids = order
@@ -73,7 +98,16 @@
           const d = Math.abs(y - (r.top + r.height / 2))
           if (!best || d < best.d) best = { i, d }
         })
-        return best?.i ?? null
+        if (!best) return null
+        if (overIndex != null && overIndex !== best.i) {
+          const current = list.children[overIndex]
+          if (current) {
+            const r = current.getBoundingClientRect()
+            const currentDist = Math.abs(y - (r.top + r.height / 2))
+            if (currentDist - best.d < HIT_HYSTERESIS_PX) return overIndex
+          }
+        }
+        return best.i
       }
 
       function clearTimer() {
@@ -81,6 +115,60 @@
           clearTimeout(timer)
           timer = null
         }
+      }
+
+      function lockScroll() {
+        lockedScrollY = window.scrollY
+        scrollAtDragStart = lockedScrollY
+        document.body.style.position = 'fixed'
+        document.body.style.top = `-${lockedScrollY}px`
+        document.body.style.left = '0'
+        document.body.style.right = '0'
+        document.body.style.width = '100%'
+        document.body.classList.add('is-press-hold-dragging')
+        touchBlocker = (e) => {
+          if (e.cancelable) e.preventDefault()
+        }
+        document.addEventListener('touchmove', touchBlocker, { passive: false })
+      }
+
+      function unlockScroll() {
+        if (touchBlocker) {
+          document.removeEventListener('touchmove', touchBlocker)
+          touchBlocker = null
+        }
+        document.body.classList.remove('is-press-hold-dragging')
+        document.body.style.position = ''
+        document.body.style.top = ''
+        document.body.style.left = ''
+        document.body.style.right = ''
+        document.body.style.width = ''
+        window.scrollTo(0, lockedScrollY)
+        lastPointerY = null
+      }
+
+      function intentionalEdgeScroll(clientY) {
+        const prevY = lastPointerY
+        lastPointerY = clientY
+        if (prevY == null) return
+        const dy = clientY - prevY
+        if (dy === 0) return
+        const viewH = window.innerHeight
+        let delta = 0
+        if (clientY < EDGE_PX && dy < 0) {
+          const depth = 1 - clientY / EDGE_PX
+          delta = -Math.min(EDGE_SCROLL_MAX_PX, Math.abs(dy) * (0.35 + depth * 0.65))
+        } else if (clientY > viewH - EDGE_PX && dy > 0) {
+          const depth = 1 - (viewH - clientY) / EDGE_PX
+          delta = Math.min(EDGE_SCROLL_MAX_PX, Math.abs(dy) * (0.35 + depth * 0.65))
+        }
+        if (delta === 0) return
+        const maxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight,
+        )
+        lockedScrollY = Math.max(0, Math.min(maxScroll, lockedScrollY + delta))
+        document.body.style.top = `-${lockedScrollY}px`
       }
 
       list.addEventListener('pointerdown', (e) => {
@@ -93,18 +181,28 @@
           x: e.clientX,
           y: e.clientY,
           pointerId: e.pointerId,
+          el: li,
         }
+        lastPointerY = e.clientY
+        maxScrollDeltaDuringArm = 0
         log.textContent = 'arming…'
         clearTimer()
         timer = setTimeout(() => {
           if (!start) return
           dragging = true
           overIndex = start.index
-          li.classList.add('is-dragging')
+          lockScroll()
+          start.el.classList.add('is-dragging')
+          start.el.style.touchAction = 'none'
           try {
-            li.setPointerCapture(e.pointerId)
+            start.el.setPointerCapture(e.pointerId)
           } catch {}
-          log.textContent = 'dragging ' + start.id
+          log.textContent =
+            'dragging ' +
+            start.id +
+            ' scrollLocked=' +
+            scrollAtDragStart
+          probe.dataset.lockedAt = String(scrollAtDragStart)
         }, HOLD_MS)
       })
 
@@ -121,9 +219,13 @@
           return
         }
         e.preventDefault()
+        intentionalEdgeScroll(e.clientY)
         const next = hitIndex(e.clientY)
         ;[...list.children].forEach((el, i) => {
-          el.classList.toggle('is-drop-target', i === next && el.dataset.id !== start.id)
+          el.classList.toggle(
+            'is-drop-target',
+            i === next && el.dataset.id !== start.id,
+          )
         })
         overIndex = next
       })
@@ -133,34 +235,47 @@
         const from = start?.index
         const to = overIndex
         const id = start?.id
-        ;[...list.children].forEach((el) =>
-          el.classList.remove('is-dragging', 'is-drop-target'),
+        const el = start?.el
+        ;[...list.children].forEach((node) =>
+          node.classList.remove('is-dragging', 'is-drop-target'),
         )
-        if (dragging && id != null) {
+        if (dragging && el) {
           try {
-            e.currentTarget
-              .querySelector(`[data-id="${id}"]`)
-              ?.releasePointerCapture(e.pointerId)
+            el.releasePointerCapture(e.pointerId)
           } catch {}
+          el.style.touchAction = ''
         }
         const was = dragging
+        const lockedAt = scrollAtDragStart
         dragging = false
         start = null
         overIndex = null
+        unlockScroll()
         if (was && from != null && to != null && from !== to) {
           const next = [...ids]
           const [item] = next.splice(from, 1)
           next.splice(to, 0, item)
           render(next)
-          log.textContent = 'reordered: ' + next.join(',')
+          log.textContent =
+            'reordered: ' +
+            next.join(',') +
+            ' lockedAt=' +
+            lockedAt
         } else if (!was) {
-          log.textContent = log.textContent === 'scroll cancel' ? 'scroll cancel' : 'idle'
+          log.textContent =
+            log.textContent === 'scroll cancel' ? 'scroll cancel' : 'idle'
+        } else {
+          log.textContent = 'idle lockedAt=' + lockedAt
         }
       }
 
       list.addEventListener('pointerup', end)
       list.addEventListener('pointercancel', end)
       list.addEventListener('contextmenu', (e) => e.preventDefault())
+
+      window.addEventListener('scroll', () => {
+        probe.textContent = 'scrollY: ' + Math.round(window.scrollY)
+      })
     </script>
   </body>
 </html>
