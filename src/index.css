@@ -2407,11 +2407,14 @@ button {
   touch-action: pan-y;
 }
 
+/* Scroll lock is applied via position:fixed + top offset in JS.
+   Do NOT use overflow:hidden here — it jumps the viewport when a drag starts. */
 body.is-press-hold-dragging {
   cursor: grabbing;
   user-select: none;
   -webkit-user-select: none;
-  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
 }
 
 body.is-press-hold-dragging * {
