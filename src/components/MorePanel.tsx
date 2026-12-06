@@ -34,7 +34,7 @@ const CORE_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
   {
     id: 'actionable',
     title: 'Pending',
-    blurb: 'Confirm visits & portal booking requests',
+    blurb: 'Confirm visits & review portal K9 requests',
   },
 ]
 

@@ -6,6 +6,8 @@ interface ActionableItemsPanelProps {
   items: ActionableItem[]
   pendingCount: number
   onOpenItem: (item: ActionableItem) => void
+  /** Portal booking rows open a full client detail view (checklist + data). */
+  onOpenPortalDetail: (item: ActionableItem) => void
   onConfirm: (item: ActionableItem) => void
   onReject: (item: ActionableItem) => void
   busyId?: string | null
@@ -15,6 +17,7 @@ export function ActionableItemsPanel({
   items,
   pendingCount,
   onOpenItem,
+  onOpenPortalDetail,
   onConfirm,
   onReject,
   busyId = null,
@@ -22,6 +25,11 @@ export function ActionableItemsPanel({
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
   function handleOpen(item: ActionableItem) {
+    if (item.kind === 'portal_booking') {
+      onOpenPortalDetail(item)
+      onOpenItem(item)
+      return
+    }
     setSelectedId((prev) => (prev === item.id ? null : item.id))
     onOpenItem(item)
   }
@@ -30,7 +38,8 @@ export function ActionableItemsPanel({
     <section className="actionable-panel" aria-label="Pending K9 items">
       <p className="directory-lead">
         Visits waiting for Confirm and client portal booking requests. Tap a
-        row to Confirm or Reject.
+        portal client name for the full K9 detail checklist; tap a visit row to
+        Confirm or Reject.
       </p>
 
       <div className="actionable-summary" aria-live="polite">
@@ -67,7 +76,7 @@ export function ActionableItemsPanel({
                   type="button"
                   className={`actionable-card${open ? ' is-open' : ''}`}
                   onClick={() => handleOpen(item)}
-                  aria-expanded={open}
+                  aria-expanded={item.kind === 'visit' ? open : undefined}
                 >
                   <div className="actionable-card-top">
                     <h3>{item.title}</h3>
@@ -83,9 +92,7 @@ export function ActionableItemsPanel({
                         ? open
                           ? 'On schedule'
                           : 'Tap to act'
-                        : open
-                          ? 'Portal request'
-                          : 'Tap to act'}
+                        : 'Tap for K9 detail'}
                     </span>
                   </div>
                   {item.notes ? (
@@ -93,7 +100,7 @@ export function ActionableItemsPanel({
                   ) : null}
                 </button>
 
-                {open ? (
+                {open && item.kind === 'visit' ? (
                   <div className="actionable-actions" role="group" aria-label="Pending actions">
                     <button
                       type="button"
@@ -101,11 +108,7 @@ export function ActionableItemsPanel({
                       disabled={busy}
                       onClick={() => onConfirm(item)}
                     >
-                      {busy
-                        ? 'Working…'
-                        : item.kind === 'visit'
-                          ? 'Confirm visit'
-                          : 'Confirm booking'}
+                      {busy ? 'Working…' : 'Confirm visit'}
                     </button>
                     <button
                       type="button"
@@ -113,7 +116,7 @@ export function ActionableItemsPanel({
                       disabled={busy}
                       onClick={() => onReject(item)}
                     >
-                      {item.kind === 'visit' ? 'Reject visit' : 'Reject booking'}
+                      Reject visit
                     </button>
                   </div>
                 ) : null}
