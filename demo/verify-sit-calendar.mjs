@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js'
 import { readFileSync, existsSync, mkdirSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { PORTAL_DEMO_CLIENT } from './portal-demo-identity.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'demo', 'sit-calendar')
@@ -78,8 +79,8 @@ if (await page.getByRole('heading', { name: 'About you' }).count()) {
   const fill = async (label, value) => {
     await page.getByRole('textbox', { name: label, exact: true }).fill(value)
   }
-  await fill('Your name', 'Alex Rivera')
-  await fill('Phone', '4105550198')
+  await fill('Your name', PORTAL_DEMO_CLIENT.name)
+  await fill('Phone', PORTAL_DEMO_CLIENT.phone)
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.waitForTimeout(1200)
 }
@@ -90,7 +91,7 @@ if (await page.getByRole('heading', { name: 'Care agreement', exact: true }).cou
     .locator('label.field')
     .filter({ hasText: /Type your full name/i })
     .locator('input')
-    .fill('Alex Rivera')
+    .fill(PORTAL_DEMO_CLIENT.name)
   await page.getByRole('button', { name: /Sign|Agree|Continue/i }).first().click()
   await page.waitForTimeout(1500)
 }

@@ -7,6 +7,7 @@ import { createClient } from '@supabase/supabase-js'
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { PORTAL_DEMO_CLIENT } from './portal-demo-identity.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const outDir = join(root, 'demo', 'e2e-rigid')
@@ -328,8 +329,12 @@ async function areaPortal(browser) {
       // Onboarding
       if (await page.getByRole('heading', { name: 'About you' }).count()) {
         pass('portal_onboarding', 'onboarding screen About you present')
-        await page.getByRole('textbox', { name: 'Your name', exact: true }).fill('Alex Rivera')
-        await page.getByRole('textbox', { name: 'Phone', exact: true }).fill('4105550198')
+        await page
+          .getByRole('textbox', { name: 'Your name', exact: true })
+          .fill(PORTAL_DEMO_CLIENT.name)
+        await page
+          .getByRole('textbox', { name: 'Phone', exact: true })
+          .fill(PORTAL_DEMO_CLIENT.phone)
         await page.getByRole('button', { name: 'Continue' }).click()
         await page.waitForTimeout(1500)
       } else {
@@ -352,7 +357,7 @@ async function areaPortal(browser) {
           .locator('label.field')
           .filter({ hasText: /Type your full name/i })
           .locator('input')
-          .fill('Alex Rivera')
+          .fill(PORTAL_DEMO_CLIENT.name)
         await page.getByRole('button', { name: /Sign & continue/i }).click()
         await page.waitForTimeout(2000)
       } else if (await page.getByRole('heading', { name: /^Hi,/i }).count()) {
