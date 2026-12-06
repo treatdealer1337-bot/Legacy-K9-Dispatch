@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import {
+  buildInviteSmsHref,
   createPortalInvite,
   listPortalInvites,
+  staffInviteShareMessage,
   staffInviteShareUrl,
   type CreatedPortalInvite,
   type ListedPortalInvite,
@@ -11,6 +13,8 @@ import { MoreSubHead } from './MorePanel'
 interface PortalInvitesPanelProps {
   onBack: () => void
 }
+
+type CopiedKind = 'link' | 'message' | null
 
 function formatWhen(iso: string | null | undefined): string {
   if (!iso) return '—'
@@ -28,15 +32,18 @@ function formatWhen(iso: string | null | undefined): string {
 
 /**
  * Staff-only: mint one-time Legacy K9 portal invite links after PIN claim.
+ * SMS uses the device Messages app (no Twilio wired yet).
  */
 export function PortalInvitesPanel({ onBack }: PortalInvitesPanelProps) {
   const [label, setLabel] = useState('')
   const [email, setEmail] = useState('')
+  const [phone, setPhone] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [created, setCreated] = useState<CreatedPortalInvite | null>(null)
   const [invites, setInvites] = useState<ListedPortalInvite[]>([])
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<CopiedKind>(null)
+  const [smsPhone, setSmsPhone] = useState('')
 
   const refresh = useCallback(async () => {
     try {
@@ -59,7 +66,7 @@ export function PortalInvitesPanel({ onBack }: PortalInvitesPanelProps) {
     e.preventDefault()
     setBusy(true)
     setError(null)
-    setCopied(false)
+    setCopied(null)
     try {
       const next = await createPortalInvite({
         label: label.trim() || undefined,
@@ -67,8 +74,10 @@ export function PortalInvitesPanel({ onBack }: PortalInvitesPanelProps) {
         expiresDays: 14,
       })
       setCreated(next)
+      setSmsPhone(phone.trim())
       setLabel('')
       setEmail('')
+      setPhone('')
       await refresh()
     } catch (err) {
       setError(
@@ -81,15 +90,30 @@ export function PortalInvitesPanel({ onBack }: PortalInvitesPanelProps) {
     }
   }
 
-  async function copyLink(path: string) {
-    const url = staffInviteShareUrl(path)
+  async function copyText(kind: 'link' | 'message', path: string) {
+    const text =
+      kind === 'link'
+        ? staffInviteShareUrl(path)
+        : staffInviteShareMessage(path)
     try {
-      await navigator.clipboard.writeText(url)
-      setCopied(true)
+      await navigator.clipboard.writeText(text)
+      setCopied(kind)
     } catch {
-      setError(`Copy failed — share this link manually: ${url}`)
+      setError(`Copy failed — share this manually: ${text}`)
     }
   }
+
+  function sendSms(path: string, to: string) {
+    const href = buildInviteSmsHref(to, path)
+    if (!href) {
+      setError('Add a phone number to send the invite by SMS.')
+      return
+    }
+    setError(null)
+    window.location.href = href
+  }
+
+  const createdUrl = created ? staffInviteShareUrl(created.path) : ''
 
   return (
     <section className="more-destination" aria-label="Portal invites">
@@ -127,6 +151,17 @@ export function PortalInvitesPanel({ onBack }: PortalInvitesPanelProps) {
               inputMode="email"
             />
           </label>
+          <label className="field">
+            <span>Phone for SMS (optional)</span>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="e.g. 555-123-4567"
+              inputMode="tel"
+              autoComplete="tel"
+            />
+          </label>
           <div className="actions">
             <button type="submit" className="btn-primary" disabled={busy}>
               {busy ? 'Creating…' : 'Create invite link'}
@@ -144,20 +179,50 @@ export function PortalInvitesPanel({ onBack }: PortalInvitesPanelProps) {
               Code: <code>{created.token}</code>
             </p>
             <p className="portal-invite-url">
-              <code>{staffInviteShareUrl(created.path)}</code>
+              Invite link:{' '}
+              <a href={createdUrl} target="_blank" rel="noreferrer">
+                {createdUrl}
+              </a>
             </p>
-            <div className="actions">
+            <label className="field portal-invite-sms-field">
+              <span>Send invite via SMS</span>
+              <input
+                type="tel"
+                value={smsPhone}
+                onChange={(e) => setSmsPhone(e.target.value)}
+                placeholder="Client phone number"
+                inputMode="tel"
+                autoComplete="tel"
+              />
+            </label>
+            <div className="actions portal-invite-actions">
               <button
                 type="button"
                 className="btn-primary"
-                onClick={() => void copyLink(created.path)}
+                onClick={() => void copyText('link', created.path)}
               >
-                {copied ? 'Copied' : 'Copy invite link'}
+                {copied === 'link' ? 'Link copied' : 'Copy invite link'}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                onClick={() => void copyText('message', created.path)}
+              >
+                {copied === 'message' ? 'Message copied' : 'Copy message + link'}
+              </button>
+              <button
+                type="button"
+                className="btn-ghost"
+                disabled={!smsPhone.trim()}
+                onClick={() => sendSms(created.path, smsPhone)}
+              >
+                Text invite (SMS)
               </button>
             </div>
             <p className="muted-center">
-              Text or SMS that link to the client. It opens Join with invite on
-              the portal.
+              Copy the full URL, or paste-ready “fill out our forms” message, into
+              any chat. Text invite opens Messages on this device with the link
+              filled in (uses your phone plan — no Twilio wired yet).
             </p>
           </div>
         ) : null}
@@ -167,28 +232,50 @@ export function PortalInvitesPanel({ onBack }: PortalInvitesPanelProps) {
           <p className="muted-center">No invites yet.</p>
         ) : (
           <ul className="portal-invites-list">
-            {invites.map((inv) => (
-              <li key={inv.id}>
-                <div>
-                  <strong>{inv.label || inv.token}</strong>
-                  <span>
-                    {inv.redeemedAt
-                      ? `Used ${formatWhen(inv.redeemedAt)}`
-                      : `Open · expires ${formatWhen(inv.expiresAt)}`}
-                  </span>
-                  {inv.email ? <span>Locked to {inv.email}</span> : null}
-                </div>
-                {!inv.redeemedAt ? (
-                  <button
-                    type="button"
-                    className="btn-ghost"
-                    onClick={() => void copyLink(inv.path)}
-                  >
-                    Copy link
-                  </button>
-                ) : null}
-              </li>
-            ))}
+            {invites.map((inv) => {
+              const url = staffInviteShareUrl(inv.path)
+              return (
+                <li key={inv.id}>
+                  <div>
+                    <strong>{inv.label || inv.token}</strong>
+                    <span>
+                      {inv.redeemedAt
+                        ? `Used ${formatWhen(inv.redeemedAt)}`
+                        : `Open · expires ${formatWhen(inv.expiresAt)}`}
+                    </span>
+                    {inv.email ? <span>Locked to {inv.email}</span> : null}
+                    {!inv.redeemedAt ? (
+                      <a
+                        className="portal-invite-list-url"
+                        href={url}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        {url}
+                      </a>
+                    ) : null}
+                  </div>
+                  {!inv.redeemedAt ? (
+                    <div className="portal-invite-list-actions">
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        onClick={() => void copyText('link', inv.path)}
+                      >
+                        Copy link
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        onClick={() => void copyText('message', inv.path)}
+                      >
+                        Copy message
+                      </button>
+                    </div>
+                  ) : null}
+                </li>
+              )
+            })}
           </ul>
         )}
       </div>

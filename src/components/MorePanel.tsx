@@ -45,7 +45,7 @@ const CORE_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
   {
     id: 'portal-invites',
     title: 'Portal invites',
-    blurb: 'Send one-time Legacy K9 client portal links',
+    blurb: 'Create invite links, copy URL, or text via SMS',
   },
 ]
 
