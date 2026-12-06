@@ -41,6 +41,10 @@ import {
   fetchStaffPortalClientDetail,
   type StaffPortalClientDetail,
 } from './lib/portalClientDetail'
+import {
+  loadLastDispatchView,
+  saveLastDispatchView,
+} from './lib/lastDispatchRoute'
 import { ensureStaffAuthSession } from './lib/staffPin'
 import { directory as seedDirectory } from './data/directory'
 import {
@@ -205,7 +209,8 @@ export default function App() {
   const [activeDay, setActiveDay] = useState<DayId>(() => getTodayDay())
   const [todayDay, setTodayDay] = useState<DayId>(() => getTodayDay())
   const todayDateKeyRef = useRef(getEasternDateKey())
-  const [view, setView] = useState<AppView>('today')
+  // Restored after staff PIN unlock — App only mounts once the gate opens.
+  const [view, setView] = useState<AppView>(() => loadLastDispatchView())
   const [scheduleViewer, setScheduleViewer] = useState<Partner | null>(
     loadViewer,
   )
@@ -265,6 +270,11 @@ export default function App() {
       result.movedVisitId,
     )
   }
+
+  /** Remember last K9 dispatch page across close / reopen (after PIN unlock). */
+  useEffect(() => {
+    saveLastDispatchView(view)
+  }, [view])
 
   /** Keep "Today" and default day in sync with America/New_York calendar date. */
   useEffect(() => {
