@@ -8,7 +8,7 @@ export const ONBOARDING_VIDEO_PATH = '/help/onboarding-walkthrough-final.mp4'
 export const ONBOARDING_HELP_PAGE = '/help/onboarding.html'
 
 const ACCESS_BLOCKER_RE =
-  /email not confirmed|confirm(ation)?|rate limit|invalid login|already registered|signup|sign.?up|create account|user already|otp|magic link/i
+  /email not confirmed|confirm(ation)?|rate limit|invalid login|already registered|signup|sign.?up|create account|join with invite|invite-only|invite code|user already|otp|magic link/i
 
 export function isAccountAccessBlocker(message: string | null | undefined): boolean {
   if (!message) return false

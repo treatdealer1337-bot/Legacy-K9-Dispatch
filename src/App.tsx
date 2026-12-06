@@ -11,6 +11,7 @@ import { GenerateRoutesBar } from './components/GenerateRoutesBar'
 import { HistoryPanel } from './components/HistoryPanel'
 import { LibraryPanel } from './components/LibraryPanel'
 import { MorePanel, MoreSubHead } from './components/MorePanel'
+import { PortalInvitesPanel } from './components/PortalInvitesPanel'
 import { MySchedulePanel } from './components/MySchedulePanel'
 import { PhotoBackupPanel } from './components/PhotoBackupPanel'
 import { SchedulePendingStrip } from './components/SchedulePendingStrip'
@@ -1355,6 +1356,8 @@ export default function App() {
         />
       ) : view === 'photo-backup' ? (
         <PhotoBackupPanel onBack={goMoreHome} />
+      ) : view === 'portal-invites' ? (
+        <PortalInvitesPanel onBack={goMoreHome} />
       ) : null}
     </div>
   )

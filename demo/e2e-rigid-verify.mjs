@@ -292,14 +292,25 @@ async function areaPortal(browser) {
   const page = await context.newPage()
   await page.goto(`${BASE}/client.html`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(1000)
+  await page
+    .getByRole('button', { name: /More ways to sign in/i })
+    .click()
+    .catch(() => {})
+  await page.waitForTimeout(200)
   await page.screenshot({ path: join(outDir, 'portal-auth.png'), fullPage: true })
 
   const authText = await page.locator('body').innerText()
-  for (const label of ['Sign in', 'Create account', 'Email link']) {
+  for (const label of ['Sign in', 'Join with invite', 'Email link']) {
     if (new RegExp(label, 'i').test(authText))
       pass('portal_auth', `auth mode visible: ${label}`)
     else fail('portal_auth', `auth mode missing: ${label}`)
   }
+  if (/Create account/i.test(authText))
+    fail('portal_auth', 'open Create account still visible (invite-only)')
+  else pass('portal_auth', 'open Create account removed')
+  if (/invite-only/i.test(authText))
+    pass('portal_auth', 'invite-only copy visible on auth')
+  else fail('portal_auth', 'invite-only copy missing on auth')
 
   // Sign in with demo creds if available
   if (creds?.email && creds?.password) {
@@ -519,7 +530,7 @@ async function areaPortal(browser) {
           fullPage: true,
         })
         const signedOut = await page.locator('body').innerText()
-        if (/Sign in|Create account|Email link/i.test(signedOut))
+        if (/Sign in|Join with invite|Email link/i.test(signedOut))
           pass('portal_signout', 'local sign-out returned to auth screen')
         else fail('portal_signout', `sign-out did not return to auth: ${signedOut.slice(0, 120)}`)
       } else {

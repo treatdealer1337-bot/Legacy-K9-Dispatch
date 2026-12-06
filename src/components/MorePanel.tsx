@@ -36,6 +36,11 @@ const CORE_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
     title: 'Pending',
     blurb: 'Confirm visits & portal booking requests',
   },
+  {
+    id: 'portal-invites',
+    title: 'Portal invites',
+    blurb: 'Send one-time Legacy K9 client portal links',
+  },
 ]
 
 const EXTRA_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [

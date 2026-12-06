@@ -3318,3 +3318,70 @@ body.is-press-hold-dragging * {
 .more-photo-backup {
   margin-top: 4px;
 }
+
+.portal-invites-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 4px 24px;
+}
+
+.portal-invites-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.portal-invite-result {
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.portal-invite-result p {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.portal-invite-code code,
+.portal-invite-url code {
+  font-size: 0.85rem;
+  word-break: break-all;
+}
+
+.portal-invites-list-title {
+  margin: 8px 0 0;
+  font-size: 1rem;
+}
+
+.portal-invites-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.portal-invites-list li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+.portal-invites-list li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.portal-invites-list li span {
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
