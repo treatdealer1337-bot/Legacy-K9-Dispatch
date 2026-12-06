@@ -53,7 +53,7 @@ const EXTRA_ITEMS: Omit<MoreItem, 'badge' | 'urgency'>[] = [
   {
     id: 'voice',
     title: 'Voice commands',
-    blurb: 'Hold-to-talk or type add / move / cancel',
+    blurb: 'Tap to talk or type add / move / cancel',
   },
   {
     id: 'free-time',

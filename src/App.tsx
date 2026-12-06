@@ -1456,7 +1456,7 @@ export default function App() {
       ) : view === 'voice' ? (
         <section className="more-destination" aria-label="Voice commands">
           <MoreSubHead title="Voice commands" onBack={goMoreHome}>
-            <p>Hold-to-talk or type — propose add / move / cancel, then confirm.</p>
+            <p>Tap to talk or type — propose add / move / cancel, then confirm.</p>
           </MoreSubHead>
           <VoiceBar
             proposal={proposal}
