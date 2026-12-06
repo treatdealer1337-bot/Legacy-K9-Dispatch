@@ -47,7 +47,42 @@ export async function listPortalInvites(
   return payload.invites ?? []
 }
 
-export function staffInviteShareUrl(path: string): string {
+/** Absolute invite URL staff can paste into any message. */
+export function staffInviteShareUrl(pathOrToken: string): string {
+  const path = pathOrToken.startsWith('/')
+    ? pathOrToken
+    : `/client.html?invite=${encodeURIComponent(pathOrToken)}`
   if (typeof window === 'undefined') return path
   return `${window.location.origin}${path}`
+}
+
+/** Ready-to-paste staff message with the full invite hyperlink. */
+export function staffInviteShareMessage(pathOrToken: string): string {
+  const url = staffInviteShareUrl(pathOrToken)
+  return `Please fill out our Legacy K9 forms: ${url}`
+}
+
+/** Digits / E.164-ish number for sms: / tel: links. */
+export function normalizeInvitePhone(phone: string): string {
+  const trimmed = phone.trim()
+  if (!trimmed) return ''
+  const hasPlus = trimmed.startsWith('+')
+  const digits = trimmed.replace(/\D/g, '')
+  if (!digits) return ''
+  return hasPlus ? `+${digits}` : digits
+}
+
+/**
+ * Open the device Messages app with a prefilled invite SMS.
+ * No Twilio / server SMS — staff sends from their own phone/plan.
+ */
+export function buildInviteSmsHref(
+  phone: string,
+  pathOrToken: string,
+): string | null {
+  const to = normalizeInvitePhone(phone)
+  if (!to) return null
+  const body = staffInviteShareMessage(pathOrToken)
+  // `?&body=` works on current iOS and Android SMS URL handlers.
+  return `sms:${to}?&body=${encodeURIComponent(body)}`
 }

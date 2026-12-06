@@ -3772,9 +3772,26 @@ body.is-press-hold-dragging * {
 }
 
 .portal-invite-code code,
-.portal-invite-url code {
+.portal-invite-url a,
+.portal-invite-list-url {
   font-size: 0.85rem;
   word-break: break-all;
+}
+
+.portal-invite-url a,
+.portal-invite-list-url {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.portal-invite-sms-field {
+  margin: 10px 0 4px;
+}
+
+.portal-invite-actions {
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .portal-invites-list-title {
@@ -3811,4 +3828,11 @@ body.is-press-hold-dragging * {
 .portal-invites-list li span {
   font-size: 0.82rem;
   opacity: 0.75;
+}
+
+.portal-invite-list-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
 }
