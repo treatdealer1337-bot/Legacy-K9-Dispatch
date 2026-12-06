@@ -14,6 +14,9 @@ export interface PortalClient {
   emergency_phone: string | null
   vet_name: string | null
   vet_phone: string | null
+  /** Present after referral migration; optional until SQL is applied. */
+  referral_source?: string | null
+  referral_detail?: string | null
   onboarded_at: string | null
 }
 

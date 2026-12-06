@@ -7,6 +7,7 @@ import { InviteGateScreen } from './InviteGateScreen'
 import { LibraryScreen } from './LibraryScreen'
 import { OnboardScreen } from './OnboardScreen'
 import { fetchPortalHome, type PortalHome } from './portalApi'
+import { isReferralSource } from './referralSource'
 import {
   INVITE_STORAGE_KEY,
   readInviteFromLocation,
@@ -199,6 +200,11 @@ export function ClientApp() {
                   emergencyPhone: home.client.emergency_phone ?? '',
                   vetName: home.client.vet_name ?? '',
                   vetPhone: home.client.vet_phone ?? '',
+                  referralSource: (() => {
+                    const raw = home.client.referral_source ?? ''
+                    return isReferralSource(raw) ? raw : ''
+                  })(),
+                  referralDetail: home.client.referral_detail ?? '',
                 }
               : null
           }

@@ -1,3 +1,4 @@
+import { formatReferralDisplay } from '../client/referralSource'
 import type { ActionableItem } from '../lib/actionableItems'
 import {
   checklistStateLabel,
@@ -104,6 +105,13 @@ export function PendingPortalDetailPanel({
                   [client?.vetName, client?.vetPhone].filter(Boolean).join(' · ') ||
                   null
                 }
+              />
+              <DetailRow
+                label="Found Legacy K9"
+                value={formatReferralDisplay(
+                  client?.referralSource,
+                  client?.referralDetail,
+                )}
               />
               <DetailRow
                 label="Onboarded"

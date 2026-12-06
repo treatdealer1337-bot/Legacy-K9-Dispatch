@@ -16,6 +16,8 @@ export interface PortalClientProfile {
   emergencyPhone: string | null
   vetName: string | null
   vetPhone: string | null
+  referralSource: string | null
+  referralDetail: string | null
   onboardedAt: string | null
   createdAt: string | null
 }
@@ -108,6 +110,8 @@ type ClientRow = {
   emergency_phone: string | null
   vet_name: string | null
   vet_phone: string | null
+  referral_source: string | null
+  referral_detail: string | null
   onboarded_at: string | null
   created_at: string | null
 }
@@ -188,6 +192,8 @@ function mapClient(row: ClientRow): PortalClientProfile {
     emergencyPhone: row.emergency_phone,
     vetName: row.vet_name,
     vetPhone: row.vet_phone,
+    referralSource: row.referral_source,
+    referralDetail: row.referral_detail,
     onboardedAt: row.onboarded_at,
     createdAt: row.created_at,
   }
@@ -522,7 +528,7 @@ export async function fetchStaffPortalClientDetail(
     supabase
       .from('portal_clients')
       .select(
-        'user_id, full_name, email, phone, address_line1, address_line2, city, state, postal_code, emergency_name, emergency_phone, vet_name, vet_phone, onboarded_at, created_at',
+        'user_id, full_name, email, phone, address_line1, address_line2, city, state, postal_code, emergency_name, emergency_phone, vet_name, vet_phone, referral_source, referral_detail, onboarded_at, created_at',
       )
       .eq('user_id', clientUserId)
       .maybeSingle(),
