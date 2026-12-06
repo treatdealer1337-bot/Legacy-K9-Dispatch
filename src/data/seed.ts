@@ -376,6 +376,24 @@ export const seedVisits: Visit[] = [
       seriesId: 'sit-nico-w47-sun',
       status: open,
     },
+    // Sun Dec 6 2026 — Chase: Drogo + Mia came through at 9:00 AM (no portal row)
+    {
+      householdId: 'hh-drogo-mia',
+      price: 35,
+      timeWindow: 'morning',
+      hardTime: '9:00 AM',
+      status: open,
+      notes: 'Walk · Drogo + Mia · confirmed for Sunday Dec 6',
+    },
+    // Sun Dec 6 2026 — Reese evening window; exact time TBD (Chase will confirm)
+    {
+      householdId: 'hh-reese',
+      price: 25,
+      timeWindow: 'evening',
+      hardTime: 'TBD',
+      status: open,
+      notes: 'Evening walk · exact time TBD (Chase to confirm)',
+    },
   ]),
 
   // Next week: Molly’s three hard daily walk windows (7 × morning/afternoon/evening)
