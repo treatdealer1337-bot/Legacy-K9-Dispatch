@@ -7,7 +7,7 @@ const raw = fs
   .filter(Boolean)
 
 const skip =
-  /MG$|meeting|Car crash|Haircut|check up|ends at|starts |Frank let out|let out at/i
+  /MG$|meeting|Car crash|Haircut|check up|ends at|starts |Frank let out|let out at|pick up|drop off|key pick/i
 
 const known = new Set([
   'molly',
