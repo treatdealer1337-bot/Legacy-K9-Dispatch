@@ -84,6 +84,8 @@ export interface PortalHome {
   ok: boolean
   signedIn: boolean
   userId: string
+  /** False until Chase’s invite is redeemed (grandfathered clients count as invited). */
+  invited?: boolean
   client: PortalClient | null
   onboarded: boolean
   waiver: PortalWaiverDoc | null

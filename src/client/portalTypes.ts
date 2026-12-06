@@ -43,7 +43,6 @@ export interface PortalHome {
   household: PortalHousehold | null
   requests: PortalRequest[]
   members?: PortalMember[]
-  inviteCode?: string | null
   warning?: string
 }
 

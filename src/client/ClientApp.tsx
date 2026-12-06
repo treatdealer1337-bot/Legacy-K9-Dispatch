@@ -3,9 +3,15 @@ import type { Session } from '@supabase/supabase-js'
 import { AuthScreen } from './AuthScreen'
 import { ClientPhotoLibrary } from './ClientPhotoLibrary'
 import { HomeScreen } from './HomeScreen'
+import { InviteGateScreen } from './InviteGateScreen'
 import { LibraryScreen } from './LibraryScreen'
 import { OnboardScreen } from './OnboardScreen'
 import { fetchPortalHome, type PortalHome } from './portalApi'
+import {
+  INVITE_STORAGE_KEY,
+  readInviteFromLocation,
+  redeemPortalInvite,
+} from './portalInvites'
 import { SittingIntakeScreen } from './SittingIntakeScreen'
 import { clientSupabase } from './supabase'
 import { WalkIntakeScreen } from './WalkIntakeScreen'
@@ -14,6 +20,7 @@ import { WaiverScreen } from './WaiverScreen'
 type Gate =
   | 'boot'
   | 'auth'
+  | 'invite'
   | 'onboard'
   | 'waiver'
   | 'home'
@@ -31,6 +38,11 @@ export function ClientApp() {
 
   const routeFromHome = useCallback((next: PortalHome) => {
     setHome(next)
+    // Treat missing `invited` as true so older RPCs before the migration still work.
+    if (next.invited === false) {
+      setGate('invite')
+      return
+    }
     if (!next.onboarded) {
       setGate('onboard')
       return
@@ -66,6 +78,18 @@ export function ClientApp() {
       }
       try {
         setError(null)
+        const pending =
+          readInviteFromLocation() ||
+          window.localStorage.getItem(INVITE_STORAGE_KEY)?.trim() ||
+          ''
+        if (pending) {
+          try {
+            await redeemPortalInvite(pending)
+            window.localStorage.removeItem(INVITE_STORAGE_KEY)
+          } catch {
+            // Leave invite gate to collect a valid code.
+          }
+        }
         const next = await fetchPortalHome()
         if (cancelled) return
         routeFromHome(next)
@@ -146,6 +170,16 @@ export function ClientApp() {
           onAuthed={() => {
             /* onAuthStateChange will route */
           }}
+        />
+      ) : null}
+
+      {gate === 'invite' && session ? (
+        <InviteGateScreen
+          email={session.user.email ?? home?.client?.email ?? null}
+          onRedeemed={() => {
+            void refresh()
+          }}
+          onSignOut={() => void signOut()}
         />
       ) : null}
 
