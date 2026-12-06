@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import type { VoiceProposal } from '../types'
 import {
   cancelSpeak,
@@ -30,14 +30,20 @@ export function VoiceBar({
   const [interim, setInterim] = useState('')
   const [micError, setMicError] = useState<string | null>(null)
   const speechOk = isSpeechAvailable()
-  const holdingRef = useRef(false)
+  const listeningRef = useRef(false)
   const finalRef = useRef('')
+  const interimRef = useRef('')
   const proposalRef = useRef(proposal)
   proposalRef.current = proposal
 
   // Speak read-back whenever a new proposal appears; listen for yes/no
   useEffect(() => {
     if (!proposal) return
+    // End any command capture so confirm/dismiss can take the mic
+    listeningRef.current = false
+    setListening(false)
+    setInterim('')
+    interimRef.current = ''
     speak(proposal.summary)
 
     if (!speechOk) return
@@ -65,6 +71,7 @@ export function VoiceBar({
 
   useEffect(() => {
     return () => {
+      listeningRef.current = false
       stopListening()
       cancelSpeak()
     }
@@ -77,63 +84,86 @@ export function VoiceBar({
     setText('')
   }
 
-  function beginHold(e: PointerEvent<HTMLButtonElement>) {
+  function beginListening() {
     if (!speechOk) {
-      setMicError('Voice not supported in this browser. Use Chrome or Edge, or type below.')
+      setMicError(
+        'Voice not supported in this browser. Use Chrome or Edge, or type below.',
+      )
       return
     }
-    e.currentTarget.setPointerCapture(e.pointerId)
-    holdingRef.current = true
+    listeningRef.current = true
     finalRef.current = ''
+    interimRef.current = ''
     setInterim('')
     setMicError(null)
     cancelSpeak()
     setListening(true)
+    openMicSession()
+  }
 
+  function openMicSession() {
     startListening({
       onInterim: (t) => {
-        if (holdingRef.current) setInterim(t)
+        if (!listeningRef.current) return
+        interimRef.current = t
+        setInterim(t)
       },
       onFinal: (t) => {
+        if (!listeningRef.current) return
         finalRef.current = t
-        if (holdingRef.current) setInterim(t)
+        interimRef.current = t
+        setInterim(t)
       },
       onError: (message) => {
         setMicError(message)
+        listeningRef.current = false
         setListening(false)
-        holdingRef.current = false
       },
       onEnd: () => {
-        if (!holdingRef.current) setListening(false)
+        // Chromium often ends on a pause even with continuous=true —
+        // keep the toggle session alive until the user stops.
+        if (listeningRef.current) {
+          openMicSession()
+          return
+        }
+        setListening(false)
       },
     })
   }
 
-  function endHold(e: PointerEvent<HTMLButtonElement>) {
-    if (!holdingRef.current) return
-    holdingRef.current = false
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId)
-    } catch {
-      /* already released */
-    }
+  function finishListening() {
+    if (!listeningRef.current && !listening) return
+    listeningRef.current = false
     stopListening()
     setListening(false)
 
-    const uttered = (finalRef.current || interim).trim()
+    const uttered = (finalRef.current || interimRef.current || interim).trim()
     setInterim('')
+    interimRef.current = ''
     if (uttered) onParse(uttered)
+  }
+
+  function toggleListening() {
+    if (listeningRef.current) {
+      finishListening()
+    } else {
+      beginListening()
+    }
   }
 
   function confirmTap() {
     cancelSpeak()
     stopListening()
+    listeningRef.current = false
+    setListening(false)
     onConfirm()
   }
 
   function dismissTap() {
     cancelSpeak()
     stopListening()
+    listeningRef.current = false
+    setListening(false)
     onDismiss()
   }
 
@@ -144,22 +174,34 @@ export function VoiceBar({
           type="button"
           className={`ptt-btn${listening ? ' listening' : ''}${!speechOk ? ' disabled' : ''}`}
           aria-pressed={listening}
-          aria-label={listening ? 'Listening — release to send' : 'Hold to talk'}
-          onPointerDown={beginHold}
-          onPointerUp={endHold}
-          onPointerCancel={endHold}
+          aria-label={
+            listening ? 'Listening — tap to stop' : 'Tap to talk'
+          }
+          onClick={toggleListening}
           onContextMenu={(e) => e.preventDefault()}
         >
           <span className="ptt-pulse" aria-hidden="true" />
           <span className="ptt-label">
-            {listening ? 'Listening…' : 'Hold to talk'}
+            {listening ? 'Listening…' : 'Tap to talk'}
           </span>
           <span className="ptt-hint">
             {speechOk
-              ? 'Release to parse — confirm before anything is saved'
+              ? listening
+                ? 'Tap again or Done to parse — confirm before anything is saved'
+                : 'Tap to start — tap again or Done when finished'
               : 'Mic unavailable — type below'}
           </span>
         </button>
+
+        {listening ? (
+          <button
+            type="button"
+            className="btn-primary voice-done"
+            onClick={finishListening}
+          >
+            Done
+          </button>
+        ) : null}
 
         {(interim || listening) && (
           <p className="voice-interim" aria-live="polite">
